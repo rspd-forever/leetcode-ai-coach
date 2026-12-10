@@ -59,7 +59,7 @@ def begin(folder, pid, day, mode):
         with TemporaryDirectory(dir=folder.parent, prefix=".coach-tmp-") as staging:
             staged = Path(staging) / "session"
             write(staged / "start.json", {"problem": pid, "day": day.isoformat(), "mode": mode})
-            write(staged / "work.py", "# 在这里写下你的思路和 Python 实现。\n")
+            write(staged / "work.py", "# Write your approach and Python implementation here.\n")
             write(staged / "approach.md", "")
             staged.rename(folder)
     card = folder / "README.md"
