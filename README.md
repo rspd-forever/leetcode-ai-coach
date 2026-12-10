@@ -4,6 +4,8 @@
 
 **[互动面板](progress/index.html) · [GitHub 可读的进度摘要](progress/dashboard.md) · [成长档案](progress/growth.md)**
 
+公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。推送到 `main` 后，GitHub Actions 会发布最新生成的面板和代码快照。仓库及今后推送的练习记录均对公众可见。
+
 ## 开始第一天
 
 在这个目录打开 Codex 或 Claude Code，说 **「开始今天的练习」**。教练读取历史和复习日期、建立工作文件，然后请你先讲思路。首日从数组和哈希开始，后续方向随实际表现调整。可用中文或英文对话。
@@ -84,12 +86,13 @@ python -m examples.session
 
 ## GitHub 与来源
 
-首次发布时确认账号和仓库名，选择 private。在已有本地提交的仓库根目录执行以下命令。
+仓库已发布到 GitHub。公开的仓库使用 GitHub Actions 更新 Pages。练习后先运行 `python -m coach report` 刷新面板，再把本次练习与报告一起提交和推送。
 
 ```sh
-gh auth status
-# 若尚未登录，先执行 gh auth login --hostname github.com
-gh repo create leetcode-ai-coach --private --source=. --remote=origin --push
+python -m coach report
+git add practice progress
+git commit -m "Record practice and refresh dashboard"
+git push
 ```
 
-以后可在本地积累多次练习提交，再自行决定何时 `git push`。题目按照题号、英文名和核实过的链接引用；个人代码和笔记默认保存在私人仓库。[来源、许可证和扩充题库方法](docs/sources.md)
+以后可在本地积累多次练习提交，再自行决定何时 `git push`。公开仓库的提交历史也公开，保存个人资料前请确认内容适合公开。题目按照题号、英文名和核实过的链接引用。[来源、许可证和扩充题库方法](docs/sources.md)
