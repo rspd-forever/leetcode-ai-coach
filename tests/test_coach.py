@@ -51,6 +51,9 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     page = (tmp_path / "progress/index.html").read_text()
     assert "doocs/leetcode" not in page and "灵茶精选</a>" not in page
     assert call(tmp_path, "start", 1) == 0
+    card = (tmp_path / "practice/0001-two-sum" / DAY.isoformat() / "README.md").read_text()
+    assert "LeetCode #1" in card
+    assert "https://leetcode.cn/problems/two-sum/description/" in card
     assert call(tmp_path, "refs", 1) == call(tmp_path, "submit", 1, "--minutes", 5) == 1
     assert call(tmp_path, "start", 99999) == 1
     assert readiness({}) is None
