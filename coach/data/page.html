@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>练习手记 · 面试训练</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #18392f;
+        --muted: #52675d;
+        --line: #cdd7cc;
+        --paper: #f5f5ed;
+        --white: #fffef8;
+        --green: #134c3b;
+        --lime: #d9ed99;
+        --amber: #884417;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.6 "Instrument Sans",
+          "PingFang SC",
+          "Microsoft YaHei",
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 0.25em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #b45d19;
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1120px, calc(100% - 48px));
+        margin: auto;
+      }
+      .bar {
+        border-bottom: 1px solid var(--line);
+        background: var(--white);
+      }
+      header {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+      }
+      .mark {
+        display: inline-grid;
+        place-items: center;
+        background: var(--green);
+        color: var(--lime);
+        font: 700 18px/1 monospace;
+        border-radius: 9px;
+        width: 36px;
+        height: 36px;
+      }
+      nav {
+        display: flex;
+        gap: 18px;
+      }
+      nav a {
+        font-size: 14px;
+        padding: 12px 0;
+        text-decoration: none;
+        font-weight: 650;
+      }
+      main {
+        padding: 36px 0 64px;
+      }
+      section {
+        scroll-margin-top: 16px;
+      }
+      .intro,
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        letter-spacing: -0.055em;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 26px;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .intro {
+        margin-bottom: 24px;
+      }
+      .date,
+      .num,
+      .eyebrow,
+      code {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .date,
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 16px;
+      }
+      .focus,
+      .confidence,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(18px, 3vw, 32px);
+        background: var(--white);
+      }
+      .focus {
+        background: var(--green);
+        color: #f6f8eb;
+        border-color: var(--green);
+        position: relative;
+        overflow: hidden;
+      }
+      .focus:before {
+        content: "";
+        position: absolute;
+        inset: -190px -160px auto auto;
+        width: 360px;
+        height: 360px;
+        border: 1px solid #73927a;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 25px #ffffff0c,
+          0 0 0 52px #ffffff0c,
+          0 0 0 82px #ffffff0a;
+        pointer-events: none;
+      }
+      .focus > * {
+        position: relative;
+      }
+      .focus h3 {
+        font-family: "Iowan Old Style", Georgia, serif;
+        font-size: clamp(32px, 5vw, 50px);
+        line-height: 1.15;
+        margin: 14px 0 8px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 0.05em;
+      }
+      .focus .eyebrow {
+        color: var(--lime);
+      }
+      .focus p {
+        color: #dfecdf;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+      .cta,
+      .secondary {
+        display: inline-block;
+        border: 0;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font: inherit;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .cta {
+        background: var(--lime);
+        color: #19372b;
+      }
+      .secondary {
+        background: transparent;
+        color: inherit;
+        border: 1px solid #8ea999;
+      }
+      .focus details {
+        margin-top: 16px;
+      }
+      .focus summary {
+        color: #edf5d1;
+      }
+      .focus code {
+        background: #143e32;
+        color: #fff;
+      }
+      .confidence {
+        background: #e9eee1;
+      }
+      .big {
+        font:
+          500 clamp(44px, 6vw, 68px)/1.2 Georgia,
+          serif;
+      }
+      .confidence .big {
+        margin: 10px 0;
+      }
+      .confidence small {
+        font-size: 16px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-top: 16px;
+        background: var(--white);
+      }
+      .stat {
+        padding: 16px 22px;
+        border-right: 1px solid var(--line);
+      }
+      .stat:last-child {
+        border: 0;
+      }
+      .stat strong {
+        display: block;
+        font:
+          600 27px/1.4 ui-monospace,
+          monospace;
+      }
+      .stat span,
+      .eyebrow {
+        font-size: 13px;
+      }
+      .section-title {
+        margin: 36px 0 12px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .day {
+        display: grid;
+        text-align: center;
+        justify-items: center;
+        gap: 4px;
+        font-size: 13px;
+      }
+      .track {
+        height: 64px;
+        width: min(24px, 85%);
+        background: #e6ebe1;
+        display: flex;
+        align-items: end;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .track i {
+        background: var(--green);
+        width: 100%;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .filters label {
+        font-size: 14px;
+      }
+      .filters input,
+      .filters select {
+        font: inherit;
+        color: var(--ink);
+        padding: 8px 10px;
+        background: var(--white);
+        border: 1px solid #82978b;
+        border-radius: 6px;
+        min-height: 44px;
+      }
+      .topics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-items: start;
+      }
+      .topic,
+      .entry {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .topic summary,
+      .entry summary {
+        padding: 15px 16px;
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .topic summary small,
+      .entry summary small {
+        font-weight: 400;
+        display: block;
+        padding-left: 17px;
+      }
+      .topic ul {
+        margin: 0;
+        padding: 0 16px 12px;
+        list-style: none;
+      }
+      .topic li {
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .topic li small {
+        white-space: nowrap;
+      }
+      .entry {
+        margin-bottom: 10px;
+      }
+      .versions {
+        padding: 0 18px 16px;
+      }
+      .version {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 12px;
+      }
+      .version dl {
+        display: grid;
+        grid-template-columns: minmax(80px, auto) 1fr;
+        gap: 5px 12px;
+        margin: 8px 0;
+      }
+      .version dt {
+        color: var(--muted);
+      }
+      .version dd {
+        margin: 0;
+        white-space: pre-wrap;
+      }
+      .empty {
+        padding: 22px 0;
+        color: var(--muted);
+      }
+      summary {
+        cursor: pointer;
+      }
+      code {
+        padding: 3px 6px;
+        background: #edf0e7;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 18px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 8px;
+        top: 8px;
+        background: white;
+        z-index: 2;
+      }
+      p,
+      dd,
+      li,
+      a {
+        overflow-wrap: anywhere;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 720px) {
+        .wrap {
+          width: calc(100% - 32px);
+        }
+        .hero,
+        .cols,
+        .topics {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stat:nth-child(2) {
+          border-right: 0;
+        }
+        .stat:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--line);
+        }
+        header {
+          flex-wrap: wrap;
+          padding: 12px 0;
+          gap: 5px 16px;
+        }
+        nav {
+          gap: 14px;
+        }
+        nav a {
+          font-size: 13px;
+        }
+        .section-title {
+          margin-top: 26px;
+        }
+        .topic li {
+          display: block;
+        }
+        .topic li small {
+          display: block;
+        }
+        .filters input {
+          max-width: 100%;
+        }
+        .version dl {
+          display: block;
+        }
+        .version dt {
+          margin-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <div class="bar">
+      <header class="wrap">
+        <div class="brand">
+          <span aria-hidden="true" class="mark">{ }</span>算法练习室
+        </div>
+        <nav aria-label="页面导航">
+          <a href="#today">今日训练</a><a href="#map">能力地图</a
+          ><a href="#log">成长档案</a>
+        </nav>
+      </header>
+    </div>
+    <main class="wrap" id="main">$body</main>
+    <footer>
+      <div class="wrap">
+        本地学习记录 · 运行 <code>python -m coach today</code> 刷新今日安排
+      </div>
+    </footer>
+    <script>
+      const query = document.querySelector("#query"),
+        statusFilter = document.querySelector("#status");
+      function filter() {
+        const q = query.value.trim().toLowerCase(),
+          state = statusFilter.value;
+        let count = 0;
+        for (const group of document.querySelectorAll(".topic")) {
+          let matches = 0;
+          for (const item of group.querySelectorAll("li")) {
+            const show =
+              (item.textContent + " " + group.dataset.topic)
+                .toLowerCase()
+                .includes(q) &&
+              (!state || item.dataset.status === state);
+            item.hidden = !show;
+            if (show) matches++;
+          }
+          group.hidden = !matches;
+          if (q || state) group.open = matches > 0;
+          else group.open = false;
+          count += matches;
+        }
+        document.querySelector("#found").textContent = count + " 道匹配";
+      }
+      query.addEventListener("input", filter);
+      statusFilter.addEventListener("change", filter);
+    </script>
+  </body>
+</html>

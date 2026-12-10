@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leetcode-ai-coach"
+version = "0.1.0"
+description = "A private, file-based algorithm interview practice journal"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[project.scripts]
+lc-coach = "coach.cli:main"
+
+[tool.setuptools]
+packages = ["coach", "coach.data"]
+
+[tool.setuptools.package-data]
+coach = ["data/*.json", "data/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
