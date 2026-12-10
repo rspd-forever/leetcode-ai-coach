@@ -10,6 +10,8 @@
 
 在这个目录打开 Codex 或 Claude Code，说 **「开始今天的练习」**。教练读取历史和复习日期、建立工作文件，然后请你先讲思路。首日从数组和哈希开始，后续方向随实际表现调整。可用中文或英文对话。
 
+在 Codex 中也可以输入 `/skills`，选择 **LeetCode 出题**，或直接输入 `$leetcode-practice`。这个 skill 会按学习记录选题并建立本轮练习文件。
+
 当前第一题已建立：[LeetCode #1 · Two Sum 题目卡](practice/0001-two-sum/2026-12-09/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
 
 在 macOS / Linux / WSL 的仓库根目录运行以下命令。日常使用 Python 3.12+ 标准库即可。安装开发依赖后也可使用 `lc-coach`。
