@@ -1,0 +1,36 @@
+name: Publish learning dashboard
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare static dashboard
+        run: |
+          mkdir -p _site
+          cp progress/index.html _site/index.html
+          sed -i 's|href="../practice/|href="practice/|g' _site/index.html
+          if [ -d practice ]; then cp -R practice _site/practice; fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
