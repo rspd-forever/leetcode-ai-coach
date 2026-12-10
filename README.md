@@ -1,0 +1,95 @@
+# 练习手记 · LeetCode AI Coach
+
+一个属于自己的 Python 算法面试练习仓库。从一道题的首稿开始，保留每次提交、当时的解释、使用的提示、代码评审以及隔日重做结果。适合准备 Quant Developer、Desk Strat 和 Senior SWE 技术面的日常训练。
+
+**[互动面板](progress/index.html) · [GitHub 可读的进度摘要](progress/dashboard.md) · [成长档案](progress/growth.md)**
+
+## 开始第一天
+
+在这个目录打开 Codex 或 Claude Code，说 **「开始今天的练习」**。教练读取历史和复习日期、建立工作文件，然后请你先讲思路。首日从数组和哈希开始，后续方向随实际表现调整。可用中文或英文对话。
+
+在 macOS / Linux / WSL 的仓库根目录运行以下命令。日常使用 Python 3.12+ 标准库即可。安装开发依赖后也可使用 `lc-coach`。
+
+```sh
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m coach init
+python -m coach today
+```
+
+双击 `progress/index.html` 即可使用互动面板，macOS 也可执行 `open progress/index.html`。点击今日题目、展开能力地图、按题号或状态筛选，或在成长档案中对照每次提交。每次 CLI 操作都会重新生成页面，浏览器中刷新即可看到更新。第二天运行 today 即可按当天日期重排。GitHub 网页上可以直接读 Markdown 版。
+
+## 一轮练习怎么进行
+
+|你说或做什么|教练和仓库做什么|
+|---|---|
+|“开始今天的练习”|选 1–2 题，说明难度、约束与目标，请你先提出一个自己的例子。|
+|你讲思路，在 work.py 写代码|把解释保存在 approach.md。中断时保留工作文件，下次继续。|
+|“给我一个提示”|每次给一级提示并记录。|
+|“写好了，帮我评审，用时 18 分钟”|原样保存 v01，运行测试，给出五项评分、复杂度、Python 建议及一项可验证的修改。|
+|“我改好了，累计 24 分钟”|保存 v02，展示首稿与修改稿的具体差异。|
+|“比较一下其他解法”|用已核实的 Doocs / 灵茶精选链接讨论取舍；可按需对照 C++、Java 和 Go。|
+|“我最近的薄弱点是什么？”|结合失误、辅助依赖和跨日首稿，给出有记录可查的判断。|
+|“给我一场 45 分钟模拟面试”|选题、限时独立实现、测试和口头追问，并以 mock 模式记录。|
+
+AI 面试与评审由当前官方 Codex / Claude Code 会话完成。CLI 负责选题、记录和生成报告，离线可用。查看外部题目和题解需要联网。无需配置模型 API Key。
+
+## 调度与评分
+
+首批 59 道题、11 个方向。先从数组与哈希、双指针、滑动窗口和二分进入，再覆盖栈与队列、链表、树、图、堆、回溯和动态规划。基础轮按方向推进，后续轮次偏重 Quant Dev 常见的窗口、搜索和 Top-K。已练方向得分较低时插入针对性训练；基础较强时优先选 Medium，在同方向已有多题高分时加入 Hard。到期复习一般搭配一道新题。
+
+- **复习间隔**　首次未达标、用了提示或看过资料，隔 1 天重做。跨日独立首稿正确且得分至少 75，连续达标后的间隔为 3、7、14、30 天；失手回到 1 天。同日改对可以计为已解，间隔晋级取决于新一轮首稿。
+- **独立解出率**　分母为有评审的练习轮数；分子为无提示、无参考且首稿正确的轮数。平均用时也只看这些轮次的首稿。已解总数按题号去重。
+- **面试准备度**　各已练方向平均首稿分占 45%，已探索方向比例占 20%，已练题中连续两轮独立达标的比例占 20%，限时模拟占 15%。模拟项要求 45 分钟内独立达标，3 道不同的 Medium / Hard 计满。空历史显示待建立基线。该指标用于跟踪个人练习趋势；分数旁同时给出样本数。
+- **观察提升**　同轮 v01 → v02 显示你能否吸收反馈。跨日 v01 → v01 的分差、用时、提示数和边界用例表现更适合观察记忆保持。具体评分依据见[教练手册](docs/coaching.md)。
+
+## 命令入口
+
+```sh
+python -m coach today
+python -m coach start 1
+python -m coach hint 1 '给过的提示'
+python -m coach consult 1 '自己查阅的资料'
+python -m coach submit 1 --minutes 18
+python -m coach refs 1
+python -m coach review 1 v01 /path/to/feedback.json
+python -m coach report
+```
+
+这是命令速查表。仅在实际发生辅助时记录 hint 或 consult。评审 JSON 格式见教练手册，通常由教练根据测试与对话填写。用 `--session YYYY-MM-DD` 指定要评审的旧轮次。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
+
+## 数据和代码在哪里
+
+|位置|内容|
+|---|---|
+|practice/题号-slug/起始日期/|首次开始时生成。work.py、approach.md、辅助记录及当轮测试。|
+|同目录 v01/、v02/…|每份原始代码、当时的解释、提交元数据及对应评审。|
+|progress/|学习库版本标记、离线 HTML、进度摘要和成长档案。报告可从 practice 重建。|
+|coach/|题库、调度、历史读写、报告和 CLI。|
+|AGENTS.md、CLAUDE.md、docs/|两种教练入口、评审手册及上游署名。|
+
+`init` 可以重复运行。写操作经文件锁串行化，提交按完整目录一次落盘，相同代码和解释的重复提交返回同一版本。提交与评审分开保存，中断后可继续完成待评版本。建议将 work.py、快照、评审、测试及 progress 一并提交到自己的私有 Git 仓库。
+
+## 验证与示例
+
+```sh
+python -m pytest -q
+ruff check coach tests examples
+python -m examples.session
+```
+
+示例在新的系统临时目录运行，用独立的演示记录完成一次有提示的提交、一次修改、次日空白重做以及 4 个用例的实测。最后一行是示例面板路径。可以在其中查看分差、代码和下次复习日期。个人面板只包含自己的学习记录。
+
+## GitHub 与来源
+
+首次发布时确认账号和仓库名，选择 private。在已有本地提交的仓库根目录执行以下命令。
+
+```sh
+gh auth status
+# 若尚未登录，先执行 gh auth login --hostname github.com
+gh repo create leetcode-ai-coach --private --source=. --remote=origin --push
+```
+
+以后可在本地积累多次练习提交，再自行决定何时 `git push`。题目按照题号、英文名和核实过的链接引用；个人代码和笔记默认保存在私人仓库。[来源、许可证和扩充题库方法](docs/sources.md)

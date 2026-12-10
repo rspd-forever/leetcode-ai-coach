@@ -1,0 +1,592 @@
+[
+  {
+    "id": 1,
+    "title": "Two Sum",
+    "slug": "two-sum",
+    "topic": "数组与哈希",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0001.Two%20Sum",
+    "endless": "https://leetcode.cn/problems/two-sum/solution/dong-hua-cong-liang-shu-zhi-he-zhong-wo-0yvmj/",
+    "constraints": "2–10⁴ 个整数，可含负数与重复值；恰有一对不同下标满足目标。"
+  },
+  {
+    "id": 217,
+    "title": "Contains Duplicate",
+    "slug": "contains-duplicate",
+    "topic": "数组与哈希",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0217.Contains%20Duplicate",
+    "endless": null,
+    "constraints": "1–10⁵ 个整数，取值可正可负。"
+  },
+  {
+    "id": 49,
+    "title": "Group Anagrams",
+    "slug": "group-anagrams",
+    "topic": "数组与哈希",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0049.Group%20Anagrams",
+    "endless": null,
+    "constraints": "最多 10⁴ 个字符串；每串为 0–100 个小写英文字母。"
+  },
+  {
+    "id": 238,
+    "title": "Product of Array Except Self",
+    "slug": "product-of-array-except-self",
+    "topic": "数组与哈希",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0238.Product%20of%20Array%20Except%20Self",
+    "endless": null,
+    "constraints": "2–10⁵ 项，可含零和负数；结果各项在 32 位整数范围内。"
+  },
+  {
+    "id": 560,
+    "title": "Subarray Sum Equals K",
+    "slug": "subarray-sum-equals-k",
+    "topic": "数组与哈希",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0500-0599/0560.Subarray%20Sum%20Equals%20K",
+    "endless": null,
+    "constraints": "最多 2×10⁴ 项，可含负数和零。"
+  },
+  {
+    "id": 128,
+    "title": "Longest Consecutive Sequence",
+    "slug": "longest-consecutive-sequence",
+    "topic": "数组与哈希",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0128.Longest%20Consecutive%20Sequence",
+    "endless": null,
+    "constraints": "0–10⁵ 个整数；允许空数组和重复值。"
+  },
+  {
+    "id": 125,
+    "title": "Valid Palindrome",
+    "slug": "valid-palindrome",
+    "topic": "双指针",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome",
+    "endless": null,
+    "constraints": "1–2×10⁵ 个可打印 ASCII 字符。"
+  },
+  {
+    "id": 167,
+    "title": "Two Sum II - Input Array Is Sorted",
+    "slug": "two-sum-ii-input-array-is-sorted",
+    "topic": "双指针",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0167.Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted",
+    "endless": null,
+    "constraints": "升序（可重复），2–3×10⁴ 项；答案唯一，返回从 1 开始的两个下标。"
+  },
+  {
+    "id": 15,
+    "title": "3Sum",
+    "slug": "3sum",
+    "topic": "双指针",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0015.3Sum",
+    "endless": null,
+    "constraints": "3–3000 项；结果中三元组去重。"
+  },
+  {
+    "id": 11,
+    "title": "Container With Most Water",
+    "slug": "container-with-most-water",
+    "topic": "双指针",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0011.Container%20With%20Most%20Water",
+    "endless": null,
+    "constraints": "2–10⁵ 根竖线，高度可以为零。"
+  },
+  {
+    "id": 42,
+    "title": "Trapping Rain Water",
+    "slug": "trapping-rain-water",
+    "topic": "双指针",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0042.Trapping%20Rain%20Water",
+    "endless": null,
+    "constraints": "1–2×10⁴ 项非负高度。"
+  },
+  {
+    "id": 643,
+    "title": "Maximum Average Subarray I",
+    "slug": "maximum-average-subarray-i",
+    "topic": "滑动窗口",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0600-0699/0643.Maximum%20Average%20Subarray%20I",
+    "endless": null,
+    "constraints": "1 ≤ k ≤ n ≤ 10⁵；元素可以全为负数。"
+  },
+  {
+    "id": 3,
+    "title": "Longest Substring Without Repeating Characters",
+    "slug": "longest-substring-without-repeating-characters",
+    "topic": "滑动窗口",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0003.Longest%20Substring%20Without%20Repeating%20Characters",
+    "endless": null,
+    "constraints": "0–10⁵ 个字符，可以包括空格和符号。"
+  },
+  {
+    "id": 209,
+    "title": "Minimum Size Subarray Sum",
+    "slug": "minimum-size-subarray-sum",
+    "topic": "滑动窗口",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0209.Minimum%20Size%20Subarray%20Sum",
+    "endless": null,
+    "constraints": "最多 10⁵ 项；数组元素与目标均为正整数。"
+  },
+  {
+    "id": 424,
+    "title": "Longest Repeating Character Replacement",
+    "slug": "longest-repeating-character-replacement",
+    "topic": "滑动窗口",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0400-0499/0424.Longest%20Repeating%20Character%20Replacement",
+    "endless": null,
+    "constraints": "最多 10⁵ 个大写字母；0 ≤ k ≤ 串长。"
+  },
+  {
+    "id": 76,
+    "title": "Minimum Window Substring",
+    "slug": "minimum-window-substring",
+    "topic": "滑动窗口",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0076.Minimum%20Window%20Substring",
+    "endless": null,
+    "constraints": "两串各含 1–10⁵ 个英文字母，区分大小写。"
+  },
+  {
+    "id": 704,
+    "title": "Binary Search",
+    "slug": "binary-search",
+    "topic": "二分查找",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0700-0799/0704.Binary%20Search",
+    "endless": null,
+    "constraints": "1–10⁴ 个严格递增整数；目标可能缺失。"
+  },
+  {
+    "id": 35,
+    "title": "Search Insert Position",
+    "slug": "search-insert-position",
+    "topic": "二分查找",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0035.Search%20Insert%20Position",
+    "endless": null,
+    "constraints": "严格递增，长度 1–10⁴；插入位置允许在末尾。"
+  },
+  {
+    "id": 33,
+    "title": "Search in Rotated Sorted Array",
+    "slug": "search-in-rotated-sorted-array",
+    "topic": "二分查找",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0033.Search%20in%20Rotated%20Sorted%20Array",
+    "endless": null,
+    "constraints": "1–5000 个互异元素；原升序数组可能旋转。"
+  },
+  {
+    "id": 875,
+    "title": "Koko Eating Bananas",
+    "slug": "koko-eating-bananas",
+    "topic": "二分查找",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0800-0899/0875.Koko%20Eating%20Bananas",
+    "endless": null,
+    "constraints": "最多 10⁴ 堆；可用小时数介于堆数与 10⁹ 之间。"
+  },
+  {
+    "id": 275,
+    "title": "H-Index II",
+    "slug": "h-index-ii",
+    "topic": "二分查找",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0275.H-Index%20II",
+    "endless": "https://leetcode.cn/problems/h-index-ii/solution/tu-jie-yi-tu-zhang-wo-er-fen-da-an-si-ch-d15k/",
+    "constraints": "1–10⁵ 个非递减引用次数，允许相等。"
+  },
+  {
+    "id": 4,
+    "title": "Median of Two Sorted Arrays",
+    "slug": "median-of-two-sorted-arrays",
+    "topic": "二分查找",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0004.Median%20of%20Two%20Sorted%20Arrays",
+    "endless": "https://leetcode.cn/problems/median-of-two-sorted-arrays/solution/tu-jie-xun-xu-jian-jin-cong-shuang-zhi-z-p2gd/",
+    "constraints": "两个升序数组允许其中一个为空，总长度 1–2000。"
+  },
+  {
+    "id": 20,
+    "title": "Valid Parentheses",
+    "slug": "valid-parentheses",
+    "topic": "栈与队列",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0020.Valid%20Parentheses",
+    "endless": null,
+    "constraints": "长度 1–10⁴，只含三种括号。"
+  },
+  {
+    "id": 155,
+    "title": "Min Stack",
+    "slug": "min-stack",
+    "topic": "栈与队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0155.Min%20Stack",
+    "endless": null,
+    "constraints": "最多 3×10⁴ 次调用；读栈顶和弹出时栈非空。"
+  },
+  {
+    "id": 739,
+    "title": "Daily Temperatures",
+    "slug": "daily-temperatures",
+    "topic": "栈与队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0700-0799/0739.Daily%20Temperatures",
+    "endless": null,
+    "constraints": "1–10⁵ 天，每日数值在 30–100 之间。"
+  },
+  {
+    "id": 150,
+    "title": "Evaluate Reverse Polish Notation",
+    "slug": "evaluate-reverse-polish-notation",
+    "topic": "栈与队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0150.Evaluate%20Reverse%20Polish%20Notation",
+    "endless": null,
+    "constraints": "最多 10⁴ 个 token；除法向零截断，表达式有效。"
+  },
+  {
+    "id": 239,
+    "title": "Sliding Window Maximum",
+    "slug": "sliding-window-maximum",
+    "topic": "栈与队列",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0239.Sliding%20Window%20Maximum",
+    "endless": null,
+    "constraints": "1 ≤ k ≤ n ≤ 10⁵，可含重复值与负数。"
+  },
+  {
+    "id": 206,
+    "title": "Reverse Linked List",
+    "slug": "reverse-linked-list",
+    "topic": "链表",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0206.Reverse%20Linked%20List",
+    "endless": null,
+    "constraints": "0–5000 个节点，允许空链表。"
+  },
+  {
+    "id": 21,
+    "title": "Merge Two Sorted Lists",
+    "slug": "merge-two-sorted-lists",
+    "topic": "链表",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0021.Merge%20Two%20Sorted%20Lists",
+    "endless": null,
+    "constraints": "两条链表各有 0–50 个节点，各自非递减。"
+  },
+  {
+    "id": 2,
+    "title": "Add Two Numbers",
+    "slug": "add-two-numbers",
+    "topic": "链表",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0002.Add%20Two%20Numbers",
+    "endless": "https://leetcode.cn/problems/add-two-numbers/solution/dong-hua-jian-ji-xie-fa-cong-di-gui-dao-oe0di/",
+    "constraints": "每条链表 1–100 个十进制数字节点，低位在前。"
+  },
+  {
+    "id": 19,
+    "title": "Remove Nth Node From End of List",
+    "slug": "remove-nth-node-from-end-of-list",
+    "topic": "链表",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0019.Remove%20Nth%20Node%20From%20End%20of%20List",
+    "endless": null,
+    "constraints": "1–30 个节点；n 在 1 与链表长度之间。"
+  },
+  {
+    "id": 146,
+    "title": "LRU Cache",
+    "slug": "lru-cache",
+    "topic": "链表",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0146.LRU%20Cache",
+    "endless": "https://leetcode.cn/problems/lru-cache/solution/tu-jie-yi-zhang-tu-miao-dong-lrupythonja-czgt/",
+    "constraints": "容量 1–3000；最多 2×10⁵ 次读写。"
+  },
+  {
+    "id": 104,
+    "title": "Maximum Depth of Binary Tree",
+    "slug": "maximum-depth-of-binary-tree",
+    "topic": "二叉树",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0104.Maximum%20Depth%20of%20Binary%20Tree",
+    "endless": null,
+    "constraints": "0–10⁴ 个节点，空树深度为零。"
+  },
+  {
+    "id": 226,
+    "title": "Invert Binary Tree",
+    "slug": "invert-binary-tree",
+    "topic": "二叉树",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0226.Invert%20Binary%20Tree",
+    "endless": null,
+    "constraints": "0–100 个节点，允许空树。"
+  },
+  {
+    "id": 102,
+    "title": "Binary Tree Level Order Traversal",
+    "slug": "binary-tree-level-order-traversal",
+    "topic": "二叉树",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0102.Binary%20Tree%20Level%20Order%20Traversal",
+    "endless": null,
+    "constraints": "0–2000 个节点。"
+  },
+  {
+    "id": 98,
+    "title": "Validate Binary Search Tree",
+    "slug": "validate-binary-search-tree",
+    "topic": "二叉树",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0098.Validate%20Binary%20Search%20Tree",
+    "endless": null,
+    "constraints": "1–10⁴ 个节点；节点值覆盖有符号 32 位范围。"
+  },
+  {
+    "id": 105,
+    "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+    "topic": "二叉树",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0105.Construct%20Binary%20Tree%20from%20Preorder%20and%20Inorder%20Traversal",
+    "endless": "https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/solution/tu-jie-cong-on2-dao-onpythonjavacgojsrus-aob8/",
+    "constraints": "两个遍历序列等长，有 1–3000 个互异值。"
+  },
+  {
+    "id": 124,
+    "title": "Binary Tree Maximum Path Sum",
+    "slug": "binary-tree-maximum-path-sum",
+    "topic": "二叉树",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0124.Binary%20Tree%20Maximum%20Path%20Sum",
+    "endless": null,
+    "constraints": "1–3×10⁴ 个节点，节点值可全为负。"
+  },
+  {
+    "id": 733,
+    "title": "Flood Fill",
+    "slug": "flood-fill",
+    "topic": "图",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0700-0799/0733.Flood%20Fill",
+    "endless": null,
+    "constraints": "矩形图像，每边 1–50 个像素，起点在图内。"
+  },
+  {
+    "id": 200,
+    "title": "Number of Islands",
+    "slug": "number-of-islands",
+    "topic": "图",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0200.Number%20of%20Islands",
+    "endless": null,
+    "constraints": "矩形网格，每边 1–300；单元取字符 0 或 1。"
+  },
+  {
+    "id": 994,
+    "title": "Rotting Oranges",
+    "slug": "rotting-oranges",
+    "topic": "图",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0900-0999/0994.Rotting%20Oranges",
+    "endless": null,
+    "constraints": "矩形网格，每边 1–10；单元取整数 0、1 或 2。"
+  },
+  {
+    "id": 207,
+    "title": "Course Schedule",
+    "slug": "course-schedule",
+    "topic": "图",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0207.Course%20Schedule",
+    "endless": null,
+    "constraints": "1–2000 门课，最多 5000 对先修关系。"
+  },
+  {
+    "id": 127,
+    "title": "Word Ladder",
+    "slug": "word-ladder",
+    "topic": "图",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0127.Word%20Ladder",
+    "endless": null,
+    "constraints": "最多 5000 个等长单词，每个单词 1–10 个字母。"
+  },
+  {
+    "id": 1046,
+    "title": "Last Stone Weight",
+    "slug": "last-stone-weight",
+    "topic": "堆与优先队列",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/1000-1099/1046.Last%20Stone%20Weight",
+    "endless": null,
+    "constraints": "1–30 块石头，每块重量 1–1000。"
+  },
+  {
+    "id": 215,
+    "title": "Kth Largest Element in an Array",
+    "slug": "kth-largest-element-in-an-array",
+    "topic": "堆与优先队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0200-0299/0215.Kth%20Largest%20Element%20in%20an%20Array",
+    "endless": null,
+    "constraints": "1 ≤ k ≤ n ≤ 10⁵，允许相等元素。"
+  },
+  {
+    "id": 347,
+    "title": "Top K Frequent Elements",
+    "slug": "top-k-frequent-elements",
+    "topic": "堆与优先队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0300-0399/0347.Top%20K%20Frequent%20Elements",
+    "endless": null,
+    "constraints": "最多 10⁵ 项；k 不超过不同元素的数量。"
+  },
+  {
+    "id": 973,
+    "title": "K Closest Points to Origin",
+    "slug": "k-closest-points-to-origin",
+    "topic": "堆与优先队列",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0900-0999/0973.K%20Closest%20Points%20to%20Origin",
+    "endless": null,
+    "constraints": "最多 10⁴ 个二维点；k 在 1 与点数之间。"
+  },
+  {
+    "id": 23,
+    "title": "Merge k Sorted Lists",
+    "slug": "merge-k-sorted-lists",
+    "topic": "堆与优先队列",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0023.Merge%20k%20Sorted%20Lists",
+    "endless": "https://leetcode.cn/problems/merge-k-sorted-lists/solution/liang-chong-fang-fa-zui-xiao-dui-fen-zhi-zbzx/",
+    "constraints": "最多 10⁴ 条有序链表；节点总数不超过 10⁴。"
+  },
+  {
+    "id": 78,
+    "title": "Subsets",
+    "slug": "subsets",
+    "topic": "回溯",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0078.Subsets",
+    "endless": null,
+    "constraints": "1–10 个互异整数，空集也是子集。"
+  },
+  {
+    "id": 46,
+    "title": "Permutations",
+    "slug": "permutations",
+    "topic": "回溯",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0046.Permutations",
+    "endless": null,
+    "constraints": "1–6 个互异整数。"
+  },
+  {
+    "id": 39,
+    "title": "Combination Sum",
+    "slug": "combination-sum",
+    "topic": "回溯",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0039.Combination%20Sum",
+    "endless": null,
+    "constraints": "最多 30 个互异正候选数，目标值 1–40；候选可重复使用。"
+  },
+  {
+    "id": 79,
+    "title": "Word Search",
+    "slug": "word-search",
+    "topic": "回溯",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0079.Word%20Search",
+    "endless": null,
+    "constraints": "网格边长各 1–6；单词长 1–15，单个格子不能重复使用。"
+  },
+  {
+    "id": 51,
+    "title": "N-Queens",
+    "slug": "n-queens",
+    "topic": "回溯",
+    "difficulty": "Hard",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0051.N-Queens",
+    "endless": null,
+    "constraints": "棋盘边长 1–9。"
+  },
+  {
+    "id": 70,
+    "title": "Climbing Stairs",
+    "slug": "climbing-stairs",
+    "topic": "动态规划",
+    "difficulty": "Easy",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0070.Climbing%20Stairs",
+    "endless": "https://leetcode.cn/problems/climbing-stairs/solution/jiao-ni-yi-bu-bu-si-kao-dong-tai-gui-hua-7zm1/",
+    "constraints": "台阶数 1–45，每步可走 1 或 2 级。"
+  },
+  {
+    "id": 198,
+    "title": "House Robber",
+    "slug": "house-robber",
+    "topic": "动态规划",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0198.House%20Robber",
+    "endless": null,
+    "constraints": "1–100 间房，每间金额 0–400。"
+  },
+  {
+    "id": 322,
+    "title": "Coin Change",
+    "slug": "coin-change",
+    "topic": "动态规划",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0300-0399/0322.Coin%20Change",
+    "endless": null,
+    "constraints": "1–12 种正面值，可重复使用，目标金额 0–10⁴。"
+  },
+  {
+    "id": 300,
+    "title": "Longest Increasing Subsequence",
+    "slug": "longest-increasing-subsequence",
+    "topic": "动态规划",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0300-0399/0300.Longest%20Increasing%20Subsequence",
+    "endless": null,
+    "constraints": "1–2500 个整数；要求严格递增。"
+  },
+  {
+    "id": 1143,
+    "title": "Longest Common Subsequence",
+    "slug": "longest-common-subsequence",
+    "topic": "动态规划",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/1100-1199/1143.Longest%20Common%20Subsequence",
+    "endless": null,
+    "constraints": "两个小写字母串，各长 1–1000。"
+  },
+  {
+    "id": 72,
+    "title": "Edit Distance",
+    "slug": "edit-distance",
+    "topic": "动态规划",
+    "difficulty": "Medium",
+    "doocs": "https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0072.Edit%20Distance",
+    "endless": null,
+    "constraints": "两个小写字母串，各长 0–500。"
+  }
+]
