@@ -1,0 +1,4 @@
+interface:
+  display_name: "LeetCode 出题"
+  short_description: "按学习记录选题，开启一轮 LeetCode 练习"
+  default_prompt: "使用 $leetcode-practice 开始下一道 LeetCode 练习，先让我说思路。"
