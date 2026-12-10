@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from .catalog import CATALOG
+from .catalog import CATALOG, url
 
 WEIGHTS = {"correctness": 40, "efficiency": 20, "python": 15, "communication": 15, "testing": 10}
 TEXT_FIELDS = (
@@ -62,6 +62,18 @@ def begin(folder, pid, day, mode):
             write(staged / "work.py", "# 在这里写下你的思路和 Python 实现。\n")
             write(staged / "approach.md", "")
             staged.rename(folder)
+    card = folder / "README.md"
+    if not card.exists():
+        problem = CATALOG[pid]
+        write(
+            card,
+            f"# LeetCode #{pid} · {problem['title']}\n\n"
+            f"- 官方题目：[打开 LeetCode #{pid}]({url(problem)})\n"
+            f"- 难度：{problem['difficulty']}\n"
+            f"- 方向：{problem['topic']}\n"
+            f"- 约束：{problem['constraints']}\n"
+            "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n",
+        )
     return folder / "work.py"
 
 
