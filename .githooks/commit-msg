@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# Read the subject; Git permits an optional body after a blank line.
+IFS= read -r subject < "$1"
+case "$subject" in
+    *.|*' ') ;;
+    *)
+        if printf '%s\n' "$subject" | LC_ALL=C grep -Eq \
+            '^(feat|fix|docs|refactor|test|build|ci|chore|perf|revert)\([a-z][a-z0-9]*(-[a-z0-9]+)*\): [A-Za-z0-9][ -~]*$'; then
+            exit 0
+        fi
+        ;;
+esac
+
+printf '%s\n' \
+    'Commit subject must use type(scope): English summary, with no final period.' \
+    'Example: fix(links): use leetcode.com for problem links' \
+    'See AGENTS.md for allowed types and scopes.' >&2
+exit 1

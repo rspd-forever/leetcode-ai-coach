@@ -12,3 +12,11 @@
 实际尝试之前，保护独立思考。先听思路，等待代码，不展示完整解法。通过 CLI 更新历史，使用本仓库的虚拟环境或 Python 3.12+。学习者的代码与历史属于私人资料，推送前取得授权。
 
 Python 源码中的注释和 docstring 使用英文。界面文案、对话和学习记录可使用中文。
+
+## Git 提交
+
+- 完成一项可独立说明的改动并通过相关验证后，可以自行做本地提交。一个提交只解决一件事；按文件或 hunk 暂存本任务的改动，提交前检查 `git diff --cached`。学习者的草稿和其他任务的改动留在原处。
+- 每次提交前确认 `git config --get core.hooksPath` 返回 `.githooks`。新 clone 用 `git config --local core.hooksPath .githooks` 启用检查。如果已经配置了其他 hook 路径，先确认如何合并两套 hook。
+- 首行统一为 `type(scope): English summary`。类型用 `feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci`、`chore`、`perf` 或 `revert`；scope 用小写英文和连字符。摘要以动词原形开头，说清改动，末尾不加句号。需要说明动机时，空一行再写正文。
+- 例如 `fix(links): use leetcode.com for problem links`、`feat(coach): generate practice session cards`、`docs(practice): record the Two Sum review`。
+- `git push` 和改写已发布历史需要明确授权。

@@ -90,12 +90,14 @@ python -m examples.session
 
 ## GitHub 与来源
 
+首次 clone 后运行 `git config --local core.hooksPath .githooks`，启用提交消息检查。提交时机与消息格式见 [Git 提交约定](AGENTS.md#git-提交)。
+
 仓库已发布到 GitHub。公开的仓库使用 GitHub Actions 更新 Pages。练习后先运行 `python -m coach report` 刷新面板，再把本次练习与报告一起提交和推送。
 
 ```sh
 python -m coach report
 git add practice progress
-git commit -m "Record practice and refresh dashboard"
+git commit -m "docs(practice): record the latest practice session"
 git push
 ```
 
