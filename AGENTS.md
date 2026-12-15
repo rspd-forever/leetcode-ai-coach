@@ -2,14 +2,16 @@
 
 在本仓库进行学习任务时，先读 [教练手册](docs/coaching.md)。Codex 与 Claude 共用这份流程和评分标准。默认用中文交流，保留 Python 名称和英文题名。
 
-- “Start today's practice / 开始今天的练习” → 在仓库根目录运行 `python -m coach today`。按手册开始或续做一个真实的练习回合。
+- “Start today's practice / 开始今天的练习” → 在仓库根目录运行 `python -m coach today --all-branches`。按手册开始或续做一个真实的练习回合。
 - “Give me a hint / 给个提示” → 按当前轮次逐级给一个提示，执行 `hint` 保存。
-- “Review my solution / 写好了 / 看看我的代码” → 保存当时的代码、解释和用时，测试快照，评审并落盘。保留原稿，让学习者亲自修改。
+- “submit / 提交 / Review my solution / 写好了 / 看看我的代码” → 保存当时的代码、解释和用时；为快照设计常规、边界、重复和规模用例，运行并记录测试；评审并落盘。测试结果和 review 汇总到该轮答题卡 README。保留原稿，让学习者亲自修改。
 - “Compare approaches / 比较解法” → 已提交后读取两处逐题来源；比较时写明可核验的复杂度与取舍。
-- “What are my biggest weaknesses? / 查看成长记录” → 运行 `report`，对照历史首稿、提示与隔日重做，引用实际样本。
+- “What are my biggest weaknesses? / 查看成长记录” → 运行 `report --all-branches`，从输出页面所在目录读取汇总报告，对照历史首稿、提示与隔日重做，引用实际样本。
 - “45 分钟模拟面试” → 按手册挑一题，用 `start ID --mock` 开始计时。
 
 实际尝试之前，保护独立思考。先听思路，等待代码，不展示完整解法。通过 CLI 更新历史，使用本仓库的虚拟环境或 Python 3.12+。学习者的代码与历史属于私人资料，推送前取得授权。
+
+提交评审时，若用时或思路说明缺失，先询问学习者。保存快照后由教练按题目约束编写该版本的 `test_*.py`，再运行 `python -m coach test ID VERSION`。解释通过与失败用例，评审正确性、效率、Python、沟通和测试，说明时间/空间复杂度及推导，并提出改进方向；除非学习者明确说“给个提示”或 `/hint`，不主动给提示或解法。CLI 将测试记录和 review 写入当轮 `README.md`，并保留结构化 JSON 与原始测试文件。
 
 Python 源码中的注释和 docstring 使用英文。界面文案、对话和学习记录可使用中文。
 
@@ -20,3 +22,15 @@ Python 源码中的注释和 docstring 使用英文。界面文案、对话和�
 - 首行统一为 `type(scope): English summary`。类型用 `feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci`、`chore`、`perf` 或 `revert`；scope 用小写英文和连字符。摘要以动词原形开头，说清改动，末尾不加句号。需要说明动机时，空一行再写正文。
 - 例如 `fix(links): use leetcode.com for problem links`、`feat(coach): generate practice session cards`、`docs(practice): record the Two Sum review`。
 - `git push` 和改写已发布历史需要明确授权。
+
+## 功能分支与 PR
+
+- 新功能、练习数据格式或评分规则变更，以及值得独立评审的修复，先告诉学习者为什么建议开 PR，再创建功能分支开展工作。小改动可以按上面的规则直接做本地提交。
+- 完成验证后，检查分支相对目标分支的完整差异和提交历史，确认公开 PR 只包含本次授权发布的改动。个人练习资料单独保存在本地，公开前取得授权。获得适用的推送授权后创建 PR，写明改动和验证结果，告知学习者 PR 链接和评审状态。
+- PR 交由独立 reviewer 评审。处理评审意见并重新请求评审。等最终版本获得 reviewer 批准、所需检查全部通过，并确认已有合并授权后，才合并到 `main`。当天没人可评审时，告知学习者 PR 仍待评审。
+
+## 做题分支
+
+- 确定题号后，先切到该题的本地分支，再用 CLI 建立草稿或记录提交。新题从最新已合并的 `main` 建立 `practice/题号-slug`，例如 `practice/0001-two-sum`。
+- 继续写、提交修改或从空白重做同一题时，使用该题已有的分支。切到另一题前，把当前题目的改动有选择地提交在它自己的分支。
+- 做题分支保存个人草稿、快照和评审。获得明确授权后才可公开。

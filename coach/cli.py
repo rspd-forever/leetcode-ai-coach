@@ -1,12 +1,14 @@
 import argparse
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from tempfile import mkdtemp
 
 from . import journal
 from .catalog import CATALOG, url
 from .reports import render
 from .scheduler import recommend
+from .testing import run as run_tests
 
 
 def parser():
@@ -16,27 +18,61 @@ def parser():
         "--date", type=date.fromisoformat, default=date.today(), help="记录日期 YYYY-MM-DD"
     )
     actions = p.add_subparsers(dest="action", required=True)
-    for name in ("init", "today", "report"):
-        actions.add_parser(name)
-    for name in ("start", "hint", "consult", "submit", "refs", "review"):
+    for name in ("init", "today", "report", "migrate"):
+        cmd = actions.add_parser(name)
+        if name in ("today", "report"):
+            cmd.add_argument("--all-branches", action="store_true", help="汇总本地做题分支")
+    for name in ("start", "hint", "consult", "submit", "test", "refs", "review"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
             cmd.add_argument("--mock", action="store_true", help="标记为模拟面试")
+            cmd.add_argument("--redo", action="store_true", help="从空白开始下一轮独立重做")
         else:
-            cmd.add_argument("--session", type=date.fromisoformat, help="指定一轮练习的开始日期")
+            cmd.add_argument("--session", help="指定轮次编号，如 r01；也兼容唯一的旧开始日期")
         if name in ("hint", "consult"):
             cmd.add_argument("message", help="记录提示或查阅的资料")
         if name == "submit":
             cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
+        if name == "test":
+            cmd.add_argument("version", help="尝试编号（如 a01）或已通过的版本编号（如 v01）")
         if name == "review":
             cmd.add_argument("version")
             cmd.add_argument("feedback", type=Path)
     return p
 
 
+def show_today(sessions, day):
+    for pid, reason in recommend(sessions, day):
+        p = CATALOG[pid]
+        print(f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}")
+
+
+def all_branches(root, day, action):
+    from .branch_history import collect
+
+    destination = Path(mkdtemp(prefix="leetcode-coach-local-"))
+    try:
+        collect(root, destination)
+        if action == "today":
+            show_today(journal.history(destination, day), day)
+        else:
+            for session in journal.history(destination, day):
+                folder = session["folder"]
+                if session["versions"] and (folder / "README.md").is_file():
+                    journal.update_card(folder)
+            render(destination, day)
+            print(destination / "progress" / "index.html")
+    finally:
+        if action == "today":
+            from shutil import rmtree
+
+            rmtree(destination)
+
+
 def execute(a):
     root, day = a.root.resolve(), a.date
+    exit_code = 0
     if a.action == "init":
         root.mkdir(exist_ok=True, parents=True)
     marker = root / "progress" / "journal.json"
@@ -45,56 +81,91 @@ def execute(a):
             journal.write(marker, {"schema": 1})
         if not marker.exists() or journal.read(marker) != {"schema": 1}:
             raise ValueError("请在仓库根目录运行命令，或用 --root 指向已 init 的目录")
+        if getattr(a, "all_branches", False):
+            all_branches(root, day, a.action)
+            return 0
         sessions = journal.history(root, day)
         if a.action == "today":
-            for pid, reason in recommend(sessions, day):
-                p = CATALOG[pid]
-                print(
-                    f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}"
-                )
-        elif a.action not in ("init", "report"):
+            show_today(sessions, day)
+        elif a.action == "migrate":
+            for old, new in journal.migrate(root):
+                print(f"{old.relative_to(root)} → {new.relative_to(root)}")
+        elif a.action == "report":
+            for session in sessions:
+                if session["versions"] and (session["folder"] / "README.md").is_file():
+                    journal.update_card(session["folder"])
+        elif a.action != "init":
             pid = a.problem
             if pid not in CATALOG:
                 raise ValueError("此题尚未加入题库，请先登记题号和来源")
             if a.action == "start":
                 matches = [s for s in sessions if s["problem"] == pid]
-                pending = matches and (
-                    not matches[-1]["versions"] or not matches[-1]["versions"][-1]["review"]
+                previous = matches[-1] if matches else None
+                if a.redo:
+                    if not previous or not previous["versions"] or not previous["versions"][-1]["review"]:
+                        raise ValueError("请先完成当前轮的提交和评审，再开启独立重做")
+                    last = previous["versions"][-1]
+                    if day.isoformat() <= last.get("submitted_on", previous["day"]):
+                        raise ValueError("独立重做请在另一天开始；同日可继续提交修改版")
+                folder = (
+                    previous["folder"] if previous and not a.redo
+                    else journal.next_round(journal.problem_directory(root, pid))
                 )
-                start_day = date.fromisoformat(matches[-1]["day"]) if pending else day
-                folder = journal.directory(root, pid, start_day)
                 if (
                     a.mock
                     and (folder / "start.json").exists()
                     and journal.read(folder / "start.json")["mode"] != "mock"
                 ):
                     raise ValueError("该题已有普通练习，请另选一题进行模拟")
-                print(journal.begin(folder, pid, start_day, "mock" if a.mock else "practice"))
+                print(journal.begin(folder, pid, day, "mock" if a.mock else "practice"))
                 print(CATALOG[pid]["constraints"], url(CATALOG[pid]), sep="\n")
             else:
-                folder = journal.current_session(root, pid, day, a.session)
+                folder = journal.current_session(sessions, pid, a.session)
                 if a.action in ("hint", "consult"):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
                 if a.action == "submit":
-                    print(journal.submit(folder, a.minutes))
+                    submitted_at = datetime.now().astimezone()
+                    print(journal.submit(folder, a.minutes, day, submitted_at=submitted_at))
+                if a.action == "test":
+                    journal.migrate_attempts(folder)
+                    visible_versions = journal.load_session(folder, day.isoformat())["versions"]
+                    attempt = journal.find_attempt(visible_versions, a.version)
+                    result = run_tests(folder, attempt["name"])
+                    run = journal.record_test_run(folder, attempt["name"], result, day)
+                    label = journal.attempt_label(dict(attempt, version=run.get("version", attempt["version"])))
+                    print(
+                        f"{label} · {journal.SUBMISSION_LABELS[run['status']]} · "
+                        f"{result['passed']} 通过 · {result['failed']} 失败 · "
+                        f"{result['errors']} 错误 · {result['skipped']} 跳过"
+                    )
+                    outcome_labels = {"failed": "失败", "error": "错误"}
+                    for case in result["cases"]:
+                        if case["outcome"] in ("failed", "error"):
+                            print(f"{outcome_labels[case['outcome']]}：{case['name']}")
+                            if case["detail"]:
+                                print(case["detail"])
+                    if result["exit_code"] and not result["cases"]:
+                        print(result["output"])
+                    exit_code = int(run["status"] != "successful")
                 if a.action == "refs":
-                    if not journal.load_session(folder)["versions"]:
+                    if not journal.load_session(folder, day.isoformat())["versions"]:
                         raise ValueError("先保存自己的尝试，再打开复盘资料")
                     p = CATALOG[pid]
                     print(p["doocs"], p["endless"] or "灵茶精选索引未收录此题", sep="\n")
                 if a.action == "review":
+                    journal.migrate_attempts(folder)
                     review = journal.assess(folder, a.version, journal.read(a.feedback), day)
                     print(f"{a.version} · {review['score']}/100")
         render(root, day)
         if a.action in ("init", "report"):
             print(root / "progress" / "index.html")
+    return exit_code
 
 
 def main(argv=None):
     a = parser().parse_args(argv)
     try:
-        execute(a)
+        return execute(a)
     except (OSError, ValueError, KeyError) as exc:
         print(f"coach: {exc}", file=sys.stderr)
         return 1
-    return 0
