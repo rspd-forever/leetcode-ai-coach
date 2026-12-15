@@ -1,6 +1,6 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -114,17 +114,28 @@ def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
     folder = tmp_path / "practice/0001-two-sum/r01"
     work = folder / "work.py"
     header = b"#!/usr/bin/env python3\r\n# coding: latin-1\r\n"
-    code = header + b"label = 'caf\xe9'"
-    work.write_bytes(code)
-    assert call(tmp_path, "submit", 1, "--minutes", 8) == 0
-    assert work.read_bytes() == header + b"# Coach: Round r01, Version v01\r\nlabel = 'caf\xe9'"
+    body = b"label = 'caf\xe9'"
+    code = header + body
+    work.write_bytes(header + b"# Coach: Round r01, Version v01\r\n" + body)
+    first = datetime.fromisoformat("2026-01-05T14:30:00-05:00")
+    assert journal.submit(folder, 8, DAY, submitted_at=first) == "v01"
+    first_header = (
+        b"# Coach: Round r01, Version v01; Submitted 2026-01-05 14:30:00-05:00; Active 8 min\r\n"
+    )
+    assert work.read_bytes() == header + first_header + body
     assert (folder / "v01/solution.py").read_bytes() == code
-    assert call(tmp_path, "submit", 1, "--minutes", 8) == 0
+    assert journal.read(folder / "v01/submission.json")["submitted_at"] == first.isoformat()
+    second = first + timedelta(minutes=1)
+    assert journal.submit(folder, 9, DAY, submitted_at=second) == "v01"
+    assert work.read_bytes() == header + first_header + body
     assert not (folder / "v02").exists()
 
     work.write_bytes(work.read_bytes().replace(b"label", b"name"))
-    assert call(tmp_path, "submit", 1, "--minutes", 9) == 0
-    assert work.read_bytes() == header + b"# Coach: Round r01, Version v02\r\nname = 'caf\xe9'"
+    assert journal.submit(folder, 9, DAY, submitted_at=second) == "v02"
+    second_header = (
+        b"# Coach: Round r01, Version v02; Submitted 2026-01-05 14:31:00-05:00; Active 9 min\r\n"
+    )
+    assert work.read_bytes() == header + second_header + body.replace(b"label", b"name")
     assert (folder / "v02/solution.py").read_bytes() == code.replace(b"label", b"name")
 
 

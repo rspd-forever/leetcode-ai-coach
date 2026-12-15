@@ -1,6 +1,6 @@
 import argparse
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from . import journal
@@ -90,7 +90,8 @@ def execute(a):
                 if a.action in ("hint", "consult"):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
                 if a.action == "submit":
-                    print(journal.submit(folder, a.minutes, day))
+                    submitted_at = datetime.now().astimezone()
+                    print(journal.submit(folder, a.minutes, day, submitted_at=submitted_at))
                 if a.action == "test":
                     visible_versions = journal.load_session(folder, day.isoformat())["versions"]
                     if not any(v["name"] == a.version for v in visible_versions):

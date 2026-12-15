@@ -26,7 +26,10 @@ TEXT_FIELDS = (
 RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
-SUBMISSION_COMMENT = re.compile(rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), Version v\d+\r?\n")
+SUBMISSION_COMMENT = re.compile(
+    rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), Version v\d+"
+    rb"(?:; Submitted [^\r\n]+; Active \d+ min)?\r?\n"
+)
 
 
 def read(path):
@@ -282,7 +285,7 @@ def _draft_parts(source):
     return bom + header, SUBMISSION_COMMENT.sub(b"", source[len(header):], count=1)
 
 
-def submit(folder, minutes, day):
+def submit(folder, minutes, day, *, submitted_at=None):
     work = folder / "work.py"
     draft = work.read_bytes()
     header, body = _draft_parts(draft)
@@ -315,38 +318,43 @@ def submit(folder, minutes, day):
             and (previous / "solution.py").read_bytes() == code
             and notes == old_notes
         ):
-            return _finish_submission(folder, work, draft, header, body, last["name"])
+            return _finish_submission(folder, work, draft, header, body, last)
         if minutes < last["minutes"]:
             raise ValueError("同轮累计用时不能减少")
     name = f"v{len(versions) + 1:02}"
+    metadata = {
+        "name": name,
+        "submitted_on": submitted_on,
+        "minutes": minutes,
+        "hints": sum(e["kind"] == "hint" for e in events),
+        "independent": not events and not versions,
+        "consulted": any(e["kind"] == "reference" for e in events),
+    }
+    if submitted_at is not None and submitted_at.date() == day:
+        metadata["submitted_at"] = submitted_at.isoformat(timespec="seconds")
     with TemporaryDirectory(dir=folder, prefix=".coach-tmp-") as staging:
         staged = Path(staging) / name
         staged.mkdir()
         (staged / "solution.py").write_bytes(code)
         (staged / "approach.md").write_bytes(notes)
-        write(
-            staged / "submission.json",
-            {
-                "name": name,
-                "submitted_on": submitted_on,
-                "minutes": minutes,
-                "hints": sum(e["kind"] == "hint" for e in events),
-                "independent": not events and not versions,
-                "consulted": any(e["kind"] == "reference" for e in events),
-            },
-        )
+        write(staged / "submission.json", metadata)
         staged.rename(folder / name)
-    return _finish_submission(folder, work, draft, header, body, name)
+    return _finish_submission(folder, work, draft, header, body, metadata)
 
 
 def _finish_submission(folder, work, draft, header, body, version):
     update_card(folder)
     newline = b"\r\n" if b"\r\n" in draft else b"\n"
-    comment = f"# Coach: Round {folder.name}, Version {version}".encode() + newline
+    submitted = version.get("submitted_at", version.get("submitted_on", "unrecorded"))
+    submitted = submitted.replace("T", " ", 1)
+    comment = (
+        f"# Coach: Round {folder.name}, Version {version['name']}; "
+        f"Submitted {submitted}; Active {version['minutes']} min"
+    ).encode() + newline
     updated = header + comment + body
     if updated != draft and work.read_bytes() == draft:
         write(work, updated, mode=S_IMODE(work.stat().st_mode))
-    return version
+    return version["name"]
 
 
 def assess(folder, version, feedback, day):
