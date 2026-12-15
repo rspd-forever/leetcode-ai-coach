@@ -363,6 +363,29 @@
       .versions {
         padding: 0 18px 16px;
       }
+      .practice-results { margin: 1rem 0 1.5rem; }
+      .practice-results ul { margin: 0; padding: 0; list-style: none; }
+      .practice-results li {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(6rem, 1fr) minmax(0, 1.5fr) auto;
+        align-items: center;
+        gap: .65rem;
+        padding: .65rem 0;
+        border-top: 1px solid var(--line);
+      }
+      .result-status {
+        justify-self: start;
+        border-radius: 99px;
+        padding: .12rem .62rem;
+        font-size: .88rem;
+        font-weight: 700;
+      }
+      .result-status.successful { color: #0e6046; background: #d9f4e8; }
+      .result-status.failed { color: #96283f; background: #fbe3e9; }
+      .result-status.pending { color: #754708; background: #fff0ca; }
+      @media (max-width: 540px) {
+        .practice-results li { grid-template-columns: minmax(0, 1fr) auto; }
+      }
       .version {
         border-top: 1px solid var(--line);
         padding-top: 14px;
@@ -477,12 +500,13 @@
           <span aria-hidden="true" class="mark">{ }</span>算法练习室
         </div>
         <nav aria-label="页面导航">
-          <a href="#today">今日训练</a><a href="#map">能力地图</a
+          <a href="#results">各题结果</a><a href="#today">今日训练</a><a href="#map">能力地图</a
           ><a href="#log">成长档案</a>
         </nav>
       </header>
     </div>
     <main class="wrap" id="main"><div class="intro"><h1>练习手记</h1><span class="date">2026.12.09</span></div>
+<section id="results" class="panel practice-results"><h2>各题最近结果</h2><ul><li><strong><a href="../practice/0001-two-sum/README.md">#1 Two Sum</a></strong><span class="result-status pending">未提交</span><span>—</span><span>—</span></li></ul></section>
 <section id="today" class="hero" aria-label="今日练习与评分"><article class="focus"><span class="eyebrow">今日训练 / 今日进行中</span>
 <h3>Two Sum</h3><p>#0001　Easy　·　数组与哈希</p>
 <div class="actions"><a class="cta" href="https://leetcode.com/problems/two-sum/description/">打开题目 ↗</a></div>

@@ -33,6 +33,7 @@ SUBMISSION_COMMENT = re.compile(
     rb"(?:; Status: (?:pending|successful|failed))?\r?\n"
 )
 SUBMISSION_LABELS = {"pending": "待测试", "successful": "提交成功", "failed": "失败记录"}
+STATUS_ICONS = {"pending": "⏳", "successful": "✅", "failed": "❌"}
 
 
 def read(path):
@@ -167,6 +168,7 @@ def load_session(folder, through=None):
         if through:
             runs = [run for run in runs if run["day"] <= through]
         v["status"] = test_status(runs[-1]) if runs else "pending"
+        v["latest_run"] = runs[-1] if runs else None
         v["version"] = next((run["version"] for run in runs if "version" in run), None)
         v["review"] = read(path / "review.json") if (path / "review.json").exists() else None
         if through and v["review"] and v["review"]["day"] > through:
@@ -234,6 +236,20 @@ def attempt_label(attempt):
     return f"{name} → {attempt['version']}" if attempt.get("version") else name
 
 
+def test_summary(attempt):
+    run = attempt["latest_run"]
+    if run is None:
+        return "待测试"
+    total = len(run["cases"])
+    parts = [f"{run['passed']}/{total} 通过" if total else "未执行用例"]
+    parts.extend(
+        f"{run[key]} {label}" for key, label in (
+            ("failed", "失败"), ("errors", "错误"), ("skipped", "跳过"),
+        ) if run[key]
+    )
+    return " · ".join(parts)
+
+
 def record_test_run(folder, version, result, day):
     versions = load_session(folder)["versions"]
     attempt = find_attempt(versions, version)
@@ -262,7 +278,7 @@ def record_test_run(folder, version, result, day):
     return run
 
 
-def _card_results(folder, session):
+def _card_results(session):
     if not session["versions"]:
         return "本轮尚未保存提交。"
     lines = [
@@ -270,18 +286,12 @@ def _card_results(folder, session):
         "|尝试|提交日期|状态|最近测试|评分|", "|---|---|---|---|---:|",
     ]
     for attempt in reversed(session["versions"]):
-        results = folder / attempt["directory"] / "test-results.json"
-        runs = read(results)["runs"] if results.is_file() else []
-        run = runs[-1] if runs else None
-        counts = (
-            f"{run['passed']} 通过 · {run['failed']} 失败 · {run['errors']} 错误 · {run['skipped']} 跳过"
-            if run else "待测试"
-        )
         score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
+        status = attempt["status"]
         lines.append(
             f"|[{attempt_label(attempt)}](report.html#{attempt['name']})|"
             f"{attempt.get('submitted_on', '提交日期未记录')}|"
-            f"{SUBMISSION_LABELS[attempt['status']]}|{counts}|{score}|"
+            f"{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|{test_summary(attempt)}|{score}|"
         )
     return "\n".join(lines)
 
@@ -312,13 +322,34 @@ def _update_section(path, content, start, end, body):
 def _update_problem_index(folder, pid):
     path = folder / "README.md"
     content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
-    rows = ["## 练习轮次", "", "|轮次|开始日期|作答|成绩单|", "|---|---|---|---|"]
+    rows = ["## 练习结果", ""]
     rounds = [(read(start)["day"], start.parent) for start in folder.glob("*/start.json")]
-    for day, round_folder in sorted(rounds):
+    ordered = sorted(
+        rounds,
+        key=lambda item: (item[0], int(item[1].name[1:]) if item[1].name.startswith("r") else 0),
+        reverse=True,
+    )
+    if ordered:
+        recent = ordered[0][1].name
+        rows.extend([f"[继续作答]({recent}/work.py)", ""])
+    rows.extend(["|轮次|尝试|测试结果|评分|", "|---|---|---|---:|"])
+    for _, round_folder in ordered:
         name = round_folder.name
         submissions = "SUBMISSIONS.md" if (round_folder / "SUBMISSIONS.md").is_file() else "README.md"
-        report = f"[查看]({name}/report.html)" if (round_folder / "report.html").is_file() else "—"
-        rows.append(f"|[{name}]({name}/{submissions})|{day}|[work.py]({name}/work.py)|{report}|")
+        round_link = f"[{name}]({name}/{submissions})"
+        attempts = load_session(round_folder)["versions"]
+        if not attempts:
+            rows.append(f"|{round_link}|—|⏳ 未提交|—|")
+        for attempt in reversed(attempts):
+            label = attempt_label(attempt)
+            result = (
+                f"[{label}]({name}/report.html#{attempt['name']})"
+                if (round_folder / "report.html").is_file() else label
+            )
+            score = f"{attempt['review']['score']}/100" if attempt["review"] else "—"
+            rows.append(
+                f"|{round_link}|{result}|{STATUS_ICONS[attempt['status']]} {test_summary(attempt)}|{score}|"
+            )
     _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows))
 
 
@@ -343,7 +374,7 @@ def update_card(folder):
         if content.startswith(prefix):
             content = intro + content[len(prefix):].removeprefix(old_links)
             break
-    _update_section(path, content, RESULTS_START, RESULTS_END, _card_results(folder, session))
+    _update_section(path, content, RESULTS_START, RESULTS_END, _card_results(session))
     _update_problem_index(folder.parent, session["problem"])
 
 

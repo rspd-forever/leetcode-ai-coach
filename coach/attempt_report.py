@@ -106,10 +106,24 @@ def _attempt_content(folder, attempt):
 
 
 def render_round(folder, session):
-    from .journal import SUBMISSION_LABELS, attempt_label, write
+    from .journal import SUBMISSION_LABELS, attempt_label, test_summary, write
 
     attempt = session["versions"][-1]
     grade, links, submitted, tests, review = _attempt_content(folder, attempt)
+    timeline = []
+    for item in reversed(session["versions"]):
+        score = f"{item['review']['score']}/100" if item["review"] else "—"
+        status = item["status"]
+        summary = "—" if status == "pending" else escape(test_summary(item))
+        timeline.append(
+            f'<li><a href="#{item["name"]}">{escape(attempt_label(item))}</a>'
+            f'<span class="badge {status}">{SUBMISSION_LABELS[status]}</span>'
+            f'<span>{summary}</span><span class="score">{score}</span></li>'
+        )
+    overview = (
+        f'<nav class="card timeline" aria-label="本轮各次尝试"><h2>尝试一览</h2>'
+        f'<ul>{"".join(timeline)}</ul></nav>'
+    ) if len(timeline) > 1 else ""
     history = []
     for previous in reversed(session["versions"][:-1]):
         _, old_links, old_date, old_tests, old_review = _attempt_content(folder, previous)
@@ -129,7 +143,7 @@ def render_round(folder, session):
         attempt=escape(attempt_label(attempt)), status=attempt["status"],
         status_label=SUBMISSION_LABELS[attempt["status"]], submitted=submitted,
         minutes=attempt["minutes"], links=links, grade=grade, anchor=attempt["name"],
-        tests=tests, review=review, history=folded,
+        tests=tests, review=review, history=folded, overview=overview,
     )
     output = folder / "report.html"
     if not output.exists() or output.read_text("utf-8") != content:
