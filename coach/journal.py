@@ -1,4 +1,4 @@
-"""Numbered practice rounds with dated, write-once snapshots and reviews."""
+"""Numbered practice rounds, frozen attempts, and versions earned by passing tests."""
 
 import json
 import os
@@ -27,7 +27,7 @@ RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 SUBMISSION_COMMENT = re.compile(
-    rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), Version v\d+"
+    rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), (?:Version v\d+|Attempt a\d+(?:, Version v\d+)?)"
     rb"(?:; Submitted [^\r\n]+; Active \d+ min)?"
     rb"(?:; Status: (?:pending|successful|failed))?\r?\n"
 )
@@ -76,13 +76,51 @@ def migrate(root):
     moved = []
     for start in sorted((root / "practice").glob("*/*/start.json")):
         folder = start.parent
-        if folder.name != read(start)["day"]:
+        if folder.name == read(start)["day"]:
+            target = next_round(folder.parent)
+            folder.rename(target)
+            moved.append((folder, target))
+            folder = target
+        moved.extend(migrate_attempts(folder))
+    return moved
+
+
+def migrate_attempts(folder):
+    moved = []
+    attempts = load_session(folder)["versions"]
+    next_number = next_version_number(attempts)
+    for attempt in attempts:
+        if not attempt["name"].startswith("v"):
             continue
-        target = next_round(folder.parent)
-        if (folder / "README.md").is_file() and load_session(folder)["versions"]:
-            update_card(folder)
-        folder.rename(target)
-        moved.append((folder, target))
+        old = folder / attempt["name"]
+        target = folder / f"a{old.name[1:]}"
+        if target.exists():
+            raise ValueError(f"无法迁移 {old.name}：{target.name} 已存在")
+        results = old / "test-results.json"
+        if results.exists() and not attempt["version"]:
+            data = read(results)
+            first_pass = next((run for run in data["runs"] if test_status(run) == "successful"), None)
+            if first_pass is not None:
+                first_pass["version"] = f"v{next_number:02}"
+                next_number += 1
+                write(results, data)
+        metadata_path = old / "submission.json"
+        metadata = read(metadata_path)
+        if metadata["name"] != target.name:
+            metadata["legacy_name"] = metadata["name"]
+            metadata["name"] = target.name
+            write(metadata_path, metadata)
+        old.rename(target)
+        moved.append((old, target))
+    if moved and (folder / "README.md").is_file():
+        update_card(folder)
+        last = load_session(folder)["versions"][-1]
+        work = folder / "work.py"
+        if work.is_file():
+            draft = work.read_bytes()
+            header, body = _draft_parts(draft)
+            if draft != header + body:
+                _mark_draft(folder, work, draft, header, body, last)
     return moved
 
 
@@ -113,8 +151,10 @@ def begin(folder, pid, day, mode):
 def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
-    for path in sorted(folder.glob("v[0-9]*"), key=lambda p: int(p.name[1:])):
+    paths = (p.parent for p in folder.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit())
+    for path in sorted(paths, key=lambda p: int(p.name[1:])):
         v = read(path / "submission.json")
+        v["name"] = path.name
         if through and v.get("submitted_on", session["day"]) > through:
             continue
         results = path / "test-results.json"
@@ -122,6 +162,7 @@ def load_session(folder, through=None):
         if through:
             runs = [run for run in runs if run["day"] <= through]
         v["status"] = test_status(runs[-1]) if runs else "pending"
+        v["version"] = next((run["version"] for run in runs if "version" in run), None)
         v["review"] = read(path / "review.json") if (path / "review.json").exists() else None
         if through and v["review"] and v["review"]["day"] > through:
             v["review"] = None
@@ -170,10 +211,28 @@ def test_status(result):
     return "successful" if all_passed else "failed"
 
 
+def next_version_number(attempts):
+    return max((int(a["version"][1:]) for a in attempts if a["version"]), default=0) + 1
+
+
+def find_attempt(attempts, selector):
+    attempt = next(
+        (a for a in attempts if selector in (f"a{a['name'][1:]}", a["version"])), None
+    )
+    if not attempt:
+        raise ValueError("找不到指定尝试或成功版本")
+    return attempt
+
+
+def attempt_label(attempt):
+    name = f"a{attempt['name'][1:]}"
+    return f"{name} → {attempt['version']}" if attempt.get("version") else name
+
+
 def record_test_run(folder, version, result, day):
     versions = load_session(folder)["versions"]
-    if not any(item["name"] == version for item in versions):
-        raise ValueError("找不到指定提交版本")
+    attempt = find_attempt(versions, version)
+    version = attempt["name"]
     path = folder / version / "test-results.json"
     data = read(path) if path.exists() else {"runs": []}
     if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
@@ -184,6 +243,8 @@ def record_test_run(folder, version, result, day):
         "day": day.isoformat(),
         "status": test_status(result),
     }
+    if run["status"] == "successful" and not attempt["version"]:
+        run["version"] = f"v{next_version_number(versions):02}"
     data["runs"].append(run)
     write(path, data)
     update_card(folder)
@@ -191,7 +252,8 @@ def record_test_run(folder, version, result, day):
         work = folder / "work.py"
         draft = work.read_bytes()
         header, body = _draft_parts(draft)
-        _mark_draft(folder, work, draft, header, body, dict(versions[-1], status=run["status"]))
+        updated = dict(attempt, status=run["status"], version=run.get("version", attempt["version"]))
+        _mark_draft(folder, work, draft, header, body, updated)
     return run
 
 
@@ -205,7 +267,7 @@ def _card_results(folder):
     for version in session["versions"]:
         name = version["name"]
         submitted = version.get("submitted_on", "提交日期未记录")
-        lines.extend([f"### {name} · {submitted} · {version['minutes']} 分钟", ""])
+        lines.extend([f"### {attempt_label(version)} · {submitted} · {version['minutes']} 分钟", ""])
         lines.extend([f"**状态：{SUBMISSION_LABELS[version['status']]}**", ""])
         lines.extend([f"[代码快照]({name}/solution.py) · [当时的思路]({name}/approach.md)", ""])
         results_path = folder / name / "test-results.json"
@@ -312,6 +374,7 @@ def _draft_parts(source):
 
 
 def submit(folder, minutes, day, *, submitted_at=None):
+    migrate_attempts(folder)
     work = folder / "work.py"
     draft = work.read_bytes()
     header, body = _draft_parts(draft)
@@ -347,7 +410,8 @@ def submit(folder, minutes, day, *, submitted_at=None):
             return _finish_submission(folder, work, draft, header, body, last)
         if minutes < last["minutes"]:
             raise ValueError("同轮累计用时不能减少")
-    name = f"v{len(versions) + 1:02}"
+    number = max((int(v["name"][1:]) for v in versions), default=0) + 1
+    name = f"a{number:02}"
     metadata = {
         "name": name,
         "submitted_on": submitted_on,
@@ -378,8 +442,9 @@ def _mark_draft(folder, work, draft, header, body, version):
     newline = b"\r\n" if b"\r\n" in draft else b"\n"
     submitted = version.get("submitted_at", version.get("submitted_on", "unrecorded"))
     submitted = submitted.replace("T", " ", 1)
+    earned = f", Version {version['version']}" if version.get("version") else ""
     comment = (
-        f"# Coach: Round {folder.name}, Version {version['name']}; "
+        f"# Coach: Round {folder.name}, Attempt a{version['name'][1:]}{earned}; "
         f"Submitted {submitted}; Active {version['minutes']} min; "
         f"Status: {version.get('status', 'pending')}"
     ).encode() + newline
@@ -390,9 +455,7 @@ def _mark_draft(folder, work, draft, header, body, version):
 
 def assess(folder, version, feedback, day):
     versions = load_session(folder)["versions"]
-    target = next((v for v in versions if v["name"] == version), None)
-    if not target:
-        raise ValueError("找不到指定提交版本")
+    target = find_attempt(versions, version)
     if day.isoformat() < target.get("submitted_on", ""):
         raise ValueError("评审日期不能早于提交日期")
     if any(v["review"] is None for v in versions[:versions.index(target)]):
@@ -423,7 +486,7 @@ def assess(folder, version, feedback, day):
         score=max(0, quality - penalty),
         solved=scores["correctness"] == 4 and target["status"] == "successful",
     )
-    write(folder / version / "review.json", review)
+    write(folder / target["name"] / "review.json", review)
     update_card(folder)
     return review
 

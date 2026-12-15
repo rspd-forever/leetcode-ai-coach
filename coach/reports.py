@@ -5,7 +5,7 @@ from statistics import mean
 from string import Template
 
 from .catalog import CATALOG, DATA, TOPICS, url
-from .journal import SUBMISSION_LABELS, assistance, write
+from .journal import SUBMISSION_LABELS, assistance, attempt_label, write
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
 
 LABELS = {
@@ -99,10 +99,11 @@ def journal_view(sessions, root, profiles):
             r = v["review"]
             submitted = v.get("submitted_on", "提交日期未记录")
             status = SUBMISSION_LABELS[v["status"]]
+            label = attempt_label(v)
             rel = (s["folder"] / v["name"] / "solution.py").relative_to(root)
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(
-                f'<div class="version"><h3>{v["name"]} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · <a href="../{rel}">代码快照</a></p>'
+                f'<div class="version"><h3>{label} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · <a href="../{rel}">代码快照</a></p>'
             )
             if r:
                 blocks.append(
@@ -121,7 +122,7 @@ def journal_view(sessions, root, profiles):
                 blocks.append("</dl>")
                 mistakes.extend(
                     [
-                        f"## {submitted} · {title} · {s['folder'].name}/{v['name']}",
+                        f"## {submitted} · {title} · {s['folder'].name}/{label}",
                         "",
                         f"- 失误记录　{r['mistake']}",
                         f"- 下次改动　{r['next_change']}",
@@ -201,7 +202,7 @@ def render(root: Path, day):
 <details><summary>评分依据</summary><p>已练方向首稿占 45%，方向覆盖占 20%，跨日独立巩固占 20%，45 分钟内独立达标的中高难度模拟题占 15%（3 道计满）。</p></details></article></section>
 <div class="stats">{card("累计解出", len(solved))}{card("独立解出率", independent)}{card("平均首稿用时", avg)}{card("到期复习", len(due))}</div>
 <div class="section-title"><h2>训练节奏</h2><span class="muted">已解 Easy / Medium / Hard　{distribution}</span></div>
-<div class="cols"><article class="panel"><h3>近七天 · {sum(totals)} 次成功提交 · {sum(failed_totals)} 个失败版本</h3><div class="week">{week}</div></article>
+<div class="cols"><article class="panel"><h3>近七天 · {sum(totals)} 次成功提交 · {sum(failed_totals)} 次失败尝试</h3><div class="week">{week}</div></article>
 <article class="panel"><h3>复习日历</h3><p>{escape(due_text)}</p><details><summary>查看全部复习日期</summary>{queue}</details>
 <p class="muted">已练方向中首稿最低　{weak_text}</p></article></div>
 {roadmap(profiles, stats, due, sessions)}<section id="log"><div class="section-title"><h2>成长档案</h2><span class="muted">{len(sessions)} 轮记录</span></div>{entries}</section>"""
@@ -223,7 +224,7 @@ def render(root: Path, day):
         "## 最近七天",
         "",
         *[
-            f"- {d}　{n} 次成功提交 · {failed} 个失败版本"
+            f"- {d}　{n} 次成功提交 · {failed} 次失败尝试"
             for d, n, failed in zip(dates, totals, failed_totals, strict=True)
         ],
         "",

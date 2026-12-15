@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 
 def run(folder: Path, version: str):
-    if not re.fullmatch(r"v\d{2,}", version):
+    if not re.fullmatch(r"a\d{2,}", version):
         raise ValueError(f"无效的提交快照名称：{version}")
     version_folder = folder / version
     if not version_folder.is_dir():

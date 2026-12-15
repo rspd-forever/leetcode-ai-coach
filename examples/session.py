@@ -75,12 +75,12 @@ def exercise(root):
     run("init")
     run("start", pid)
     run("hint", pid, "用只有一个元素的输入检查返回值。")
-    hand_in(FIRST, 15, "v01", "我想逐个记录见过的数，遇到相同的数就结束。")
-    hand_in(REVISED, 19, "v02", "补查遍历结束的情况。平均时间 O(n)，集合最多保存 n 项。")
+    hand_in(FIRST, 15, "a01", "我想逐个记录见过的数，遇到相同的数就结束。")
+    hand_in(REVISED, 19, "a02", "补查遍历结束的情况。平均时间 O(n)，集合最多保存 n 项。")
     day = date(2026, 1, 6)
     run("today")
     run("start", pid, "--redo")
-    hand_in(REVISED, 9, "v01", "从空白重做，先验证有重复和无重复两种返回路径。")
+    hand_in(REVISED, 9, "a01", "从空白重做，先验证有重复和无重复两种返回路径。")
     return root / "progress" / "index.html"
 
 

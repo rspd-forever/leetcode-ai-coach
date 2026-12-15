@@ -32,7 +32,7 @@ def parser():
         if name == "submit":
             cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
         if name == "test":
-            cmd.add_argument("version", help="要测试的提交快照，如 v01")
+            cmd.add_argument("version", help="尝试编号（如 a01）或已通过的版本编号（如 v01）")
         if name == "review":
             cmd.add_argument("version")
             cmd.add_argument("feedback", type=Path)
@@ -93,13 +93,14 @@ def execute(a):
                     submitted_at = datetime.now().astimezone()
                     print(journal.submit(folder, a.minutes, day, submitted_at=submitted_at))
                 if a.action == "test":
+                    journal.migrate_attempts(folder)
                     visible_versions = journal.load_session(folder, day.isoformat())["versions"]
-                    if not any(v["name"] == a.version for v in visible_versions):
-                        raise ValueError("找不到指定提交版本")
-                    result = run_tests(folder, a.version)
-                    run = journal.record_test_run(folder, a.version, result, day)
+                    attempt = journal.find_attempt(visible_versions, a.version)
+                    result = run_tests(folder, attempt["name"])
+                    run = journal.record_test_run(folder, attempt["name"], result, day)
+                    label = journal.attempt_label(dict(attempt, version=run.get("version", attempt["version"])))
                     print(
-                        f"{a.version} · {journal.SUBMISSION_LABELS[run['status']]} · "
+                        f"{label} · {journal.SUBMISSION_LABELS[run['status']]} · "
                         f"{result['passed']} 通过 · {result['failed']} 失败 · "
                         f"{result['errors']} 错误 · {result['skipped']} 跳过"
                     )
@@ -118,6 +119,7 @@ def execute(a):
                     p = CATALOG[pid]
                     print(p["doocs"], p["endless"] or "灵茶精选索引未收录此题", sep="\n")
                 if a.action == "review":
+                    journal.migrate_attempts(folder)
                     review = journal.assess(folder, a.version, journal.read(a.feedback), day)
                     print(f"{a.version} · {review['score']}/100")
         render(root, day)
