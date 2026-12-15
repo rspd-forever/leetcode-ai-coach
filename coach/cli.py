@@ -2,6 +2,7 @@ import argparse
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from tempfile import mkdtemp
 
 from . import journal
 from .catalog import CATALOG, url
@@ -18,7 +19,9 @@ def parser():
     )
     actions = p.add_subparsers(dest="action", required=True)
     for name in ("init", "today", "report", "migrate"):
-        actions.add_parser(name)
+        cmd = actions.add_parser(name)
+        if name in ("today", "report"):
+            cmd.add_argument("--all-branches", action="store_true", help="汇总本地做题分支")
     for name in ("start", "hint", "consult", "submit", "test", "refs", "review"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
@@ -39,6 +42,34 @@ def parser():
     return p
 
 
+def show_today(sessions, day):
+    for pid, reason in recommend(sessions, day):
+        p = CATALOG[pid]
+        print(f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}")
+
+
+def all_branches(root, day, action):
+    from .branch_history import collect
+
+    destination = Path(mkdtemp(prefix="leetcode-coach-local-"))
+    try:
+        collect(root, destination)
+        if action == "today":
+            show_today(journal.history(destination, day), day)
+        else:
+            for session in journal.history(destination, day):
+                folder = session["folder"]
+                if session["versions"] and (folder / "README.md").is_file():
+                    journal.update_card(folder)
+            render(destination, day)
+            print(destination / "progress" / "index.html")
+    finally:
+        if action == "today":
+            from shutil import rmtree
+
+            rmtree(destination)
+
+
 def execute(a):
     root, day = a.root.resolve(), a.date
     exit_code = 0
@@ -50,13 +81,12 @@ def execute(a):
             journal.write(marker, {"schema": 1})
         if not marker.exists() or journal.read(marker) != {"schema": 1}:
             raise ValueError("请在仓库根目录运行命令，或用 --root 指向已 init 的目录")
+        if getattr(a, "all_branches", False):
+            all_branches(root, day, a.action)
+            return 0
         sessions = journal.history(root, day)
         if a.action == "today":
-            for pid, reason in recommend(sessions, day):
-                p = CATALOG[pid]
-                print(
-                    f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}"
-                )
+            show_today(sessions, day)
         elif a.action == "migrate":
             for old, new in journal.migrate(root):
                 print(f"{old.relative_to(root)} → {new.relative_to(root)}")

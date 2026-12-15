@@ -1,6 +1,8 @@
 import json
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +17,41 @@ DAY = date(2026, 1, 5)
 
 def call(root, *args, day=DAY):
     return main(["--root", str(root), "--date", str(day), *map(str, args)])
+
+
+def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path, capsys):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True)
+
+    git("init", "-b", "main")
+    git("config", "user.name", "Practice Test")
+    git("config", "user.email", "practice@example.invalid")
+    assert call(tmp_path, "init") == 0
+    git("add", "progress")
+    git("commit", "-m", "Initialize fixture")
+    git("switch", "-c", "practice/0217-contains-duplicate")
+    assert call(tmp_path, "start", 217) == 0
+    previous = tmp_path / "practice/0217-contains-duplicate/r01"
+    (previous / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 217, "--minutes", 5) == 0
+    git("add", "practice", "progress")
+    git("commit", "-m", "Save history fixture")
+
+    git("switch", "-c", "practice/0049-group-anagrams", "main")
+    assert call(tmp_path, "start", 49) == 0
+    assert not previous.exists()
+    capsys.readouterr()
+    assert call(tmp_path, "today", "--all-branches") == 0
+    picks = capsys.readouterr().out
+    assert "#217 Contains Duplicate" in picks and "#49 Group Anagrams" in picks
+    assert call(tmp_path, "report", "--all-branches") == 0
+    page = Path(capsys.readouterr().out.strip())
+    assert page.is_file()
+    snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/a01/solution.py"
+    assert snapshot.read_text() == "value = 1\n"
+    assert "a01/report.html" in page.read_text()
+    assert not previous.exists()
+    assert "#217 Contains Duplicate" not in (tmp_path / "progress/growth.md").read_text()
 
 
 def test_full_example(tmp_path):
