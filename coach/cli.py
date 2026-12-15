@@ -130,7 +130,7 @@ def execute(a):
                     journal.migrate_attempts(folder)
                     visible_versions = journal.load_session(folder, day.isoformat())["versions"]
                     attempt = journal.find_attempt(visible_versions, a.version)
-                    result = run_tests(folder, attempt["name"])
+                    result = run_tests(folder / attempt["directory"])
                     run = journal.record_test_run(folder, attempt["name"], result, day)
                     label = journal.attempt_label(dict(attempt, version=run.get("version", attempt["version"])))
                     print(

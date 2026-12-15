@@ -9,10 +9,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-def run(folder: Path, version: str):
+def run(version_folder: Path):
+    version = version_folder.name
     if not re.fullmatch(r"a\d{2,}", version):
         raise ValueError(f"无效的提交快照名称：{version}")
-    version_folder = folder / version
     if not version_folder.is_dir():
         raise ValueError(f"找不到提交快照 {version}")
     test_files = sorted(version_folder.glob("test_*.py"))

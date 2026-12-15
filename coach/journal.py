@@ -5,7 +5,6 @@ import os
 import re
 from codecs import BOM_UTF8
 from contextlib import contextmanager
-from html import escape
 from pathlib import Path
 from stat import S_IMODE
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -90,10 +89,10 @@ def migrate_attempts(folder):
     attempts = load_session(folder)["versions"]
     next_number = next_version_number(attempts)
     for attempt in attempts:
-        if not attempt["name"].startswith("v"):
+        old = folder / attempt["directory"]
+        if old.parent != folder:
             continue
-        old = folder / attempt["name"]
-        target = folder / f"a{old.name[1:]}"
+        target = folder / "archive" / f"a{old.name[1:]}"
         if target.exists():
             raise ValueError(f"无法迁移 {old.name}：{target.name} 已存在")
         results = old / "test-results.json"
@@ -110,7 +109,13 @@ def migrate_attempts(folder):
             metadata["legacy_name"] = metadata["name"]
             metadata["name"] = target.name
             write(metadata_path, metadata)
+        target.parent.mkdir(exist_ok=True)
         old.rename(target)
+        old_report = target / "report.html"
+        if old_report.is_file():
+            content = old_report.read_text("utf-8")
+            if '<h2 id="test-heading">测试结果</h2>' in content and '<h2 id="review-heading">详细评审</h2>' in content:
+                old_report.unlink()
         moved.append((old, target))
     if moved and (folder / "README.md").is_file():
         update_card(folder)
@@ -151,10 +156,14 @@ def begin(folder, pid, day, mode):
 def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
-    paths = (p.parent for p in folder.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit())
+    paths = (
+        p.parent for parent in (folder, folder / "archive")
+        for p in parent.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit()
+    )
     for path in sorted(paths, key=lambda p: int(p.name[1:])):
         v = read(path / "submission.json")
         v["name"] = path.name
+        v["directory"] = path.relative_to(folder)
         if through and v.get("submitted_on", session["day"]) > through:
             continue
         results = path / "test-results.json"
@@ -233,7 +242,7 @@ def record_test_run(folder, version, result, day):
     versions = load_session(folder)["versions"]
     attempt = find_attempt(versions, version)
     version = attempt["name"]
-    path = folder / version / "test-results.json"
+    path = folder / attempt["directory"] / "test-results.json"
     data = read(path) if path.exists() else {"runs": []}
     if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
         raise ValueError(f"{path} 中的测试记录格式无效")
@@ -257,103 +266,34 @@ def record_test_run(folder, version, result, day):
     return run
 
 
-def _md(value):
-    return escape(str(value)).replace("|", r"\|").replace("\r\n", "\n").replace("\n", "<br>")
-
-
 def _card_results(folder, session):
-    lines = ["## 提交与评审", ""]
-    for version in session["versions"]:
-        name = version["name"]
-        submitted = version.get("submitted_on", "提交日期未记录")
-        lines.extend([f"### {attempt_label(version)} · {submitted} · {version['minutes']} 分钟", ""])
-        lines.extend([f"**状态：{SUBMISSION_LABELS[version['status']]}**", ""])
-        lines.extend([
-            f"[查看 HTML 成绩单]({name}/report.html) · [代码快照]({name}/solution.py)"
-            f" · [当时的思路]({name}/approach.md)",
-            "",
-        ])
-        results_path = folder / name / "test-results.json"
-        if results_path.exists():
-            runs = read(results_path)["runs"]
-            test_files = sorted((folder / name).glob("test_*.py"))
-            links = " · ".join(f"[{path.name}]({name}/{path.name})" for path in test_files)
-            lines.extend(
-                [
-                    f"- 测试文件：{links} · [完整运行记录]({name}/test-results.json)",
-                    "",
-                ]
-            )
-            for index, run in enumerate(runs, 1):
-                lines.extend(
-                    [
-                        f"#### 测试第 {index} 次 · {run['day']} · {SUBMISSION_LABELS[test_status(run)]}",
-                        "",
-                        f"**{run['passed']} 通过 · {run['failed']} 失败 · "
-                        f"{run['errors']} 错误 · {run['skipped']} 跳过**",
-                        f"- 运行命令：`{run['command']}`",
-                        "",
-                        "|用例|结果|耗时（秒）|",
-                        "|---|---|---:|",
-                    ]
-                )
-                for case in run["cases"]:
-                    outcome = {
-                        "passed": "通过",
-                        "failed": "失败",
-                        "error": "错误",
-                        "skipped": "跳过",
-                    }.get(case["outcome"], case["outcome"])
-                    lines.append(
-                        f"|{_md(case['name'])}|{outcome}|"
-                        f"{case['duration_seconds']:.3f}|"
-                    )
-                failures = [case for case in run["cases"] if case["detail"]]
-                if failures:
-                    lines.extend(["", "失败详情："])
-                    for case in failures:
-                        lines.append(f"- `{_md(case['name'])}`：{_md(case['detail'])}")
-                lines.append("")
-                lines.append("")
-        else:
-            lines.append("- 测试：尚未运行。")
-
-        review = version["review"]
-        if review:
-            scores = review["scores"]
-            lines.extend(
-                [
-                    "",
-                    f"- 评分：**{review['score']}/100**（作品质量 {review['quality']}/100）"
-                    f" · {'已解' if review['solved'] else '尚未通过'}",
-                    f"- 五项：正确性 {scores['correctness']}/4 · 效率 {scores['efficiency']}/4 · "
-                    f"Python {scores['python']}/4 · 沟通 {scores['communication']}/4 · "
-                    f"测试 {scores['testing']}/4",
-                    f"- 时间复杂度：{_md(review['time_complexity'])}",
-                    f"- 空间复杂度：{_md(review['space_complexity'])}",
-                ]
-            )
-            for key, label in (
-                ("evidence", "测试证据"),
-                ("strength", "做得好的地方"),
-                ("mistake", "主要问题"),
-                ("next_change", "可改进项"),
-                ("python_lesson", "Python 笔记"),
-                ("comparison", "参考与取舍"),
-            ):
-                lines.append(f"- **{label}：**{_md(review[key])}")
-        else:
-            lines.append("- Review：等待评审。")
-        lines.append("")
-    return "\n".join(lines).rstrip()
+    lines = [
+        "## 提交与评审", "", "[打开本轮成绩单](report.html)", "",
+        "|尝试|提交日期|状态|最近测试|评分|", "|---|---|---|---|---:|",
+    ]
+    for attempt in reversed(session["versions"]):
+        results = folder / attempt["directory"] / "test-results.json"
+        runs = read(results)["runs"] if results.is_file() else []
+        run = runs[-1] if runs else None
+        counts = (
+            f"{run['passed']} 通过 · {run['failed']} 失败 · {run['errors']} 错误 · {run['skipped']} 跳过"
+            if run else "待测试"
+        )
+        score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
+        lines.append(
+            f"|[{attempt_label(attempt)}](report.html#{attempt['name']})|"
+            f"{attempt.get('submitted_on', '提交日期未记录')}|"
+            f"{SUBMISSION_LABELS[attempt['status']]}|{counts}|{score}|"
+        )
+    return "\n".join(lines)
 
 
 def update_card(folder):
-    from .attempt_report import render_attempt
+    from .attempt_report import render_round
 
     session = load_session(folder)
-    for attempt in session["versions"]:
-        render_attempt(folder, session["problem"], attempt)
+    if session["versions"]:
+        render_round(folder, session)
     path = folder / "README.md"
     content = path.read_text("utf-8")
     section = f"{RESULTS_START}\n{_card_results(folder, session)}\n{RESULTS_END}"
@@ -404,7 +344,7 @@ def submit(folder, minutes, day, *, submitted_at=None):
     events = assistance(folder)
     if versions:
         last = versions[-1]
-        previous = folder / last["name"]
+        previous = folder / last["directory"]
         old_notes_path = previous / "approach.md"
         old_notes = old_notes_path.read_bytes() if old_notes_path.exists() else b""
         last_day = last.get("submitted_on", session["day"])
@@ -436,7 +376,9 @@ def submit(folder, minutes, day, *, submitted_at=None):
         (staged / "solution.py").write_bytes(code)
         (staged / "approach.md").write_bytes(notes)
         write(staged / "submission.json", metadata)
-        staged.rename(folder / name)
+        target = folder / "archive" / name
+        target.parent.mkdir(exist_ok=True)
+        staged.rename(target)
     return _finish_submission(folder, work, draft, header, body, metadata)
 
 
@@ -494,7 +436,7 @@ def assess(folder, version, feedback, day):
         score=max(0, quality - penalty),
         solved=scores["correctness"] == 4 and target["status"] == "successful",
     )
-    write(folder / target["name"] / "review.json", review)
+    write(folder / target["directory"] / "review.json", review)
     update_card(folder)
     return review
 
