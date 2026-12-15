@@ -101,9 +101,13 @@ def journal_view(sessions, root, profiles):
             status = SUBMISSION_LABELS[v["status"]]
             label = attempt_label(v)
             rel = (s["folder"] / v["name"] / "solution.py").relative_to(root)
+            report = rel.with_name("report.html")
+            report_link = (
+                f'<a href="../{report}">HTML 成绩单</a> · ' if (root / report).is_file() else ""
+            )
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(
-                f'<div class="version"><h3>{label} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · <a href="../{rel}">代码快照</a></p>'
+                f'<div class="version"><h3>{label} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · {report_link}<a href="../{rel}">代码快照</a></p>'
             )
             if r:
                 blocks.append(

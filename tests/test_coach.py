@@ -255,6 +255,8 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         encoding="utf-8",
     )
     version = journal.submit(folder, 12, DAY)
+    scorecard = folder / version / "report.html"
+    assert "还没有测试记录" in scorecard.read_text()
     (folder / version / "test_solution.py").write_text(
         "from solution import Solution\n"
         "\n"
@@ -275,7 +277,8 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
 
     feedback = {
         "scores": dict.fromkeys(journal.WEIGHTS, 3),
-        **{field: "已验证的评审记录" for field in journal.TEXT_FIELDS},
+        **{field: "已验证的评审记录" for field in journal.TEXT_FIELDS if field != "evidence"},
+        "evidence": "观察到 <tag> 和 &，应作为评语内容显示。",
         "time_complexity": "O(n)",
         "space_complexity": "O(n)",
     }
@@ -288,6 +291,18 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert "75/100" in card
     assert "时间复杂度：O(n)" in card
     assert card.count("<!-- coach:results:start -->") == 1
+    rendered = scorecard.read_text()
+    assert "test_repeated_values_use_distinct_indices" in rendered
+    assert '<span class="badge failed">失败</span>' in rendered
+    assert '<span class="badge passed">通过</span>' in rendered
+    assert "<strong>75<small> / 100</small></strong>" in rendered
+    assert "观察到 &lt;tag&gt; 和 &amp;" in rendered
+    assert "<tag>" not in rendered
+    assert f"{version}/report.html" in card
+    scorecard.unlink()
+    assert call(tmp_path, "report") == 0
+    assert scorecard.read_text() == rendered
+    assert f"{version}/report.html" in (tmp_path / "progress/index.html").read_text()
 
 
 def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_path):

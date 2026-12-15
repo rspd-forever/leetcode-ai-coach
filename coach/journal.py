@@ -261,15 +261,18 @@ def _md(value):
     return escape(str(value)).replace("|", r"\|").replace("\r\n", "\n").replace("\n", "<br>")
 
 
-def _card_results(folder):
-    session = load_session(folder)
+def _card_results(folder, session):
     lines = ["## 提交与评审", ""]
     for version in session["versions"]:
         name = version["name"]
         submitted = version.get("submitted_on", "提交日期未记录")
         lines.extend([f"### {attempt_label(version)} · {submitted} · {version['minutes']} 分钟", ""])
         lines.extend([f"**状态：{SUBMISSION_LABELS[version['status']]}**", ""])
-        lines.extend([f"[代码快照]({name}/solution.py) · [当时的思路]({name}/approach.md)", ""])
+        lines.extend([
+            f"[查看 HTML 成绩单]({name}/report.html) · [代码快照]({name}/solution.py)"
+            f" · [当时的思路]({name}/approach.md)",
+            "",
+        ])
         results_path = folder / name / "test-results.json"
         if results_path.exists():
             runs = read(results_path)["runs"]
@@ -346,9 +349,14 @@ def _card_results(folder):
 
 
 def update_card(folder):
+    from .attempt_report import render_attempt
+
+    session = load_session(folder)
+    for attempt in session["versions"]:
+        render_attempt(folder, session["problem"], attempt)
     path = folder / "README.md"
     content = path.read_text("utf-8")
-    section = f"{RESULTS_START}\n{_card_results(folder)}\n{RESULTS_END}"
+    section = f"{RESULTS_START}\n{_card_results(folder, session)}\n{RESULTS_END}"
     if RESULTS_START in content and RESULTS_END in content:
         start = content.index(RESULTS_START)
         end = content.index(RESULTS_END, start) + len(RESULTS_END)

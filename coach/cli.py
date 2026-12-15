@@ -60,7 +60,11 @@ def execute(a):
         elif a.action == "migrate":
             for old, new in journal.migrate(root):
                 print(f"{old.relative_to(root)} → {new.relative_to(root)}")
-        elif a.action not in ("init", "report"):
+        elif a.action == "report":
+            for session in sessions:
+                if session["versions"] and (session["folder"] / "README.md").is_file():
+                    journal.update_card(session["folder"])
+        elif a.action != "init":
             pid = a.problem
             if pid not in CATALOG:
                 raise ValueError("此题尚未加入题库，请先登记题号和来源")
