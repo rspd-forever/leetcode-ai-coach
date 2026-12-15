@@ -12,6 +12,8 @@
 
 在 Codex 中也可以输入 `/skills`，选择 **LeetCode 出题**，或直接输入 `$leetcode-practice`。这个 skill 会按学习记录选题并建立本轮练习文件。
 
+写完后可以用 `$leetcode-review` 测试、点评并给代码打分，结果会保存到本轮答题卡。
+
 当前第一题已建立：[LeetCode #1 · Two Sum 题目卡](practice/0001-two-sum/2026-12-09/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
 
 在 macOS / Linux / WSL 的仓库根目录运行以下命令。日常使用 Python 3.12+ 标准库即可。安装开发依赖后也可使用 `lc-coach`。
