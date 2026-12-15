@@ -1,4 +1,4 @@
-"""Render a standalone, offline scorecard for a frozen attempt."""
+"""Render one offline scorecard per round, with earlier attempts folded."""
 
 from html import escape
 from string import Template
@@ -84,29 +84,53 @@ def _review_section(review):
     return f'<dl class="rubric" aria-label="五项评分">{scores}</dl><dl class="feedback">{notes}</dl>'
 
 
-def render_attempt(folder, problem_id, attempt):
-    from .journal import SUBMISSION_LABELS, attempt_label, read, write
+def _attempt_content(folder, attempt):
+    from .journal import read
 
-    path = folder / attempt["name"]
+    path = folder / attempt["directory"]
     results = path / "test-results.json"
     runs = read(results)["runs"] if results.is_file() else []
     review = attempt["review"]
     grade = (f'<strong>{review["score"]}<small> / 100</small></strong>'
              f'<small>作品质量 {review["quality"]} / 100</small>' if review else '<small>待评审</small>')
-    links = "".join(
-        f' <a href="{quote(item.name)}">{escape(item.name)}</a>'
-        for item in sorted(path.glob("test_*.py"))
-    )
+    files = [("solution.py", "代码快照"), ("approach.md", "提交时的思路")]
+    files.extend((item.name, item.name) for item in sorted(path.glob("test_*.py")))
     if runs:
-        links += ' <a href="test-results.json">测试原始记录</a>'
+        files.append(("test-results.json", "测试原始记录"))
+    links = "".join(
+        f'<a href="{quote((attempt["directory"] / name).as_posix())}">{escape(label)}</a>'
+        for name, label in files
+    )
     submitted = attempt.get("submitted_at", attempt.get("submitted_on", "提交时间未记录"))
+    return grade, links, escape(submitted.replace("T", " ", 1)), _test_section(runs), _review_section(review)
+
+
+def render_round(folder, session):
+    from .journal import SUBMISSION_LABELS, attempt_label, write
+
+    attempt = session["versions"][-1]
+    grade, links, submitted, tests, review = _attempt_content(folder, attempt)
+    history = []
+    for previous in reversed(session["versions"][:-1]):
+        _, old_links, old_date, old_tests, old_review = _attempt_content(folder, previous)
+        label = escape(attempt_label(previous))
+        status = previous["status"]
+        score = f"{previous['review']['score']}/100" if previous["review"] else "待评审"
+        history.append(
+            f'<details class="past" id="{previous["name"]}"><summary>{label} · {old_date} · '
+            f'<span class="badge {status}">{SUBMISSION_LABELS[status]}</span> · {score}</summary>'
+            f'<div class="links">{old_links}</div>'
+            f'<h3>测试结果</h3>{old_tests}<h3>详细评审</h3>{old_review}</details>'
+        )
+    folded = f'<section class="card"><h2>历史尝试</h2>{"".join(history)}</section>' if history else ""
+    problem_id = session["problem"]
     content = Template((DATA / "attempt.html").read_text("utf-8")).substitute(
         title=escape(CATALOG[problem_id]["title"]), problem=problem_id, round=escape(folder.name),
         attempt=escape(attempt_label(attempt)), status=attempt["status"],
-        status_label=SUBMISSION_LABELS[attempt["status"]], submitted=escape(submitted.replace("T", " ", 1)),
-        minutes=attempt["minutes"], extra_links=links, grade=grade,
-        tests=_test_section(runs), review=_review_section(review),
+        status_label=SUBMISSION_LABELS[attempt["status"]], submitted=submitted,
+        minutes=attempt["minutes"], links=links, grade=grade, anchor=attempt["name"],
+        tests=tests, review=review, history=folded,
     )
-    output = path / "report.html"
+    output = folder / "report.html"
     if not output.exists() or output.read_text("utf-8") != content:
         write(output, content)

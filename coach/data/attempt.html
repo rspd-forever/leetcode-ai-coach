@@ -78,19 +78,21 @@
     .feedback .mistake { background: var(--red-bg); }
     .feedback .next_change { background: var(--blue-bg); }
     .muted { color: var(--muted); }
+    .past { border-top: 1px solid var(--line); padding: .8rem 0; scroll-margin: 1rem; }
+    .past > .links, .past > h3 { margin: .8rem 0 .45rem; }
   </style>
 </head>
 <body>
   <main>
-    <nav aria-label="返回"><a href="../README.md">← 本轮答题卡</a></nav>
-    <header class="hero">
+    <nav aria-label="返回"><a href="README.md">← 本轮答题卡</a></nav>
+    <header class="hero" id="$anchor">
       <div class="hero-grid">
         <div>
           <span class="badge $status">$status_label</span>
           <p>LeetCode #$problem · $round / $attempt</p>
           <h1>$title</h1>
           <p>$submitted · 累计 $minutes 分钟</p>
-          <div class="links"><a href="solution.py">代码快照</a><a href="approach.md">提交时的思路</a>$extra_links</div>
+          <div class="links">$links</div>
         </div>
         <div class="grade">$grade</div>
       </div>
@@ -103,6 +105,15 @@
       <h2 id="review-heading">详细评审</h2>
       $review
     </section>
+    $history
   </main>
+  <script>
+    function openLinkedAttempt() {
+      const attempt = document.getElementById(location.hash.slice(1));
+      if (attempt instanceof HTMLDetailsElement) attempt.open = true;
+    }
+    openLinkedAttempt();
+    window.addEventListener("hashchange", openLinkedAttempt);
+  </script>
 </body>
 </html>

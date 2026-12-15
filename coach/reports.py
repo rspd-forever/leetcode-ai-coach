@@ -100,10 +100,10 @@ def journal_view(sessions, root, profiles):
             submitted = v.get("submitted_on", "提交日期未记录")
             status = SUBMISSION_LABELS[v["status"]]
             label = attempt_label(v)
-            rel = (s["folder"] / v["name"] / "solution.py").relative_to(root)
-            report = rel.with_name("report.html")
+            rel = (s["folder"] / v["directory"] / "solution.py").relative_to(root)
+            report = (s["folder"] / "report.html").relative_to(root)
             report_link = (
-                f'<a href="../{report}">HTML 成绩单</a> · ' if (root / report).is_file() else ""
+                f'<a href="../{report}#{v["name"]}">HTML 成绩单</a> · ' if (root / report).is_file() else ""
             )
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(
