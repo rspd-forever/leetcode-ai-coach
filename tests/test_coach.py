@@ -157,3 +157,56 @@ def test_catalog_unique_and_reference_integrity():
         assert p["doocs"].startswith("https://github.com/doocs/leetcode/tree/")
         if p["endless"]:
             assert f"/problems/{p['slug']}/" in p["endless"]
+
+
+def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = journal.directory(tmp_path, 1, DAY)
+    (folder / "work.py").write_text(
+        "class Solution:\n"
+        "    def twoSum(self, nums, target):\n"
+        "        return [0, 0] if nums == [3, 3] else [0, 1]\n",
+        encoding="utf-8",
+    )
+    version = journal.submit(folder, 12)
+    (folder / version / "test_solution.py").write_text(
+        "from solution import Solution\n"
+        "\n"
+        "def test_regular_pair():\n"
+        "    assert Solution().twoSum([2, 7], 9) == [0, 1]\n"
+        "\n"
+        "def test_repeated_values_use_distinct_indices():\n"
+        "    result = Solution().twoSum([3, 3], 6)\n"
+        "    assert result[0] != result[1]\n",
+        encoding="utf-8",
+    )
+
+    assert call(tmp_path, "test", 1, version) == 1
+    result = journal.read(folder / version / "test-results.json")["runs"][0]
+    assert (result["passed"], result["failed"], result["errors"]) == (1, 1, 0)
+    assert result["cases"][1]["name"] == "test_repeated_values_use_distinct_indices"
+
+    feedback = {
+        "scores": dict.fromkeys(journal.WEIGHTS, 3),
+        **{field: "已验证的评审记录" for field in journal.TEXT_FIELDS},
+        "time_complexity": "O(n)",
+        "space_complexity": "O(n)",
+    }
+    journal.assess(folder, version, feedback, DAY)
+    card = (folder / "README.md").read_text(encoding="utf-8")
+    assert "1 通过 · 1 失败" in card
+    assert "test_repeated_values_use_distinct_indices" in card
+    assert "75/100" in card
+    assert "时间复杂度：O(n)" in card
+    assert card.count("<!-- coach:results:start -->") == 1
+
+
+def test_test_command_requires_snapshot_cases(tmp_path, capsys):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = journal.directory(tmp_path, 1, DAY)
+    (folder / "work.py").write_text("class Solution:\n    pass\n", encoding="utf-8")
+    version = journal.submit(folder, 5)
+
+    assert call(tmp_path, "test", 1, version) == 1
+    assert "没有 test_*.py" in capsys.readouterr().err
+    assert not (folder / version / "test-results.json").exists()

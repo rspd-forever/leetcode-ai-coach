@@ -7,6 +7,7 @@ from . import journal
 from .catalog import CATALOG, url
 from .reports import render
 from .scheduler import recommend
+from .testing import run as run_tests
 
 
 def parser():
@@ -18,7 +19,7 @@ def parser():
     actions = p.add_subparsers(dest="action", required=True)
     for name in ("init", "today", "report"):
         actions.add_parser(name)
-    for name in ("start", "hint", "consult", "submit", "refs", "review"):
+    for name in ("start", "hint", "consult", "submit", "test", "refs", "review"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
@@ -29,6 +30,8 @@ def parser():
             cmd.add_argument("message", help="记录提示或查阅的资料")
         if name == "submit":
             cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
+        if name == "test":
+            cmd.add_argument("version", help="要测试的提交快照，如 v01")
         if name == "review":
             cmd.add_argument("version")
             cmd.add_argument("feedback", type=Path)
@@ -37,6 +40,7 @@ def parser():
 
 def execute(a):
     root, day = a.root.resolve(), a.date
+    exit_code = 0
     if a.action == "init":
         root.mkdir(exist_ok=True, parents=True)
     marker = root / "progress" / "journal.json"
@@ -77,6 +81,22 @@ def execute(a):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
                 if a.action == "submit":
                     print(journal.submit(folder, a.minutes))
+                if a.action == "test":
+                    result = run_tests(folder, a.version)
+                    journal.record_test_run(folder, a.version, result, day)
+                    print(
+                        f"{a.version} · {result['passed']} 通过 · {result['failed']} 失败 · "
+                        f"{result['errors']} 错误 · {result['skipped']} 跳过"
+                    )
+                    outcome_labels = {"failed": "失败", "error": "错误"}
+                    for case in result["cases"]:
+                        if case["outcome"] in ("failed", "error"):
+                            print(f"{outcome_labels[case['outcome']]}：{case['name']}")
+                            if case["detail"]:
+                                print(case["detail"])
+                    if result["exit_code"] and not result["cases"]:
+                        print(result["output"])
+                    exit_code = int(result["exit_code"] != 0)
                 if a.action == "refs":
                     if not journal.load_session(folder)["versions"]:
                         raise ValueError("先保存自己的尝试，再打开复盘资料")
@@ -88,13 +108,13 @@ def execute(a):
         render(root, day)
         if a.action in ("init", "report"):
             print(root / "progress" / "index.html")
+    return exit_code
 
 
 def main(argv=None):
     a = parser().parse_args(argv)
     try:
-        execute(a)
+        return execute(a)
     except (OSError, ValueError, KeyError) as exc:
         print(f"coach: {exc}", file=sys.stderr)
         return 1
-    return 0

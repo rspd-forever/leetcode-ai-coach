@@ -34,7 +34,7 @@ python -m coach today
 |“开始今天的练习”|选 1–2 题，说明难度、约束与目标，请你先提出一个自己的例子。|
 |你讲思路，在 work.py 写代码|把解释保存在 approach.md。中断时保留工作文件，下次继续。|
 |“给我一个提示”|每次给一级提示并记录。|
-|“写好了，帮我评审，用时 18 分钟”|原样保存 v01，运行测试，给出五项评分、复杂度、Python 建议及一项可验证的修改。|
+|“submit，用时 18 分钟；思路是……”|原样保存快照，按题目设计并运行测试，更新答题卡 README，给出五项评分、复杂度推导、点评和改进方向；不主动给 hint。|
 |“我改好了，累计 24 分钟”|保存 v02，展示首稿与修改稿的具体差异。|
 |“比较一下其他解法”|用已核实的 Doocs / 灵茶精选链接讨论取舍；可按需对照 C++、Java 和 Go。|
 |“我最近的薄弱点是什么？”|结合失误、辅助依赖和跨日首稿，给出有记录可查的判断。|
@@ -59,12 +59,13 @@ python -m coach start 1
 python -m coach hint 1 '给过的提示'
 python -m coach consult 1 '自己查阅的资料'
 python -m coach submit 1 --minutes 18
+python -m coach test 1 v01
 python -m coach refs 1
 python -m coach review 1 v01 /path/to/feedback.json
 python -m coach report
 ```
 
-这是命令速查表。仅在实际发生辅助时记录 hint 或 consult。评审 JSON 格式见教练手册，通常由教练根据测试与对话填写。用 `--session YYYY-MM-DD` 指定要评审的旧轮次。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
+这是命令速查表。`test` 会运行指定快照目录里的 `test_*.py`，把每个用例的通过/失败和运行摘要写进版本记录，并更新该轮 README；需先安装开发依赖。日常对话中只要说 **submit / 提交**，教练会完成保存快照、设计测试、运行、评审和归档。仅在实际发生辅助时记录 hint 或 consult。评审 JSON 格式见教练手册，通常由教练根据测试与对话填写。用 `--session YYYY-MM-DD` 指定要评审的旧轮次。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
 
 ## 数据和代码在哪里
 

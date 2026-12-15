@@ -4,6 +4,7 @@ import json
 import os
 from contextlib import contextmanager
 from datetime import date
+from html import escape
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
@@ -20,6 +21,8 @@ TEXT_FIELDS = (
     "python_lesson",
     "comparison",
 )
+RESULTS_START = "<!-- coach:results:start -->"
+RESULTS_END = "<!-- coach:results:end -->"
 
 
 def read(path):
@@ -112,6 +115,124 @@ def assist(folder, message, reveal=False):
     write(folder / "assistance.json", events)
 
 
+def record_test_run(folder, version, result, day):
+    versions = load_session(folder)["versions"]
+    if not any(item["name"] == version for item in versions):
+        raise ValueError("找不到指定提交版本")
+    path = folder / version / "test-results.json"
+    data = read(path) if path.exists() else {"runs": []}
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        raise ValueError(f"{path} 中的测试记录格式无效")
+    run = {
+        **result,
+        "command": f"python -m coach test {read(folder / 'start.json')['problem']} {version}",
+        "day": day.isoformat(),
+    }
+    data["runs"].append(run)
+    write(path, data)
+    update_card(folder)
+    return run
+
+
+def _md(value):
+    return escape(str(value)).replace("|", r"\|").replace("\r\n", "\n").replace("\n", "<br>")
+
+
+def _card_results(folder):
+    session = load_session(folder)
+    lines = ["## 提交与评审", ""]
+    for version in session["versions"]:
+        name = version["name"]
+        lines.extend([f"### {name} · {version['minutes']} 分钟", ""])
+        results_path = folder / name / "test-results.json"
+        if results_path.exists():
+            runs = read(results_path)["runs"]
+            test_files = sorted((folder / name).glob("test_*.py"))
+            links = " · ".join(f"[{path.name}]({name}/{path.name})" for path in test_files)
+            lines.extend(
+                [
+                    f"- 测试文件：{links} · [完整运行记录]({name}/test-results.json)",
+                    "",
+                ]
+            )
+            for index, run in enumerate(runs, 1):
+                lines.extend(
+                    [
+                        f"#### 测试第 {index} 次 · {run['day']}",
+                        "",
+                        f"**{run['passed']} 通过 · {run['failed']} 失败 · "
+                        f"{run['errors']} 错误 · {run['skipped']} 跳过**",
+                        f"- 运行命令：`{run['command']}`",
+                        "",
+                        "|用例|结果|耗时（秒）|",
+                        "|---|---|---:|",
+                    ]
+                )
+                for case in run["cases"]:
+                    outcome = {
+                        "passed": "通过",
+                        "failed": "失败",
+                        "error": "错误",
+                        "skipped": "跳过",
+                    }.get(case["outcome"], case["outcome"])
+                    lines.append(
+                        f"|{_md(case['name'])}|{outcome}|"
+                        f"{case['duration_seconds']:.3f}|"
+                    )
+                failures = [case for case in run["cases"] if case["detail"]]
+                if failures:
+                    lines.extend(["", "失败详情："])
+                    for case in failures:
+                        lines.append(f"- `{_md(case['name'])}`：{_md(case['detail'])}")
+                lines.append("")
+                lines.append("")
+        else:
+            lines.append("- 测试：尚未运行。")
+
+        review = version["review"]
+        if review:
+            scores = review["scores"]
+            lines.extend(
+                [
+                    "",
+                    f"- 评分：**{review['score']}/100**（作品质量 {review['quality']}/100）"
+                    f" · {'已解' if review['solved'] else '尚未通过'}",
+                    f"- 五项：正确性 {scores['correctness']}/4 · 效率 {scores['efficiency']}/4 · "
+                    f"Python {scores['python']}/4 · 沟通 {scores['communication']}/4 · "
+                    f"测试 {scores['testing']}/4",
+                    f"- 时间复杂度：{_md(review['time_complexity'])}",
+                    f"- 空间复杂度：{_md(review['space_complexity'])}",
+                ]
+            )
+            for key, label in (
+                ("evidence", "测试证据"),
+                ("strength", "做得好的地方"),
+                ("mistake", "主要问题"),
+                ("next_change", "可改进项"),
+                ("python_lesson", "Python 笔记"),
+                ("comparison", "参考与取舍"),
+            ):
+                lines.append(f"- **{label}：**{_md(review[key])}")
+        else:
+            lines.append("- Review：等待评审。")
+        lines.append("")
+    return "\n".join(lines).rstrip()
+
+
+def update_card(folder):
+    path = folder / "README.md"
+    content = path.read_text("utf-8")
+    section = f"{RESULTS_START}\n{_card_results(folder)}\n{RESULTS_END}"
+    if RESULTS_START in content and RESULTS_END in content:
+        start = content.index(RESULTS_START)
+        end = content.index(RESULTS_END, start) + len(RESULTS_END)
+        content = content[:start] + section + content[end:]
+    else:
+        content = content.rstrip() + "\n\n" + section + "\n"
+    if content != path.read_text("utf-8"):
+        write(path, content)
+
+
 def submit(folder, minutes):
     code = (folder / "work.py").read_bytes()
     if not any(line.strip() and not line.lstrip().startswith(b"#") for line in code.splitlines()):
@@ -173,6 +294,7 @@ def assess(folder, version, feedback, day):
     review = {k: feedback[k] for k in ("scores", *TEXT_FIELDS)}
     if target["review"]:
         if all(target["review"][k] == v for k, v in review.items()):
+            update_card(folder)
             return target["review"]
         raise ValueError("该版本已复盘，历史记录已保留")
     quality = round(sum(scores[k] * w / 4 for k, w in WEIGHTS.items()))
@@ -184,6 +306,7 @@ def assess(folder, version, feedback, day):
         solved=scores["correctness"] == 4,
     )
     write(folder / version / "review.json", review)
+    update_card(folder)
     return review
 
 
