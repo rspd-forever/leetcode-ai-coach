@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Sum · a01</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17283f;
+      --muted: #4d5d73;
+      --line: #dbe3ef;
+      --surface: #fff;
+      --blue: #24478c;
+      --blue-bg: #e8f0ff;
+      --teal: #0e6046;
+      --teal-bg: #d9f4e8;
+      --red: #96283f;
+      --red-bg: #fbe3e9;
+      --amber: #754708;
+      --amber-bg: #fff0ca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #edf2f9;
+      color: var(--ink);
+      font: 16px/1.6 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    a { color: var(--blue); text-underline-offset: .24em; }
+    :focus-visible { outline: 3px solid #865716; outline-offset: 4px; }
+    main { width: min(1040px, 100% - 2rem); margin: 1.7rem auto 4rem; }
+    nav { margin-bottom: 1rem; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2rem, 6vw, 3.7rem); line-height: 1.06; letter-spacing: -.035em; }
+    h2 { margin-bottom: .8rem; font-size: 1.36rem; }
+    h3 { font-size: 1rem; }
+    .hero {
+      background: linear-gradient(118deg, #172a57, #21477a 65%, #1a5966);
+      color: white;
+      padding: clamp(1.3rem, 5vw, 3rem);
+      border-radius: 1.4rem;
+    }
+    .hero-grid { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.2rem; }
+    .hero p { color: #e2eaff; margin: .65rem 0; }
+    .hero a { color: #eef3ff; }
+    .links { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; }
+    .grade { min-width: 7rem; padding-left: 1.15rem; border-left: 1px solid #b9cbe3; }
+    .grade strong { display: block; font-size: 2.9rem; line-height: 1; }
+    .grade small { color: #e2eaff; }
+    .card { margin-top: 1rem; padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid var(--line); background: var(--surface); border-radius: 1rem; }
+    .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: .55rem; margin-bottom: 1rem; }
+    .count { padding: .6rem .85rem; border-radius: .7rem; }
+    .count strong { display: block; line-height: 1.15; font-size: 1.65rem; }
+    .badge { display: inline-block; padding: .18rem .62rem; border-radius: 99px; font-size: .84rem; font-weight: 700; }
+    .successful, .passed { background: var(--teal-bg); color: var(--teal); }
+    .failed, .error { background: var(--red-bg); color: var(--red); }
+    .pending, .skipped { background: var(--amber-bg); color: var(--amber); }
+    .neutral { background: var(--blue-bg); color: var(--blue); }
+    details.run { border-top: 1px solid var(--line); padding: .65rem 0; }
+    summary { cursor: pointer; font-weight: 650; }
+    .command { margin: .55rem 0; color: var(--muted); overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: .55rem .45rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f4f7fc; color: var(--muted); }
+    td:first-child { overflow-wrap: anywhere; }
+    td:nth-child(n + 2), th:nth-child(n + 2) { white-space: nowrap; }
+    .failure { margin-top: .65rem; padding: .65rem .85rem; border-left: .24rem solid #b33d57; background: #fff4f6; overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0 0; color: inherit; }
+    .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; }
+    .rubric > div { padding: .65rem .8rem; background: #eef4ff; border-radius: .65rem; }
+    .rubric dd { color: var(--blue); font-weight: 750; font-size: 1.2rem; }
+    .feedback { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: .7rem; margin-top: 1rem; }
+    .feedback > div { padding: .8rem 1rem; background: #f3f6fb; border-radius: .65rem; overflow-wrap: anywhere; }
+    .feedback dt { font-weight: 750; margin-bottom: .2rem; }
+    .feedback dd { white-space: pre-wrap; }
+    .feedback .strength { background: var(--teal-bg); }
+    .feedback .mistake { background: var(--red-bg); }
+    .feedback .next_change { background: var(--blue-bg); }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="返回"><a href="../README.md">← 本轮答题卡</a></nav>
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="badge failed">失败记录</span>
+          <p>LeetCode #1 · r01 / a01</p>
+          <h1>Two Sum</h1>
+          <p>提交时间未记录 · 累计 5 分钟</p>
+          <div class="links"><a href="solution.py">代码快照</a><a href="approach.md">提交时的思路</a> <a href="test_solution.py">test_solution.py</a> <a href="test-results.json">测试原始记录</a></div>
+        </div>
+        <div class="grade"><strong>35<small> / 100</small></strong><small>作品质量 35 / 100</small></div>
+      </div>
+    </header>
+    <section class="card" aria-labelledby="test-heading">
+      <h2 id="test-heading">测试结果</h2>
+      <div class="counts" aria-label="最近一次测试统计"><div class="count passed"><strong>4</strong>通过</div><div class="count failed"><strong>1</strong>失败</div><div class="count neutral"><strong>0</strong>错误</div><div class="count neutral"><strong>0</strong>跳过</div></div>
+<details class="run" open><summary>第 1 次 · 2026-12-13 · 4 通过 · 1 失败 · 0 错误 · 0 跳过</summary>
+<p class="command"><code>python -m coach test 1 v01</code></p>
+<table><thead><tr><th scope="col">用例</th><th scope="col">结果</th><th scope="col">耗时</th></tr></thead><tbody>
+<tr><td><code>test_two_sum_returns_two_distinct_valid_indices[nums0-9]</code></td><td><span class="badge passed">通过</span></td><td>0.000 秒</td></tr>
+<tr><td><code>test_two_sum_returns_two_distinct_valid_indices[nums1-3]</code></td><td><span class="badge passed">通过</span></td><td>0.000 秒</td></tr>
+<tr><td><code>test_two_sum_returns_two_distinct_valid_indices[nums2-0]</code></td><td><span class="badge passed">通过</span></td><td>0.000 秒</td></tr>
+<tr><td><code>test_two_sum_returns_two_distinct_valid_indices[nums3-6]</code></td><td><span class="badge failed">失败</span></td><td>0.000 秒</td></tr>
+<tr><td><code>test_two_sum_returns_two_distinct_valid_indices[nums4-19997]</code></td><td><span class="badge passed">通过</span></td><td>2.683 秒</td></tr>
+</tbody></table>
+<div class="failure"><h3>test_two_sum_returns_two_distinct_valid_indices[nums3-6]</h3><pre>assert 0 != 0</pre></div>
+</details>
+    </section>
+    <section class="card" aria-labelledby="review-heading">
+      <h2 id="review-heading">详细评审</h2>
+      <dl class="rubric" aria-label="五项评分"><div><dt>正确性</dt><dd>1 / 4</dd></div><div><dt>效率</dt><dd>2 / 4</dd></div><div><dt>Python</dt><dd>3 / 4</dd></div><div><dt>沟通</dt><dd>1 / 4</dd></div><div><dt>测试</dt><dd>0 / 4</dd></div></dl><dl class="feedback"><div class="strength"><dt>做得好的地方</dt><dd>用嵌套循环直接枚举候选组合，写法直观；常规示例、负数和小规模用例都能找到有效答案。</dd></div><div class="mistake"><dt>问题与反例</dt><dd>循环允许 i 和 j 相同。反例 nums=[3,3], target=6 时先返回 [0,0]，重复使用同一个元素，导致答案错误。</dd></div><div class="next_change"><dt>下一步</dt><dd>保留这份首稿；请自行修改候选组合的检查方式，保证两个下标不同，再运行五项测试，尤其确认重复值用例通过，并解释该方法是否满足 10^4 约束下的效率要求。</dd></div><div class="time_complexity"><dt>时间复杂度</dt><dd>两层循环，最坏时间复杂度 O(n^2)。</dd></div><div class="space_complexity"><dt>空间复杂度</dt><dd>除返回两个下标所需的 O(1) 输出空间外，额外空间 O(1)。</dd></div><div class="evidence"><dt>评分与测试证据</dt><dd>针对归档快照运行 `uvx --from &#x27;pytest&gt;=8,&lt;10&#x27; pytest -q practice/0001-two-sum/2026-12-09/v01/test_solution.py`：5 项中 4 项通过，1 项失败。失败输入 nums=[3,3], target=6，实际返回 [0,0]，下标相同，不符合题目要求。示例、长度为 2 的输入、负数输入和长度 10000 的输入通过。10k 用例随整套测试在 2.71 秒内完成。首次尝试 `python -m pytest` 因当前 Python 未安装 pytest 失败；改用 uvx 隔离运行，未修改全局 Python 环境。</dd></div><div class="python_lesson"><dt>Python 笔记</dt><dd>类型标注 `List[int]` 只描述预期类型，不会在运行时验证返回值满足题意；下标范围、下标不同和元素和等约束仍需通过测试显式检查。</dd></div><div class="comparison"><dt>参考与取舍</dt><dd>Doocs Two Sum 题解可访问，给出哈希表查找已见补数的方法，平均时间 O(n)、额外空间 O(n)，并特别说明先查后插以避免复用同一下标。灵茶精选链接只返回页面栏目标题，未能读取正文。参考资料是在提交快照后由评审者读取，未在独立提交前提供给学习者，因此不计学习者查阅扣分。</dd></div></dl>
+    </section>
+  </main>
+</body>
+</html>

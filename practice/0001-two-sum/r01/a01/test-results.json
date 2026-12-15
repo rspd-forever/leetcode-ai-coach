@@ -1,0 +1,47 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 1 v01",
+      "exit_code": 1,
+      "passed": 4,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 2.683,
+      "cases": [
+        {
+          "name": "test_two_sum_returns_two_distinct_valid_indices[nums0-9]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum_returns_two_distinct_valid_indices[nums1-3]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum_returns_two_distinct_valid_indices[nums2-0]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum_returns_two_distinct_valid_indices[nums3-6]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "assert 0 != 0"
+        },
+        {
+          "name": "test_two_sum_returns_two_distinct_valid_indices[nums4-19997]",
+          "outcome": "passed",
+          "duration_seconds": 2.683,
+          "detail": ""
+        }
+      ],
+      "output": "...F.                                                                    [100%]\n=================================== FAILURES ===================================\n___________ test_two_sum_returns_two_distinct_valid_indices[nums3-6] ___________\n\nnums = [3, 3], target = 6\n\n    @pytest.mark.parametrize(\n        (\"nums\", \"target\"),\n        [\n            ([2, 7, 11, 15], 9),\n            ([1, 2], 3),\n            ([-3, 4, 3, 90], 0),\n            ([3, 3], 6),\n            (list(range(10_000)), 19_997),\n        ],\n    )\n    def test_two_sum_returns_two_distinct_valid_indices(nums, target):\n        result = Solution().twoSum(nums, target)\n    \n        assert len(result) == 2\n        i, j = result\n        assert 0 <= i < len(nums)\n        assert 0 <= j < len(nums)\n>       assert i != j\nE       assert 0 != 0\n\ntest_solution.py:23: AssertionError\n=========================== short test summary info ============================\nFAILED test_solution.py::test_two_sum_returns_two_distinct_valid_indices[nums3-6]\n1 failed, 4 passed in 2.70s\n",
+      "day": "2026-12-13"
+    }
+  ]
+}
