@@ -7,4 +7,4 @@ TOPICS = tuple(dict.fromkeys(p["topic"] for p in CATALOG.values()))
 
 
 def url(problem):
-    return f"https://leetcode.cn/problems/{problem['slug']}/description/"
+    return f"https://leetcode.com/problems/{problem['slug']}/description/"
