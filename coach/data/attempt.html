@@ -80,6 +80,20 @@
     .muted { color: var(--muted); }
     .past { border-top: 1px solid var(--line); padding: .8rem 0; scroll-margin: 1rem; }
     .past > .links, .past > h3 { margin: .8rem 0 .45rem; }
+    .timeline ul { margin: 0; padding: 0; list-style: none; }
+    .timeline li {
+      display: grid;
+      grid-template-columns: minmax(80px, 1fr) auto minmax(0, 2fr) auto;
+      gap: .6rem;
+      align-items: center;
+      padding: .6rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .timeline .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 460px) {
+      .timeline li { grid-template-columns: 1fr auto; }
+      .timeline .score { justify-self: end; }
+    }
   </style>
 </head>
 <body>
@@ -97,6 +111,7 @@
         <div class="grade">$grade</div>
       </div>
     </header>
+    $overview
     <section class="card" aria-labelledby="test-heading">
       <h2 id="test-heading">测试结果</h2>
       $tests
