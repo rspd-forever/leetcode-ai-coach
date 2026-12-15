@@ -17,15 +17,16 @@ def parser():
         "--date", type=date.fromisoformat, default=date.today(), help="记录日期 YYYY-MM-DD"
     )
     actions = p.add_subparsers(dest="action", required=True)
-    for name in ("init", "today", "report"):
+    for name in ("init", "today", "report", "migrate"):
         actions.add_parser(name)
     for name in ("start", "hint", "consult", "submit", "test", "refs", "review"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
             cmd.add_argument("--mock", action="store_true", help="标记为模拟面试")
+            cmd.add_argument("--redo", action="store_true", help="从空白开始下一轮独立重做")
         else:
-            cmd.add_argument("--session", type=date.fromisoformat, help="指定一轮练习的开始日期")
+            cmd.add_argument("--session", help="指定轮次编号，如 r01；也兼容唯一的旧开始日期")
         if name in ("hint", "consult"):
             cmd.add_argument("message", help="记录提示或查阅的资料")
         if name == "submit":
@@ -56,32 +57,44 @@ def execute(a):
                 print(
                     f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}"
                 )
+        elif a.action == "migrate":
+            for old, new in journal.migrate(root):
+                print(f"{old.relative_to(root)} → {new.relative_to(root)}")
         elif a.action not in ("init", "report"):
             pid = a.problem
             if pid not in CATALOG:
                 raise ValueError("此题尚未加入题库，请先登记题号和来源")
             if a.action == "start":
                 matches = [s for s in sessions if s["problem"] == pid]
-                pending = matches and (
-                    not matches[-1]["versions"] or not matches[-1]["versions"][-1]["review"]
+                previous = matches[-1] if matches else None
+                if a.redo:
+                    if not previous or not previous["versions"] or not previous["versions"][-1]["review"]:
+                        raise ValueError("请先完成当前轮的提交和评审，再开启独立重做")
+                    last = previous["versions"][-1]
+                    if day.isoformat() <= last.get("submitted_on", previous["day"]):
+                        raise ValueError("独立重做请在另一天开始；同日可继续提交修改版")
+                folder = (
+                    previous["folder"] if previous and not a.redo
+                    else journal.next_round(journal.problem_directory(root, pid))
                 )
-                start_day = date.fromisoformat(matches[-1]["day"]) if pending else day
-                folder = journal.directory(root, pid, start_day)
                 if (
                     a.mock
                     and (folder / "start.json").exists()
                     and journal.read(folder / "start.json")["mode"] != "mock"
                 ):
                     raise ValueError("该题已有普通练习，请另选一题进行模拟")
-                print(journal.begin(folder, pid, start_day, "mock" if a.mock else "practice"))
+                print(journal.begin(folder, pid, day, "mock" if a.mock else "practice"))
                 print(CATALOG[pid]["constraints"], url(CATALOG[pid]), sep="\n")
             else:
-                folder = journal.current_session(root, pid, day, a.session)
+                folder = journal.current_session(sessions, pid, a.session)
                 if a.action in ("hint", "consult"):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
                 if a.action == "submit":
-                    print(journal.submit(folder, a.minutes))
+                    print(journal.submit(folder, a.minutes, day))
                 if a.action == "test":
+                    visible_versions = journal.load_session(folder, day.isoformat())["versions"]
+                    if not any(v["name"] == a.version for v in visible_versions):
+                        raise ValueError("找不到指定提交版本")
                     result = run_tests(folder, a.version)
                     journal.record_test_run(folder, a.version, result, day)
                     print(
@@ -98,7 +111,7 @@ def execute(a):
                         print(result["output"])
                     exit_code = int(result["exit_code"] != 0)
                 if a.action == "refs":
-                    if not journal.load_session(folder)["versions"]:
+                    if not journal.load_session(folder, day.isoformat())["versions"]:
                         raise ValueError("先保存自己的尝试，再打开复盘资料")
                     p = CATALOG[pid]
                     print(p["doocs"], p["endless"] or "灵茶精选索引未收录此题", sep="\n")

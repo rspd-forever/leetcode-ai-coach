@@ -59,7 +59,12 @@ def due_ids(profiles, day):
 
 def recommend(sessions, day):
     profiles = summarize(sessions)
-    todays = [s for s in sessions if s["day"] == day.isoformat()]
+    today = day.isoformat()
+    latest = {s["problem"]: s for s in sessions}
+    todays = [
+        s for s in latest.values()
+        if s["day"] == today or any(v.get("submitted_on") == today for v in s["versions"])
+    ]
 
     def priority(session):
         versions = session["versions"]
@@ -74,7 +79,6 @@ def recommend(sessions, day):
         return sorted(picks, key=lambda pick: pick[1] == "今日已评审")[:2]
 
     used = {s["problem"] for s in todays}
-    latest = {s["problem"]: s for s in sessions}
     for pid, s in latest.items():
         if len(picks) >= 2:
             return in_display_order()

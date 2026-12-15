@@ -14,7 +14,7 @@
 
 写完后可以用 `$leetcode-review` 测试、点评并给代码打分，结果会保存到本轮答题卡。
 
-当前第一题已建立：[LeetCode #1 · Two Sum 题目卡](practice/0001-two-sum/2026-12-09/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
+当前第一题已建立：[LeetCode #1 · Two Sum 题目卡](practice/0001-two-sum/r01/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
 
 在 macOS / Linux / WSL 的仓库根目录运行以下命令。日常使用 Python 3.12+ 标准库即可。安装开发依赖后也可使用 `lc-coach`。
 
@@ -30,6 +30,11 @@ python -m coach today
 双击 `progress/index.html` 即可使用互动面板，macOS 也可执行 `open progress/index.html`。点击今日题目、展开能力地图、按题号或状态筛选，或在成长档案中对照每次提交。每次 CLI 操作都会重新生成页面，浏览器中刷新即可看到更新。第二天运行 today 即可按当天日期重排。GitHub 网页上可以直接读 Markdown 版。
 
 ## 一轮练习怎么进行
+
+1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
+2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/v01`」。
+3. 提交后，`v01/solution.py` 和 `v01/approach.md` 是当时的快照，`v01/submission.json` 记录提交当天和累计用时。继续改 `work.py` 后再提交会得到 `v02`，当天和隔天都可以。同日重复提交完全相同的代码和思路会返回原版本。
+4. 完成本轮评审后，另一天想从空白独立重做时，运行 `python -m coach start 1 --redo`，开启 `r02`。要评审旧轮时可以用 `--session r01`。
 
 |你说或做什么|教练和仓库做什么|
 |---|---|
@@ -67,13 +72,15 @@ python -m coach review 1 v01 /path/to/feedback.json
 python -m coach report
 ```
 
-这是命令速查表。`test` 会运行指定快照目录里的 `test_*.py`，把每个用例的通过/失败和运行摘要写进版本记录，并更新该轮 README；需先安装开发依赖。日常对话中只要说 **submit / 提交**，教练会完成保存快照、设计测试、运行、评审和归档。仅在实际发生辅助时记录 hint 或 consult。评审 JSON 格式见教练手册，通常由教练根据测试与对话填写。用 `--session YYYY-MM-DD` 指定要评审的旧轮次。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
+`test` 会运行指定快照目录里的 `test_*.py`，把结果写进版本记录和答题卡；需先安装开发依赖。评审 JSON 格式见教练手册。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
+
+旧版日期目录仍可读取。运行 `python -m coach migrate` 可以把它们重命名为轮次编号并更新面板链接。旧记录中缺失的提交日期显示为「提交日期未记录」。
 
 ## 数据和代码在哪里
 
 |位置|内容|
 |---|---|
-|practice/题号-slug/起始日期/|首次开始时生成。work.py、approach.md、辅助记录及当轮测试。|
+|practice/题号-slug/r01/、r02/…|每轮的 `work.py`、`approach.md`、答题卡及辅助记录。|
 |同目录 v01/、v02/…|每份原始代码、当时的解释、提交元数据及对应评审。|
 |progress/|学习库版本标记、离线 HTML、进度摘要和成长档案。报告可从 practice 重建。|
 |coach/|题库、调度、历史读写、报告和 CLI。|

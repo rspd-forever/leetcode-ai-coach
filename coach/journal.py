@@ -1,9 +1,8 @@
-"""One dated sitting per problem. Snapshots and reviews are write-once under the CLI lock."""
+"""Numbered practice rounds with dated, write-once snapshots and reviews."""
 
 import json
 import os
 from contextlib import contextmanager
-from datetime import date
 from html import escape
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -52,8 +51,27 @@ def locked(root):
         yield
 
 
-def directory(root, pid, day):
-    return root / "practice" / f"{pid:04}-{CATALOG[pid]['slug']}" / day.isoformat()
+def problem_directory(root, pid):
+    return root / "practice" / f"{pid:04}-{CATALOG[pid]['slug']}"
+
+
+def next_round(problem_folder):
+    numbers = [int(p.name[1:]) for p in problem_folder.glob("r[0-9]*") if p.name[1:].isdigit()]
+    return problem_folder / f"r{max(numbers, default=0) + 1:02}"
+
+
+def migrate(root):
+    moved = []
+    for start in sorted((root / "practice").glob("*/*/start.json")):
+        folder = start.parent
+        if folder.name != read(start)["day"]:
+            continue
+        target = next_round(folder.parent)
+        if (folder / "README.md").is_file() and load_session(folder)["versions"]:
+            update_card(folder)
+        folder.rename(target)
+        moved.append((folder, target))
+    return moved
 
 
 def begin(folder, pid, day, mode):
@@ -80,12 +98,16 @@ def begin(folder, pid, day, mode):
     return folder / "work.py"
 
 
-def load_session(folder):
+def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
     for path in sorted(folder.glob("v[0-9]*"), key=lambda p: int(p.name[1:])):
         v = read(path / "submission.json")
+        if through and v.get("submitted_on", session["day"]) > through:
+            continue
         v["review"] = read(path / "review.json") if (path / "review.json").exists() else None
+        if through and v["review"] and v["review"]["day"] > through:
+            v["review"] = None
         versions.append(v)
     session.update(versions=versions, folder=folder)
     return session
@@ -93,11 +115,15 @@ def load_session(folder):
 
 def history(root, day):
     sessions = [
-        load_session(p.parent)
+        load_session(p.parent, day.isoformat())
         for p in (root / "practice").glob("*/*/start.json")
-        if p.parent.name <= day.isoformat()
+        if read(p)["day"] <= day.isoformat()
     ]
-    return sorted(sessions, key=lambda s: (s["day"], s["problem"]))
+    return sorted(
+        sessions,
+        key=lambda s: (s["day"], s["problem"], int(s["folder"].name[1:])
+                       if s["folder"].name.startswith("r") else 0),
+    )
 
 
 def assistance(folder):
@@ -143,7 +169,9 @@ def _card_results(folder):
     lines = ["## 提交与评审", ""]
     for version in session["versions"]:
         name = version["name"]
-        lines.extend([f"### {name} · {version['minutes']} 分钟", ""])
+        submitted = version.get("submitted_on", "提交日期未记录")
+        lines.extend([f"### {name} · {submitted} · {version['minutes']} 分钟", ""])
+        lines.extend([f"[代码快照]({name}/solution.py) · [当时的思路]({name}/approach.md)", ""])
         results_path = folder / name / "test-results.json"
         if results_path.exists():
             runs = read(results_path)["runs"]
@@ -233,27 +261,37 @@ def update_card(folder):
         write(path, content)
 
 
-def submit(folder, minutes):
+def submit(folder, minutes, day):
     code = (folder / "work.py").read_bytes()
     if not any(line.strip() and not line.lstrip().startswith(b"#") for line in code.splitlines()):
         raise ValueError("请先在 work.py 留下自己的尝试")
     notes_path = folder / "approach.md"
     notes = notes_path.read_bytes() if notes_path.exists() else b""
-    versions = load_session(folder)["versions"]
+    session = load_session(folder)
+    versions = session["versions"]
+    submitted_on = day.isoformat()
+    if minutes < 1:
+        raise ValueError("用时应为正整数分钟")
+    if submitted_on < session["day"]:
+        raise ValueError("提交日期不能早于本轮开始日期")
     events = assistance(folder)
     if versions:
         last = versions[-1]
         previous = folder / last["name"]
         old_notes_path = previous / "approach.md"
         old_notes = old_notes_path.read_bytes() if old_notes_path.exists() else b""
-        if (previous / "solution.py").read_bytes() == code and notes == old_notes:
+        last_day = last.get("submitted_on", session["day"])
+        if submitted_on < last_day:
+            raise ValueError("提交日期不能早于上一个版本")
+        if (
+            submitted_on == last_day
+            and (previous / "solution.py").read_bytes() == code
+            and notes == old_notes
+        ):
+            update_card(folder)
             return last["name"]
-        if last["review"] is None:
-            raise ValueError("请先复盘上一次已保存的提交，再保存修改版")
         if minutes < last["minutes"]:
             raise ValueError("同轮累计用时不能减少")
-    if minutes < 1:
-        raise ValueError("用时应为正整数分钟")
     name = f"v{len(versions) + 1:02}"
     with TemporaryDirectory(dir=folder, prefix=".coach-tmp-") as staging:
         staged = Path(staging) / name
@@ -264,6 +302,7 @@ def submit(folder, minutes):
             staged / "submission.json",
             {
                 "name": name,
+                "submitted_on": submitted_on,
                 "minutes": minutes,
                 "hints": sum(e["kind"] == "hint" for e in events),
                 "independent": not events and not versions,
@@ -271,6 +310,7 @@ def submit(folder, minutes):
             },
         )
         staged.rename(folder / name)
+    update_card(folder)
     return name
 
 
@@ -279,6 +319,10 @@ def assess(folder, version, feedback, day):
     target = next((v for v in versions if v["name"] == version), None)
     if not target:
         raise ValueError("找不到指定提交版本")
+    if day.isoformat() < target.get("submitted_on", ""):
+        raise ValueError("评审日期不能早于提交日期")
+    if any(v["review"] is None for v in versions[:versions.index(target)]):
+        raise ValueError("请先评审同轮较早的版本")
     if not isinstance(feedback, dict):
         raise ValueError("评审输入必须是 JSON 对象")
     scores = feedback.get("scores")
@@ -310,17 +354,12 @@ def assess(folder, version, feedback, day):
     return review
 
 
-def current_session(root, pid, day, session_day=None):
-    if session_day and session_day > day:
-        raise ValueError("作答日期不能晚于记录日期")
-    if session_day:
-        folder = directory(root, pid, session_day)
-    else:
-        matches = sorted(directory(root, pid, day).parent.glob("*/start.json"))
-        matches = [p for p in matches if date.fromisoformat(p.parent.name) <= day]
-        if not matches:
-            raise ValueError("请先 start 开始此题")
-        folder = matches[-1].parent
-    if not (folder / "start.json").is_file():
-        raise ValueError("找不到该轮练习")
-    return folder
+def current_session(sessions, pid, selector=None):
+    matches = [s for s in sessions if s["problem"] == pid]
+    if selector:
+        matches = [s for s in matches if selector in (s["folder"].name, s["day"])]
+        if len(matches) != 1:
+            raise ValueError("找不到唯一的练习轮次，请用 --session r01 等轮次编号")
+    if not matches:
+        raise ValueError("请先 start 开始此题")
+    return matches[-1]["folder"]

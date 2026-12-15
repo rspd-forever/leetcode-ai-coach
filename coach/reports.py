@@ -29,6 +29,7 @@ def focus_panel(picks):
         return '<article class="focus"><h3>今日没有待练题目</h3><p>到复习日后会出现新的重做安排。</p></article>'
     pid, reason = picks[0]
     p = CATALOG[pid]
+    redo = " --redo" if reason == "到期复习 · 从空白重做" else ""
     more = ""
     if len(picks) > 1:
         other, why = picks[1]
@@ -37,7 +38,7 @@ def focus_panel(picks):
 <h3>{escape(p["title"])}</h3><p>#{pid:04}　{p["difficulty"]}　·　{p["topic"]}</p>
 <div class="actions"><a class="cta" href="{url(p)}">打开题目 ↗</a></div>
 <details><summary>作答入口与约束</summary><p>{escape(p["constraints"])}</p>
-<p><code>python -m coach start {pid}</code></p></details>{more}</article>'''
+<p><code>python -m coach start {pid}{redo}</code></p></details>{more}</article>'''
 
 
 def roadmap(profiles, stats, due, sessions):
@@ -96,10 +97,11 @@ def journal_view(sessions, root, profiles):
             blocks.append(f"<p>{label} · {escape(event['text'])}</p>")
         for v in s["versions"]:
             r = v["review"]
+            submitted = v.get("submitted_on", "提交日期未记录")
             rel = (s["folder"] / v["name"] / "solution.py").relative_to(root)
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(
-                f'<div class="version"><h3>{v["name"]} · {v["minutes"]} 分钟</h3><p>{independence} · {v["hints"]} 次提示 · <a href="../{rel}">代码快照</a></p>'
+                f'<div class="version"><h3>{v["name"]} · {submitted} · {v["minutes"]} 分钟</h3><p>{independence} · {v["hints"]} 次提示 · <a href="../{rel}">代码快照</a></p>'
             )
             if r:
                 blocks.append(
@@ -118,7 +120,7 @@ def journal_view(sessions, root, profiles):
                 blocks.append("</dl>")
                 mistakes.extend(
                     [
-                        f"## {s['day']} · {title} · {v['name']}",
+                        f"## {submitted} · {title} · {s['folder'].name}/{v['name']}",
                         "",
                         f"- 失误记录　{r['mistake']}",
                         f"- 下次改动　{r['next_change']}",
@@ -141,7 +143,7 @@ def journal_view(sessions, root, profiles):
         if not blocks:
             blocks.append("<p>写完后告诉教练「评审我的代码」。</p>")
         entries.append(
-            f'<details class="entry"><summary>{escape(title)}<small>{s["day"]} · {mode} · {result}{delta}</small></summary><div class="versions">{"".join(blocks)}</div></details>'
+            f'<details class="entry"><summary>{escape(title)}<small>{s["folder"].name} · {s["day"]} 开始 · {mode} · {result}{delta}</small></summary><div class="versions">{"".join(blocks)}</div></details>'
         )
     if len(mistakes) == 2:
         mistakes.append("第一次评审后，这里会出现你的失误、下一步和 Python 笔记。")
@@ -180,7 +182,8 @@ def render(root: Path, day):
     )
     queue = f"<ul>{queue}</ul>" if queue else "<p>首次评审后生成复习日期。</p>"
     dates = [day - timedelta(days=i) for i in reversed(range(7))]
-    totals = [sum(s["day"] == d.isoformat() for s in rounds) for d in dates]
+    submissions = [v.get("submitted_on") for s in sessions for v in s["versions"]]
+    totals = [submissions.count(d.isoformat()) for d in dates]
     week = "".join(
         f'<div class="day"><b>{n}</b><div class="track" aria-hidden="true"><i style="height:{n / max(1, *totals):.0%}"></i></div><span>{d:%m/%d}</span></div>'
         for d, n in zip(dates, totals, strict=True)
@@ -194,7 +197,7 @@ def render(root: Path, day):
 <details><summary>评分依据</summary><p>已练方向首稿占 45%，方向覆盖占 20%，跨日独立巩固占 20%，45 分钟内独立达标的中高难度模拟题占 15%（3 道计满）。</p></details></article></section>
 <div class="stats">{card("累计解出", len(solved))}{card("独立解出率", independent)}{card("平均首稿用时", avg)}{card("到期复习", len(due))}</div>
 <div class="section-title"><h2>训练节奏</h2><span class="muted">已解 Easy / Medium / Hard　{distribution}</span></div>
-<div class="cols"><article class="panel"><h3>近七天 · {sum(totals)} 轮已评练习</h3><div class="week">{week}</div></article>
+<div class="cols"><article class="panel"><h3>近七天 · {sum(totals)} 次提交</h3><div class="week">{week}</div></article>
 <article class="panel"><h3>复习日历</h3><p>{escape(due_text)}</p><details><summary>查看全部复习日期</summary>{queue}</details>
 <p class="muted">已练方向中首稿最低　{weak_text}</p></article></div>
 {roadmap(profiles, stats, due, sessions)}<section id="log"><div class="section-title"><h2>成长档案</h2><span class="muted">{len(sessions)} 轮记录</span></div>{entries}</section>"""
@@ -202,7 +205,7 @@ def render(root: Path, day):
     write(
         out / "index.html", Template((DATA / "page.html").read_text("utf-8")).substitute(body=body)
     )
-    write(out / "growth.md", mistakes)
+    write(out / "growth.md", mistakes.rstrip() + "\n")
     lines = [
         "# 练习手记",
         "",
@@ -215,7 +218,7 @@ def render(root: Path, day):
         "",
         "## 最近七天",
         "",
-        *[f"- {d}　{n} 轮" for d, n in zip(dates, totals, strict=True)],
+        *[f"- {d}　{n} 次提交" for d, n in zip(dates, totals, strict=True)],
         "",
         "## 方向覆盖",
         "",

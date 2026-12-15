@@ -7,7 +7,7 @@ from runpy import run_path
 from tempfile import mkdtemp
 
 from coach.cli import main
-from coach.journal import directory
+from coach.journal import current_session, history
 
 # A synthetic learner's short submission, kept separate from the real journal.
 FIRST = """def contains_duplicate(values):
@@ -30,7 +30,7 @@ def exercise(root):
             raise RuntimeError(f"demo command failed: {args}")
 
     def hand_in(code, minutes, version, notes):
-        folder = directory(root, pid, day)
+        folder = current_session(history(root, day), pid)
         (folder / "work.py").write_text(code, encoding="utf-8")
         (folder / "approach.md").write_text(notes, encoding="utf-8")
         run("submit", pid, "--minutes", minutes)
@@ -70,7 +70,7 @@ def exercise(root):
     hand_in(REVISED, 19, "v02", "补查遍历结束的情况。平均时间 O(n)，集合最多保存 n 项。")
     day = date(2026, 1, 6)
     run("today")
-    run("start", pid)
+    run("start", pid, "--redo")
     hand_in(REVISED, 9, "v01", "从空白重做，先验证有重复和无重复两种返回路径。")
     return root / "progress" / "index.html"
 
