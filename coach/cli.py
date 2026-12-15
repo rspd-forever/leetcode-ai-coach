@@ -59,8 +59,7 @@ def all_branches(root, day, action):
         else:
             for session in journal.history(destination, day):
                 folder = session["folder"]
-                if session["versions"] and (folder / "README.md").is_file():
-                    journal.update_card(folder)
+                journal.update_card(folder)
             render(destination, day)
             print(destination / "progress" / "index.html")
     finally:
@@ -92,8 +91,7 @@ def execute(a):
                 print(f"{old.relative_to(root)} → {new.relative_to(root)}")
         elif a.action == "report":
             for session in sessions:
-                if session["versions"] and (session["folder"] / "README.md").is_file():
-                    journal.update_card(session["folder"])
+                journal.update_card(session["folder"])
         elif a.action != "init":
             pid = a.problem
             if pid not in CATALOG:

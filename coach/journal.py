@@ -24,6 +24,8 @@ TEXT_FIELDS = (
 )
 RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
+ROUNDS_START = "<!-- coach:rounds:start -->"
+ROUNDS_END = "<!-- coach:rounds:end -->"
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 SUBMISSION_COMMENT = re.compile(
     rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), (?:Version v\d+|Attempt a\d+(?:, Version v\d+)?)"
@@ -80,7 +82,12 @@ def migrate(root):
             folder.rename(target)
             moved.append((folder, target))
             folder = target
+        legacy = folder / "README.md"
+        had_legacy = legacy.is_file()
         moved.extend(migrate_attempts(folder))
+        update_card(folder)
+        if had_legacy and not legacy.exists():
+            moved.append((legacy, folder / "SUBMISSIONS.md"))
     return moved
 
 
@@ -117,7 +124,7 @@ def migrate_attempts(folder):
             if '<h2 id="test-heading">测试结果</h2>' in content and '<h2 id="review-heading">详细评审</h2>' in content:
                 old_report.unlink()
         moved.append((old, target))
-    if moved and (folder / "README.md").is_file():
+    if moved:
         update_card(folder)
         last = load_session(folder)["versions"][-1]
         work = folder / "work.py"
@@ -138,18 +145,7 @@ def begin(folder, pid, day, mode):
             write(staged / "work.py", "# Write your approach and Python implementation here.\n")
             write(staged / "approach.md", "")
             staged.rename(folder)
-    card = folder / "README.md"
-    if not card.exists():
-        problem = CATALOG[pid]
-        write(
-            card,
-            f"# LeetCode #{pid} · {problem['title']}\n\n"
-            f"- 官方题目：[打开 LeetCode #{pid}]({url(problem)})\n"
-            f"- 难度：{problem['difficulty']}\n"
-            f"- 方向：{problem['topic']}\n"
-            f"- 约束：{problem['constraints']}\n"
-            "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n",
-        )
+    update_card(folder)
     return folder / "work.py"
 
 
@@ -267,8 +263,10 @@ def record_test_run(folder, version, result, day):
 
 
 def _card_results(folder, session):
+    if not session["versions"]:
+        return "本轮尚未保存提交。"
     lines = [
-        "## 提交与评审", "", "[打开本轮成绩单](report.html)", "",
+        "[打开本轮成绩单](report.html)", "",
         "|尝试|提交日期|状态|最近测试|评分|", "|---|---|---|---|---:|",
     ]
     for attempt in reversed(session["versions"]):
@@ -288,23 +286,65 @@ def _card_results(folder, session):
     return "\n".join(lines)
 
 
+def _problem_intro(pid):
+    problem = CATALOG[pid]
+    return (
+        f"# LeetCode #{pid} · {problem['title']}\n\n"
+        f"- 官方题目：[打开 LeetCode #{pid}]({url(problem)})\n"
+        f"- 难度：{problem['difficulty']}\n"
+        f"- 方向：{problem['topic']}\n"
+        f"- 约束：{problem['constraints']}\n"
+    )
+
+
+def _update_section(path, content, start, end, body):
+    section = f"{start}\n{body}\n{end}"
+    if start in content and end in content:
+        before, _, rest = content.partition(start)
+        _, _, after = rest.partition(end)
+        content = before + section + after
+    else:
+        content = content.rstrip() + "\n\n" + section + "\n"
+    if not path.exists() or content != path.read_text("utf-8"):
+        write(path, content)
+
+
+def _update_problem_index(folder, pid):
+    path = folder / "README.md"
+    content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
+    rows = ["## 练习轮次", "", "|轮次|开始日期|作答|成绩单|", "|---|---|---|---|"]
+    rounds = [(read(start)["day"], start.parent) for start in folder.glob("*/start.json")]
+    for day, round_folder in sorted(rounds):
+        name = round_folder.name
+        submissions = "SUBMISSIONS.md" if (round_folder / "SUBMISSIONS.md").is_file() else "README.md"
+        report = f"[查看]({name}/report.html)" if (round_folder / "report.html").is_file() else "—"
+        rows.append(f"|[{name}]({name}/{submissions})|{day}|[work.py]({name}/work.py)|{report}|")
+    _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows))
+
+
 def update_card(folder):
     from .attempt_report import render_round
 
     session = load_session(folder)
     if session["versions"]:
         render_round(folder, session)
-    path = folder / "README.md"
-    content = path.read_text("utf-8")
-    section = f"{RESULTS_START}\n{_card_results(folder, session)}\n{RESULTS_END}"
-    if RESULTS_START in content and RESULTS_END in content:
-        start = content.index(RESULTS_START)
-        end = content.index(RESULTS_END, start) + len(RESULTS_END)
-        content = content[:start] + section + content[end:]
-    else:
-        content = content.rstrip() + "\n\n" + section + "\n"
-    if content != path.read_text("utf-8"):
-        write(path, content)
+    path = folder / "SUBMISSIONS.md"
+    legacy = folder / "README.md"
+    if not path.exists() and legacy.is_file():
+        legacy.rename(path)
+    intro = (
+        f"# {folder.name} · 提交与评审\n\n"
+        "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n"
+    )
+    content = path.read_text("utf-8") if path.exists() else intro
+    old_intro = _problem_intro(session["problem"])
+    old_links = "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n"
+    for prefix in (old_intro, old_intro.replace("https://leetcode.com/", "https://leetcode.cn/")):
+        if content.startswith(prefix):
+            content = intro + content[len(prefix):].removeprefix(old_links)
+            break
+    _update_section(path, content, RESULTS_START, RESULTS_END, _card_results(folder, session))
+    _update_problem_index(folder.parent, session["problem"])
 
 
 def _draft_parts(source):
