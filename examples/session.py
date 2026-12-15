@@ -25,8 +25,8 @@ def exercise(root):
     day = date(2026, 1, 5)
     pid = 217
 
-    def run(*args):
-        if main(["--root", str(root), "--date", str(day), *map(str, args)]):
+    def run(*args, expected=0):
+        if main(["--root", str(root), "--date", str(day), *map(str, args)]) != expected:
             raise RuntimeError(f"demo command failed: {args}")
 
     def hand_in(code, minutes, version, notes):
@@ -40,6 +40,15 @@ def exercise(root):
             for values, expected in CASES
             if solve(values) is not expected
         ]
+        (folder / version / "test_solution.py").write_text(
+            "from solution import contains_duplicate\n\n"
+            + "\n".join(
+                f"def test_case_{index}():\n    assert contains_duplicate({values!r}) is {expected!r}\n"
+                for index, (values, expected) in enumerate(CASES)
+            ),
+            encoding="utf-8",
+        )
+        run("test", pid, version, expected=int(bool(failures)))
         scores = dict(
             correctness=2 if failures else 4,
             efficiency=4,

@@ -97,9 +97,10 @@ def execute(a):
                     if not any(v["name"] == a.version for v in visible_versions):
                         raise ValueError("找不到指定提交版本")
                     result = run_tests(folder, a.version)
-                    journal.record_test_run(folder, a.version, result, day)
+                    run = journal.record_test_run(folder, a.version, result, day)
                     print(
-                        f"{a.version} · {result['passed']} 通过 · {result['failed']} 失败 · "
+                        f"{a.version} · {journal.SUBMISSION_LABELS[run['status']]} · "
+                        f"{result['passed']} 通过 · {result['failed']} 失败 · "
                         f"{result['errors']} 错误 · {result['skipped']} 跳过"
                     )
                     outcome_labels = {"failed": "失败", "error": "错误"}
@@ -110,7 +111,7 @@ def execute(a):
                                 print(case["detail"])
                     if result["exit_code"] and not result["cases"]:
                         print(result["output"])
-                    exit_code = int(result["exit_code"] != 0)
+                    exit_code = int(run["status"] != "successful")
                 if a.action == "refs":
                     if not journal.load_session(folder, day.isoformat())["versions"]:
                         raise ValueError("先保存自己的尝试，再打开复盘资料")

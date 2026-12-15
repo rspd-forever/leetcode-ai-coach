@@ -28,8 +28,10 @@ RESULTS_END = "<!-- coach:results:end -->"
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 SUBMISSION_COMMENT = re.compile(
     rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), Version v\d+"
-    rb"(?:; Submitted [^\r\n]+; Active \d+ min)?\r?\n"
+    rb"(?:; Submitted [^\r\n]+; Active \d+ min)?"
+    rb"(?:; Status: (?:pending|successful|failed))?\r?\n"
 )
+SUBMISSION_LABELS = {"pending": "待测试", "successful": "提交成功", "failed": "失败记录"}
 
 
 def read(path):
@@ -115,9 +117,18 @@ def load_session(folder, through=None):
         v = read(path / "submission.json")
         if through and v.get("submitted_on", session["day"]) > through:
             continue
+        results = path / "test-results.json"
+        runs = read(results)["runs"] if results.exists() else []
+        if through:
+            runs = [run for run in runs if run["day"] <= through]
+        v["status"] = test_status(runs[-1]) if runs else "pending"
         v["review"] = read(path / "review.json") if (path / "review.json").exists() else None
         if through and v["review"] and v["review"]["day"] > through:
             v["review"] = None
+        if v["review"]:
+            v["review"]["solved"] = (
+                v["status"] == "successful" and v["review"]["scores"]["correctness"] == 4
+            )
         versions.append(v)
     session.update(versions=versions, folder=folder)
     return session
@@ -151,6 +162,14 @@ def assist(folder, message, reveal=False):
     write(folder / "assistance.json", events)
 
 
+def test_status(result):
+    all_passed = (
+        result["exit_code"] == 0 and result["passed"] > 0
+        and not (result["failed"] or result["errors"] or result["skipped"])
+    )
+    return "successful" if all_passed else "failed"
+
+
 def record_test_run(folder, version, result, day):
     versions = load_session(folder)["versions"]
     if not any(item["name"] == version for item in versions):
@@ -163,10 +182,16 @@ def record_test_run(folder, version, result, day):
         **result,
         "command": f"python -m coach test {read(folder / 'start.json')['problem']} {version}",
         "day": day.isoformat(),
+        "status": test_status(result),
     }
     data["runs"].append(run)
     write(path, data)
     update_card(folder)
+    if version == versions[-1]["name"]:
+        work = folder / "work.py"
+        draft = work.read_bytes()
+        header, body = _draft_parts(draft)
+        _mark_draft(folder, work, draft, header, body, dict(versions[-1], status=run["status"]))
     return run
 
 
@@ -181,6 +206,7 @@ def _card_results(folder):
         name = version["name"]
         submitted = version.get("submitted_on", "提交日期未记录")
         lines.extend([f"### {name} · {submitted} · {version['minutes']} 分钟", ""])
+        lines.extend([f"**状态：{SUBMISSION_LABELS[version['status']]}**", ""])
         lines.extend([f"[代码快照]({name}/solution.py) · [当时的思路]({name}/approach.md)", ""])
         results_path = folder / name / "test-results.json"
         if results_path.exists():
@@ -196,7 +222,7 @@ def _card_results(folder):
             for index, run in enumerate(runs, 1):
                 lines.extend(
                     [
-                        f"#### 测试第 {index} 次 · {run['day']}",
+                        f"#### 测试第 {index} 次 · {run['day']} · {SUBMISSION_LABELS[test_status(run)]}",
                         "",
                         f"**{run['passed']} 通过 · {run['failed']} 失败 · "
                         f"{run['errors']} 错误 · {run['skipped']} 跳过**",
@@ -344,17 +370,22 @@ def submit(folder, minutes, day, *, submitted_at=None):
 
 def _finish_submission(folder, work, draft, header, body, version):
     update_card(folder)
+    _mark_draft(folder, work, draft, header, body, version)
+    return version["name"]
+
+
+def _mark_draft(folder, work, draft, header, body, version):
     newline = b"\r\n" if b"\r\n" in draft else b"\n"
     submitted = version.get("submitted_at", version.get("submitted_on", "unrecorded"))
     submitted = submitted.replace("T", " ", 1)
     comment = (
         f"# Coach: Round {folder.name}, Version {version['name']}; "
-        f"Submitted {submitted}; Active {version['minutes']} min"
+        f"Submitted {submitted}; Active {version['minutes']} min; "
+        f"Status: {version.get('status', 'pending')}"
     ).encode() + newline
     updated = header + comment + body
     if updated != draft and work.read_bytes() == draft:
         write(work, updated, mode=S_IMODE(work.stat().st_mode))
-    return version["name"]
 
 
 def assess(folder, version, feedback, day):
@@ -390,7 +421,7 @@ def assess(folder, version, feedback, day):
         day=day.isoformat(),
         quality=quality,
         score=max(0, quality - penalty),
-        solved=scores["correctness"] == 4,
+        solved=scores["correctness"] == 4 and target["status"] == "successful",
     )
     write(folder / version / "review.json", review)
     update_card(folder)
