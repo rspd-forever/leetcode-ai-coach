@@ -33,7 +33,7 @@ python -m coach today
 
 1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
 2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/v01`」。
-3. 提交后，`v01/solution.py` 和 `v01/approach.md` 是当时的快照，`v01/submission.json` 记录提交当天和累计用时。继续改 `work.py` 后再提交会得到 `v02`，当天和隔天都可以。同日重复提交完全相同的代码和思路会返回原版本。
+3. 提交后，`v01/solution.py` 和 `v01/approach.md` 是当时的快照，`v01/submission.json` 记录提交当天和累计用时。`work.py` 顶部会标记最近一次提交，例如 `# Coach: Round r01, Version v01`。继续改 `work.py` 后再提交会得到 `v02`，当天和隔天都可以。同日重复提交完全相同的代码和思路会返回原版本。
 4. 完成本轮评审后，另一天想从空白独立重做时，运行 `python -m coach start 1 --redo`，开启 `r02`。要评审旧轮时可以用 `--session r01`。
 
 |你说或做什么|教练和仓库做什么|

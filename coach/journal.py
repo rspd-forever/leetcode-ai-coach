@@ -2,9 +2,12 @@
 
 import json
 import os
+import re
+from codecs import BOM_UTF8
 from contextlib import contextmanager
 from html import escape
 from pathlib import Path
+from stat import S_IMODE
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .catalog import CATALOG, url
@@ -22,19 +25,23 @@ TEXT_FIELDS = (
 )
 RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
+SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
+SUBMISSION_COMMENT = re.compile(rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), Version v\d+\r?\n")
 
 
 def read(path):
     return json.loads(path.read_text("utf-8"))
 
 
-def write(path, content):
+def write(path, content, *, mode=None):
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not isinstance(content, str):
+    if not isinstance(content, (str, bytes)):
         content = json.dumps(content, indent=2, ensure_ascii=False) + "\n"
     with NamedTemporaryFile(dir=path.parent, prefix=".coach-tmp-", delete=False) as tmp:
         try:
-            tmp.write(content.encode())
+            if mode is not None:
+                os.fchmod(tmp.fileno(), mode)
+            tmp.write(content.encode() if isinstance(content, str) else content)
             tmp.flush()
             os.fsync(tmp.fileno())
             os.replace(tmp.name, path)
@@ -261,9 +268,29 @@ def update_card(folder):
         write(path, content)
 
 
+def _draft_parts(source):
+    """Keep the BOM, shebang, and encoding declaration ahead of the coach comment."""
+    bom = BOM_UTF8 if source.startswith(BOM_UTF8) else b""
+    source = source[len(bom):]
+    first, newline, rest = source.partition(b"\n")
+    header = b""
+    if first.startswith(b"#!") or SOURCE_ENCODING.match(first):
+        header = first + newline
+    if (not first.strip() or first.lstrip().startswith(b"#")) and SOURCE_ENCODING.match(rest):
+        second, newline, _ = rest.partition(b"\n")
+        header = first + b"\n" + second + newline
+    return bom + header, SUBMISSION_COMMENT.sub(b"", source[len(header):], count=1)
+
+
 def submit(folder, minutes, day):
-    code = (folder / "work.py").read_bytes()
-    if not any(line.strip() and not line.lstrip().startswith(b"#") for line in code.splitlines()):
+    work = folder / "work.py"
+    draft = work.read_bytes()
+    header, body = _draft_parts(draft)
+    code = header + body
+    if not any(
+        line.strip() and not line.lstrip().startswith(b"#")
+        for line in code.removeprefix(BOM_UTF8).splitlines()
+    ):
         raise ValueError("请先在 work.py 留下自己的尝试")
     notes_path = folder / "approach.md"
     notes = notes_path.read_bytes() if notes_path.exists() else b""
@@ -288,8 +315,7 @@ def submit(folder, minutes, day):
             and (previous / "solution.py").read_bytes() == code
             and notes == old_notes
         ):
-            update_card(folder)
-            return last["name"]
+            return _finish_submission(folder, work, draft, header, body, last["name"])
         if minutes < last["minutes"]:
             raise ValueError("同轮累计用时不能减少")
     name = f"v{len(versions) + 1:02}"
@@ -310,8 +336,17 @@ def submit(folder, minutes, day):
             },
         )
         staged.rename(folder / name)
+    return _finish_submission(folder, work, draft, header, body, name)
+
+
+def _finish_submission(folder, work, draft, header, body, version):
     update_card(folder)
-    return name
+    newline = b"\r\n" if b"\r\n" in draft else b"\n"
+    comment = f"# Coach: Round {folder.name}, Version {version}".encode() + newline
+    updated = header + comment + body
+    if updated != draft and work.read_bytes() == draft:
+        write(work, updated, mode=S_IMODE(work.stat().st_mode))
+    return version
 
 
 def assess(folder, version, feedback, day):

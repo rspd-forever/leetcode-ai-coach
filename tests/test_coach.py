@@ -109,6 +109,25 @@ def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
     assert f"v03 · {tomorrow}" in (folder / "README.md").read_text()
 
 
+def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    work = folder / "work.py"
+    header = b"#!/usr/bin/env python3\r\n# coding: latin-1\r\n"
+    code = header + b"label = 'caf\xe9'"
+    work.write_bytes(code)
+    assert call(tmp_path, "submit", 1, "--minutes", 8) == 0
+    assert work.read_bytes() == header + b"# Coach: Round r01, Version v01\r\nlabel = 'caf\xe9'"
+    assert (folder / "v01/solution.py").read_bytes() == code
+    assert call(tmp_path, "submit", 1, "--minutes", 8) == 0
+    assert not (folder / "v02").exists()
+
+    work.write_bytes(work.read_bytes().replace(b"label", b"name"))
+    assert call(tmp_path, "submit", 1, "--minutes", 9) == 0
+    assert work.read_bytes() == header + b"# Coach: Round r01, Version v02\r\nname = 'caf\xe9'"
+    assert (folder / "v02/solution.py").read_bytes() == code.replace(b"label", b"name")
+
+
 def test_migrate_legacy_round_preserves_submission(tmp_path):
     assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
     numbered = tmp_path / "practice/0001-two-sum/r01"
