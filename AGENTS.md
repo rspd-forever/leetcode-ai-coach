@@ -22,3 +22,9 @@ Python 源码中的注释和 docstring 使用英文。界面文案、对话和�
 - 首行统一为 `type(scope): English summary`。类型用 `feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci`、`chore`、`perf` 或 `revert`；scope 用小写英文和连字符。摘要以动词原形开头，说清改动，末尾不加句号。需要说明动机时，空一行再写正文。
 - 例如 `fix(links): use leetcode.com for problem links`、`feat(coach): generate practice session cards`、`docs(practice): record the Two Sum review`。
 - `git push` 和改写已发布历史需要明确授权。
+
+## 功能分支与 PR
+
+- 新功能、练习数据格式或评分规则变更，以及值得独立评审的修复，先告诉学习者为什么建议开 PR，再创建功能分支开展工作。小改动可以按上面的规则直接做本地提交。
+- 完成验证后，检查分支相对目标分支的完整差异和提交历史，确认公开 PR 只包含本次授权发布的改动。个人练习资料单独保存在本地，公开前取得授权。获得适用的推送授权后创建 PR，写明改动和验证结果，告知学习者 PR 链接和评审状态。
+- PR 交由独立 reviewer 评审。处理评审意见并重新请求评审。等最终版本获得 reviewer 批准、所需检查全部通过，并确认已有合并授权后，才合并到 `main`。当天没人可评审时，告知学习者 PR 仍待评审。
