@@ -4,4 +4,11 @@
 - 难度：Easy
 - 方向：数组与哈希
 - 约束：2–10⁴ 个整数，可含负数与重复值；恰有一对不同下标满足目标。
-- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)
+
+<!-- coach:rounds:start -->
+## 练习轮次
+
+|轮次|开始日期|作答|成绩单|
+|---|---|---|---|
+|[r01](r01/SUBMISSIONS.md)|2026-12-09|[work.py](r01/work.py)|—|
+<!-- coach:rounds:end -->
