@@ -80,6 +80,20 @@
     .muted { color: var(--muted); }
     .past { border-top: 1px solid var(--line); padding: .8rem 0; scroll-margin: 1rem; }
     .past > .links, .past > h3 { margin: .8rem 0 .45rem; }
+    .timeline ul { margin: 0; padding: 0; list-style: none; }
+    .timeline li {
+      display: grid;
+      grid-template-columns: minmax(80px, 1fr) auto minmax(0, 2fr) auto;
+      gap: .6rem;
+      align-items: center;
+      padding: .6rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .timeline .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 460px) {
+      .timeline li { grid-template-columns: 1fr auto; }
+      .timeline .score { justify-self: end; }
+    }
   </style>
 </head>
 <body>
@@ -97,6 +111,7 @@
         <div class="grade"><strong>41<small> / 100</small></strong><small>作品质量 41 / 100</small></div>
       </div>
     </header>
+    <nav class="card timeline" aria-label="本轮各次尝试"><h2>尝试一览</h2><ul><li><a href="#a02">a02</a><span class="badge failed">失败记录</span><span>6/7 通过 · 1 失败</span><span class="score">41/100</span></li><li><a href="#a01">a01</a><span class="badge failed">失败记录</span><span>4/5 通过 · 1 失败</span><span class="score">35/100</span></li></ul></nav>
     <section class="card" aria-labelledby="test-heading">
       <h2 id="test-heading">测试结果</h2>
       <div class="counts" aria-label="最近一次测试统计"><div class="count passed"><strong>6</strong>通过</div><div class="count failed"><strong>1</strong>失败</div><div class="count neutral"><strong>0</strong>错误</div><div class="count neutral"><strong>0</strong>跳过</div></div>

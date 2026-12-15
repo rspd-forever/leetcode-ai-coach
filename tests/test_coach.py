@@ -233,7 +233,7 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     index = (problem / "README.md").read_text()
     assert index.count("官方题目") == 1
     assert "(r01/SUBMISSIONS.md)" in index and "(r02/SUBMISSIONS.md)" in index
-    assert "(r01/report.html)" in index and "(r02/report.html)" in index
+    assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
     assert 'href="../README.md"' in (first / "report.html").read_text()
     assert 'href="SUBMISSIONS.md"' in (first / "report.html").read_text()
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
@@ -359,8 +359,8 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     }
     journal.assess(folder, version, feedback, DAY)
     card = (folder / "SUBMISSIONS.md").read_text(encoding="utf-8")
-    assert "1 通过 · 1 失败" in card
-    assert "|失败记录|" in card
+    assert "1/2 通过 · 1 失败" in card
+    assert "|❌ 失败记录|" in card
     assert "Status: failed" in (folder / "work.py").read_text()
     assert "75/100" in card
     assert card.count("<!-- coach:results:start -->") == 1
@@ -375,7 +375,13 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     scorecard.unlink()
     assert call(tmp_path, "report") == 0
     assert scorecard.read_text() == rendered
-    assert f"report.html#{version}" in (tmp_path / "progress/index.html").read_text()
+    dashboard = (tmp_path / "progress/index.html").read_text()
+    assert f"report.html#{version}" in dashboard
+    assert 'class="result-status failed">失败记录' in dashboard
+    assert ">1/2 通过 · 1 失败</a>" in dashboard
+    assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
+    overview = (folder.parent / "README.md").read_text()
+    assert f"r01/report.html#{version})|❌ 1/2 通过 · 1 失败|75/100|" in overview
 
 
 def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_path):
@@ -405,6 +411,10 @@ def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_pat
     attempts = journal.load_session(folder)["versions"]
     assert [(a["name"], a["version"]) for a in attempts] == [("a01", None), ("a02", "v01")]
     assert "Attempt a02, Version v01" in work.read_text()
+    timeline = (folder / "report.html").read_text()
+    assert 'aria-label="本轮各次尝试"' in timeline
+    assert 'href="#a02">a02 → v01</a>' in timeline and "1/1 通过" in timeline
+    assert 'href="#a01">a01</a>' in timeline and "1/2 通过 · 1 跳过" in timeline
     assert (folder / "archive/a01/solution.py").read_text() == "value = 1\n"
     assert f"{DAY}　1 次成功提交 · 1 次失败尝试" in (tmp_path / "progress/dashboard.md").read_text()
 

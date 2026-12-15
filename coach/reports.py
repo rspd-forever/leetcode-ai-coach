@@ -3,9 +3,10 @@ from html import escape
 from pathlib import Path
 from statistics import mean
 from string import Template
+from urllib.parse import quote
 
 from .catalog import CATALOG, DATA, TOPICS, url
-from .journal import SUBMISSION_LABELS, assistance, attempt_label, write
+from .journal import SUBMISSION_LABELS, assistance, attempt_label, test_summary, write
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
 
 LABELS = {
@@ -22,6 +23,52 @@ LABELS = {
 
 def card(title, value):
     return f'<div class="stat"><span>{title}</span><strong>{value}</strong></div>'
+
+
+def practice_results(sessions, root):
+    problems = {}
+    for session in sessions:
+        problems.setdefault(session["problem"], []).append(session)
+    rows = []
+    for pid, rounds in reversed(list(problems.items())):
+        folder = rounds[-1]["folder"].parent
+        overview = folder / "README.md"
+        title = escape(f"#{pid} {CATALOG[pid]['title']}")
+        if overview.is_file():
+            title = f'<a href="../{quote(overview.relative_to(root).as_posix())}">{title}</a>'
+        attempts = [(s, a) for s in rounds for a in s["versions"]]
+        label, detail, score = "未提交", "—", "—"
+        status = "pending"
+        if attempts:
+            _, (session, attempt) = max(
+                enumerate(attempts),
+                key=lambda item: (
+                    item[1][1].get("submitted_on", item[1][0]["day"]),
+                    item[1][1].get("submitted_at", ""),
+                    item[0],
+                ),
+            )
+            status = attempt["status"]
+            label = SUBMISSION_LABELS[status]
+            detail = "查看尝试" if status == "pending" else escape(test_summary(attempt))
+            if attempt["review"]:
+                score = f"评分 {attempt['review']['score']}/100"
+            report = session["folder"] / "report.html"
+            if report.is_file():
+                href = quote(report.relative_to(root).as_posix())
+                detail = f'<a href="../{href}#{attempt["name"]}">{detail}</a>'
+            elif status == "pending":
+                detail = "—"
+        rows.append(
+            f'<li><strong>{title}</strong><span class="result-status {status}">{label}</span>'
+            f'<span>{detail}</span><span>{score}</span></li>'
+        )
+    if not rows:
+        return ""
+    return (
+        '<section id="results" class="panel practice-results"><h2>各题最近结果</h2>'
+        f'<ul>{"".join(rows)}</ul></section>'
+    )
 
 
 def focus_panel(picks):
@@ -198,8 +245,10 @@ def render(root: Path, day):
         for d, n in zip(dates, totals, strict=True)
     )
     entries, mistakes = journal_view(sessions, root, profiles)
+    latest_results = practice_results(sessions, root)
     confidence = "—" if score is None else str(score)
     body = f"""<div class="intro"><h1>练习手记</h1><span class="date">{day:%Y.%m.%d}</span></div>
+{latest_results}
 <section id="today" class="hero" aria-label="今日练习与评分">{focus_panel(picks)}
 <article class="confidence"><h2>面试准备度</h2><div class="big">{confidence}<small> / 100</small></div>
 <p>{"完成第一次评审后建立基线。" if score is None else f"基于 {len(rounds)} 轮练习、{len(profiles)} 道题。"}</p>
@@ -212,7 +261,10 @@ def render(root: Path, day):
 {roadmap(profiles, stats, due, sessions)}<section id="log"><div class="section-title"><h2>成长档案</h2><span class="muted">{len(sessions)} 轮记录</span></div>{entries}</section>"""
     out = root / "progress"
     write(
-        out / "index.html", Template((DATA / "page.html").read_text("utf-8")).substitute(body=body)
+        out / "index.html",
+        Template((DATA / "page.html").read_text("utf-8")).substitute(
+            body=body, result_nav='<a href="#results">各题结果</a>' if latest_results else ""
+        ),
     )
     write(out / "growth.md", mistakes.rstrip() + "\n")
     lines = [
