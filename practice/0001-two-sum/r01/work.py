@@ -1,4 +1,4 @@
-# Coach: Round r01, Attempt a02; Submitted 2026-12-14 23:06:05-05:00; Active 5 min; Status: failed
+# Coach: Round r01, Attempt a04, Version v02; Submitted 2026-12-15 22:52:09-05:00; Active 5 min; Status: successful
 from typing import List
 
 
@@ -6,8 +6,7 @@ class Solution:
     def twoSum(self, nums: List[int], target: int) -> List[int]:
         # Implement your solution here.
         for i in range(len(nums)):
-            for j in range(1, len(nums)):
-                print(i, j)
+            for j in range(i+1, len(nums)):
                 if nums[i] + nums[j] == target:
                     return [i, j]
 
@@ -15,7 +14,7 @@ class Solution:
 
 if __name__ == "__main__":
     solution = Solution()
-    nums = [3, 2, 4]
+    nums = [3, 3]
     target = 6
     print(solution.twoSum(nums, target))
     print(list(range(len(nums))))
