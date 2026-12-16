@@ -1,4 +1,4 @@
-# r01 · 提交与评审
+# r01 · 练习状态
 
 [题目首页](../README.md) · [作答](work.py) · [思路](approach.md)
 

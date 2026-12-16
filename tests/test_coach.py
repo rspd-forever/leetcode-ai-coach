@@ -97,10 +97,10 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     card = (tmp_path / "practice/0001-two-sum" / "README.md").read_text()
     assert "LeetCode #1" in card
     assert "https://leetcode.com/problems/two-sum/description/" in card
-    assert "(r01/SUBMISSIONS.md)" in card
+    assert "(r01/STATUS.md)" in card
     assert not (tmp_path / "practice/0001-two-sum/r01/README.md").exists()
     assert "本轮尚未保存提交" in (
-        tmp_path / "practice/0001-two-sum/r01/SUBMISSIONS.md"
+        tmp_path / "practice/0001-two-sum/r01/STATUS.md"
     ).read_text()
     assert call(tmp_path, "refs", 1) == call(tmp_path, "submit", 1, "--minutes", 5) == 1
     assert call(tmp_path, "start", 99999) == 1
@@ -152,7 +152,7 @@ def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
     assert (folder / "archive/a01/solution.py").read_text() == "value = 1\n"
     assert (folder / "archive/a02/approach.md").read_text() == "notes 2\n"
     assert f"{tomorrow}　0 次成功提交" in (tmp_path / "progress/dashboard.md").read_text()
-    assert f"[a03](report.html#a03)|{tomorrow}" in (folder / "SUBMISSIONS.md").read_text()
+    assert f"[a03](report.html#a03)|{tomorrow}" in (folder / "STATUS.md").read_text()
 
 
 def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
@@ -208,7 +208,7 @@ def test_migrate_legacy_round_preserves_submission(tmp_path):
         metadata, name="a01", legacy_name="v01"
     )
     assert (numbered / "archive/a01/solution.py").read_text() == "value = 1\n"
-    assert "提交日期未记录" in (numbered / "SUBMISSIONS.md").read_text()
+    assert "提交日期未记录" in (numbered / "STATUS.md").read_text()
     assert call(tmp_path, "refs", 1, "--session", "r01") == 0
 
 
@@ -217,25 +217,35 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     problem = tmp_path / "practice/0217-contains-duplicate"
     first = problem / "r01"
     legacy = first / "README.md"
-    submissions = first / "SUBMISSIONS.md"
+    submissions = first / "STATUS.md"
     submissions.rename(legacy)
     legacy.write_text(
         journal._problem_intro(217)
         + "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n\n"
         + "## 学习者补充\n\n保留这条自定义记录。\n"
     )
+    second = problem / "r02"
+    previous = second / "SUBMISSIONS.md"
+    (second / "STATUS.md").rename(previous)
+    previous.write_text(
+        previous.read_text().replace("# r02 · 练习状态", "# r02 · 提交与评审")
+        + "\n保留第二轮的补充。\n"
+    )
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert not legacy.exists()
+    assert not previous.exists()
+    assert (second / "STATUS.md").read_text().startswith("# r02 · 练习状态")
+    assert "保留第二轮的补充。" in (second / "STATUS.md").read_text()
     migrated = submissions.read_text()
     assert "保留这条自定义记录。" in migrated
     assert "官方题目" not in migrated
     assert "report.html#a01" in migrated
     index = (problem / "README.md").read_text()
     assert index.count("官方题目") == 1
-    assert "(r01/SUBMISSIONS.md)" in index and "(r02/SUBMISSIONS.md)" in index
+    assert "(r01/STATUS.md)" in index and "(r02/STATUS.md)" in index
     assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
     assert 'href="../README.md"' in (first / "report.html").read_text()
-    assert 'href="SUBMISSIONS.md"' in (first / "report.html").read_text()
+    assert 'href="STATUS.md"' in (first / "report.html").read_text()
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert (problem / "README.md").read_text() == index
     assert submissions.read_text() == migrated
@@ -358,7 +368,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         "space_complexity": "O(n)",
     }
     journal.assess(folder, version, feedback, DAY)
-    card = (folder / "SUBMISSIONS.md").read_text(encoding="utf-8")
+    card = (folder / "STATUS.md").read_text(encoding="utf-8")
     assert "1/2 通过 · 1 失败" in card
     assert "|❌ 失败记录|" in card
     assert "Status: failed" in (folder / "work.py").read_text()
