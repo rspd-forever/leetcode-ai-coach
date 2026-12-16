@@ -296,7 +296,22 @@ def record_test_run(folder, version, result, day):
     return run
 
 
+def difficulty_label(difficulty):
+    icon = {"Easy": "🟢", "Medium": "🟠", "Hard": "🔴"}[difficulty]
+    return f"{icon} {difficulty}"
+
+
 def _problem_intro(pid):
+    problem = CATALOG[pid]
+    return (
+        f"# LeetCode #{pid} · {problem['title']}\n\n"
+        f"**{difficulty_label(problem['difficulty'])}** · {problem['topic']} · "
+        f"[官方题目 ↗]({url(problem)})\n\n"
+        f"> **题目约束**　{problem['constraints']}\n"
+    )
+
+
+def _legacy_intro(pid):
     problem = CATALOG[pid]
     return (
         f"# LeetCode #{pid} · {problem['title']}\n\n"
@@ -324,7 +339,10 @@ def _update_problem_index(folder, pid):
 
     path = folder / "README.md"
     content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
-    rows = ["## 练习结果", ""]
+    legacy = _legacy_intro(pid)
+    if content.startswith(legacy):
+        content = _problem_intro(pid) + content[len(legacy):]
+    rows = ["## 📊 练习结果", ""]
     rounds = [(read(start)["day"], start.parent) for start in folder.glob("*/start.json")]
     ordered = sorted(
         rounds,
@@ -345,8 +363,7 @@ def _update_problem_index(folder, pid):
             links.append(f"[详细评审]({name}/report.md)")
         rows.extend([
             f"### {round_title(name)}", "",
-            f"开始于 {session['day']} · {mode}", "",
-            " · ".join(links), "",
+            f"开始于 {session['day']} · {mode}　｜　" + " · ".join(links), "",
         ])
         if not attempts:
             rows.extend(["本轮尚未保存提交。", ""])
@@ -377,7 +394,8 @@ def _update_problem_index(folder, pid):
 
 def _legacy_card_notes(content, pid):
     intro = _problem_intro(pid)
-    for prefix in (intro, intro.replace("https://leetcode.com/", "https://leetcode.cn/")):
+    legacy = _legacy_intro(pid)
+    for prefix in (intro, legacy, legacy.replace("https://leetcode.com/", "https://leetcode.cn/")):
         if content.startswith(prefix):
             links = "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n"
             content = content.removeprefix(prefix).removeprefix(links)

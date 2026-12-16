@@ -14,16 +14,11 @@ SCORES = {
     "communication": "沟通",
     "testing": "测试",
 }
-FEEDBACK = {
-    "time_complexity": "时间复杂度",
-    "space_complexity": "空间复杂度",
-    "strength": "做得好的地方",
-    "mistake": "问题与反例",
-    "next_change": "下一步",
-    "python_lesson": "Python 笔记",
-    "comparison": "参考与取舍",
-    "evidence": "评审时的测试与评分依据",
-}
+
+
+def _callout(kind, title, text):
+    body = escape(text, quote=False).replace("\n", "\n> ")
+    return [f"> [!{kind}]", f"> **{title}**　{body}", ""]
 
 
 def _cell(value):
@@ -70,7 +65,8 @@ def _test_run(run, labels):
         if case["detail"]:
             failures.append(f'- **{outcome}**　{identifier} — {_cell(case["detail"])}')
     if failures:
-        lines.extend(["", "#### 异常与失败详情", "", *failures])
+        lines.extend(["", "> [!WARNING]", "> **未通过的用例**", ">"])
+        lines.extend(f"> {failure}" for failure in failures)
     if not cases and run.get("output"):
         lines.extend(["<pre>" + escape(run["output"]) + "</pre>"])
     lines.extend(["", "运行命令　<code>" + escape(run["command"]) + "</code>", ""])
@@ -78,7 +74,7 @@ def _test_run(run, labels):
 
 
 def _tests(runs, labels):
-    from .journal import test_summary
+    from .journal import STATUS_ICONS, test_status, test_summary
 
     if not runs:
         return ["这次尝试还没有测试记录。", ""]
@@ -87,7 +83,8 @@ def _tests(runs, labels):
         summary = test_summary({"latest_run": run})
         title = f'第 {number} 次测试 · {run["day"]} · {summary}'
         if number == len(runs):
-            lines.extend([f"### {title}", "", *_test_run(run, labels)])
+            icon = STATUS_ICONS[test_status(run)]
+            lines.extend([f"### {icon} {title}", "", *_test_run(run, labels)])
         else:
             lines.extend([f"<details><summary>{title}</summary>", "", *_test_run(run, labels), "</details>", ""])
     return lines
@@ -96,16 +93,29 @@ def _tests(runs, labels):
 def _review(review):
     if not review:
         return ["等待教练评审。", ""]
+    colors = ("🔴", "🔴", "🟠", "🔵", "🟢")
+    scores = [review["scores"][key] for key in SCORES]
     lines = [
-        f'### 教练评审 · {review["day"]} · {review["score"]}/100', "",
+        f'### 📊 教练评审 · {review["score"]}/100 · {review["day"]}', "",
         "|" + "|".join(SCORES.values()) + "|",
-        "|---" * len(SCORES) + "|",
-        "|" + "|".join(f'{review["scores"][key]}/4' for key in SCORES) + "|", "",
+        "|:---:" * len(SCORES) + "|",
+        "|" + "|".join(f"{colors[score]} **{score}/4**" for score in scores) + "|", "",
     ]
     if review["quality"] != review["score"]:
         lines.extend([f'辅助扣分前的质量分为 {review["quality"]}/100。', ""])
-    for key, label in FEEDBACK.items():
-        lines.extend([f"**{label}**　{escape(review[key], quote=False)}", ""])
+    lines.extend([
+        "#### 代码点评", "",
+        f'**🟢 做得好的地方**　{escape(review["strength"], quote=False)}', "",
+        f'**🟠 问题与反例**　{escape(review["mistake"], quote=False)}', "",
+        *_callout("TIP", "下一步", review["next_change"]),
+        "#### 复杂度与取舍", "",
+        f'**时间复杂度**　{escape(review["time_complexity"], quote=False)}', "",
+        f'**空间复杂度**　{escape(review["space_complexity"], quote=False)}', "",
+        f'**参考与取舍**　{escape(review["comparison"], quote=False)}', "",
+        *_callout("NOTE", "Python 笔记", review["python_lesson"]),
+        "<details><summary>评审时的测试与评分依据</summary>", "",
+        escape(review["evidence"], quote=False), "", "</details>", "",
+    ])
     return lines
 
 
@@ -133,7 +143,7 @@ def _attempt(folder, attempt):
 
 
 def render_round(folder, session):
-    from .journal import attempt_label, round_title, write
+    from .journal import attempt_label, difficulty_label, round_title, write
 
     pid = session["problem"]
     problem = CATALOG[pid]
@@ -143,10 +153,12 @@ def render_round(folder, session):
     attempts = list(reversed(session["versions"]))
     links.extend(f'[{attempt_label(item)}](#{item["name"]})' for item in attempts)
     lines = [
-        f'# LeetCode #{pid} · {problem["title"]} · {problem["difficulty"]} · {title}', "",
+        f'# LeetCode #{pid} · {problem["title"]} · {title}', "",
+        f'**{difficulty_label(problem["difficulty"])}** · {problem["topic"]}', "",
         " · ".join(links), "",
     ]
     for attempt in attempts:
+        lines.extend(["---", ""])
         lines.extend(_attempt(folder, attempt))
     content = "\n".join(lines)
     output = folder / "report.md"
