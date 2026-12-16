@@ -141,6 +141,7 @@ def render_round(folder, session):
     round_name = round_title(folder.name)
     content = Template((DATA / "attempt.html").read_text("utf-8")).substitute(
         title=escape(CATALOG[problem_id]["title"]), problem=problem_id, round=escape(round_name),
+        difficulty=escape(CATALOG[problem_id]["difficulty"]),
         round_anchor=escape(round_name.lower().replace(" ", "-")),
         attempt=escape(attempt_label(attempt)), status=attempt["status"],
         status_label=SUBMISSION_LABELS[attempt["status"]], submitted=submitted,

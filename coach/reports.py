@@ -25,6 +25,11 @@ def card(title, value):
     return f'<div class="stat"><span>{title}</span><strong>{value}</strong></div>'
 
 
+def problem_label(pid):
+    problem = CATALOG[pid]
+    return f"#{pid} {problem['title']} · {problem['difficulty']}"
+
+
 def practice_results(sessions, root):
     problems = {}
     for session in sessions:
@@ -33,7 +38,7 @@ def practice_results(sessions, root):
     for pid, rounds in reversed(list(problems.items())):
         folder = rounds[-1]["folder"].parent
         overview = folder / "README.md"
-        title = escape(f"#{pid} {CATALOG[pid]['title']}")
+        title = escape(problem_label(pid))
         if overview.is_file():
             title = f'<a href="../{quote(overview.relative_to(root).as_posix())}">{title}</a>'
         attempts = [(s, a) for s in rounds for a in s["versions"]]
@@ -80,7 +85,7 @@ def focus_panel(picks):
     more = ""
     if len(picks) > 1:
         other, why = picks[1]
-        more = f'<p>第二题 · <a style="color:inherit" href="{url(CATALOG[other])}">#{other} {escape(CATALOG[other]["title"])}</a> · {why}</p>'
+        more = f'<p>第二题 · <a style="color:inherit" href="{url(CATALOG[other])}">{escape(problem_label(other))}</a> · {why}</p>'
     return f'''<article class="focus"><span class="eyebrow">今日训练 / {reason}</span>
 <h3>{escape(p["title"])}</h3><p>#{pid:04}　{p["difficulty"]}　·　{p["topic"]}</p>
 <div class="actions"><a class="cta" href="{url(p)}">打开题目 ↗</a></div>
@@ -123,7 +128,7 @@ def journal_view(sessions, root, profiles):
     for s in reversed(sessions):
         pid = s["problem"]
         problem = CATALOG[pid]
-        title = f"#{pid} {problem['title']}"
+        title = problem_label(pid)
         mode = "模拟面试" if s["mode"] == "mock" else "日常练习"
         rounds = profiles.get(pid, {}).get("rounds", [])
         previous = [r for r in rounds if r["day"] < s["day"]]
@@ -228,9 +233,9 @@ def render(root: Path, day):
     )
     weak = sorted((st["score"], t) for t, st in stats.items() if st["score"] is not None)
     weak_text = "、".join(f"{t}（{n}）" for n, t in weak[:3]) or "首次评审后显示"
-    due_text = "、".join(f"#{pid} {CATALOG[pid]['title']}" for pid in due) or "目前没有到期题目"
+    due_text = "、".join(problem_label(pid) for pid in due) or "目前没有到期题目"
     queue = "".join(
-        f"<li>#{pid} {escape(CATALOG[pid]['title'])} · {p['due']}</li>"
+        f"<li>{escape(problem_label(pid))} · {p['due']}</li>"
         for pid, p in sorted(profiles.items(), key=lambda item: item[1]["due"])
     )
     queue = f"<ul>{queue}</ul>" if queue else "<p>首次评审后生成复习日期。</p>"
@@ -296,7 +301,7 @@ def render(root: Path, day):
         "## 复习日历",
         "",
         *[
-            f"- {p['due']} · #{i} {CATALOG[i]['title']}"
+            f"- {p['due']} · {problem_label(i)}"
             for i, p in sorted(profiles.items(), key=lambda x: x[1]["due"])
         ],
         "",
