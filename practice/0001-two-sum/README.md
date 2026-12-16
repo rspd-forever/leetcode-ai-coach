@@ -12,6 +12,6 @@
 
 |轮次|尝试|测试结果|评分|
 |---|---|---|---:|
-|[r01](r01/SUBMISSIONS.md)|[a02](r01/report.html#a02)|❌ 6/7 通过 · 1 失败|41/100|
-|[r01](r01/SUBMISSIONS.md)|[a01](r01/report.html#a01)|❌ 4/5 通过 · 1 失败|35/100|
+|[r01](r01/STATUS.md)|[a02](r01/report.html#a02)|❌ 6/7 通过 · 1 失败|41/100|
+|[r01](r01/STATUS.md)|[a01](r01/report.html#a01)|❌ 4/5 通过 · 1 失败|35/100|
 <!-- coach:rounds:end -->
