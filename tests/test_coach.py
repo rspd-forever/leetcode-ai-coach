@@ -50,7 +50,7 @@ def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path,
     assert page.is_file()
     snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/archive/a01/solution.py"
     assert snapshot.read_text() == "value = 1\n"
-    assert "report.html#a01" in page.read_text()
+    assert "report.md#a01" in page.read_text()
     assert not previous.exists()
     assert "#217 Contains Duplicate" not in (tmp_path / "progress/growth.md").read_text()
 
@@ -69,10 +69,10 @@ def test_full_example(tmp_path):
     assert (first["folder"] / "attempts/a01/approach.md").read_bytes() != (
         first["folder"] / "attempts/a02/approach.md"
     ).read_bytes()
-    report = (first["folder"] / "report.html").read_text()
-    assert '<header class="hero" id="a02">' in report
-    assert '<details class="past" id="a01">' in report
-    assert not list((first["folder"] / "attempts").glob("*/report.html"))
+    report = (first["folder"] / "report.md").read_text()
+    assert '## a02' in report
+    assert '## a01' in report
+    assert not list((first["folder"] / "attempts").glob("*/report.md"))
     initial = summarize([first])
     assert initial[217]["due"] == DAY + timedelta(days=1)
     assert recommend([first], DAY + timedelta(days=1))[0][0] == 217
@@ -154,7 +154,7 @@ def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
     assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
     assert (folder / "attempts/a02/approach.md").read_text() == "notes 2\n"
     assert f"{tomorrow}　0 次成功提交" in (tmp_path / "progress/dashboard.md").read_text()
-    assert f"[a03](r01/report.html#a03)|{tomorrow}" in (folder.parent / "README.md").read_text()
+    assert f"[a03](r01/report.md#a03)|{tomorrow}" in (folder.parent / "README.md").read_text()
 
 
 def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
@@ -252,9 +252,9 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     assert index.count("官方题目") == 1 and "题目补充。" in index
     assert "### Round 1" in index and "### Round 2" in index
     assert "[笔记](r01/notes.md)" in index and "[笔记](r02/notes.md)" in index
-    assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
-    assert 'href="../README.md#round-1"' in (first / "report.html").read_text()
-    assert 'href="../README.md#round-2"' in (second / "report.html").read_text()
+    assert "(r01/report.md#a01)" in index and "(r02/report.md#a01)" in index
+    assert '(../README.md#round-1)' in (first / "report.md").read_text()
+    assert '(../README.md#round-2)' in (second / "report.md").read_text()
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert index_path.read_text() == index
     assert (first / "notes.md").read_text() == migrated
@@ -272,8 +272,8 @@ def test_migrate_attempts_directory_preserves_records_and_updates_links(tmp_path
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert not legacy.exists()
     assert all((attempts / name).read_bytes() == data for name, data in saved.items())
-    report = (folder / "report.html").read_text()
-    assert 'href="attempts/a01/solution.py"' in report and 'href="attempts/a02/solution.py"' in report
+    report = (folder / "report.md").read_text()
+    assert '(attempts/a01/solution.py)' in report and '(attempts/a02/solution.py)' in report
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
 
 
@@ -366,7 +366,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         encoding="utf-8",
     )
     version = journal.submit(folder, 12, DAY)
-    scorecard = folder / "report.html"
+    scorecard = folder / "report.md"
     assert "还没有测试记录" in scorecard.read_text()
     (folder / "attempts" / version / "test_solution.py").write_text(
         "from solution import Solution\n"
@@ -374,8 +374,10 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         "def test_regular_pair():\n"
         "    assert Solution().twoSum([2, 7], 9) == [0, 1]\n"
         "\n"
-        "def test_repeated_values_use_distinct_indices():\n"
+        "def test_repeated_values_use_distinct_indices(request):\n"
         "    result = Solution().twoSum([3, 3], 6)\n"
+        "    request.node.user_properties.extend([('input', '[3, 3], 6'),\n"
+        "        ('expected', '[0, 1]'), ('actual', repr(result))])\n"
         "    assert result[0] != result[1]\n",
         encoding="utf-8",
     )
@@ -385,6 +387,10 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert result["status"] == "failed"
     assert (result["passed"], result["failed"], result["errors"]) == (1, 1, 0)
     assert result["cases"][1]["name"] == "test_repeated_values_use_distinct_indices"
+    assert result["cases"][1]["actual"] == "[0, 0]"
+    assert "|[3, 3], 6|" in scorecard.read_text()
+    assert "|[0, 1]|" in scorecard.read_text()
+    assert "|[0, 0]|" in scorecard.read_text()
 
     feedback = {
         "scores": dict.fromkeys(journal.WEIGHTS, 3),
@@ -401,23 +407,28 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert "75/100" in card
     assert card.count("<!-- coach:rounds:start -->") == 1
     rendered = scorecard.read_text()
-    assert "test_repeated_values_use_distinct_indices" in rendered
-    assert '<span class="badge failed">失败</span>' in rendered
-    assert '<span class="badge passed">通过</span>' in rendered
-    assert "<strong>75<small> / 100</small></strong>" in rendered
+    assert "|用例|输入|预期返回值|你的返回值|耗时|结果|" in rendered
+    assert "test_repeated_values_use_distinct_indices" not in rendered
+    assert "|regular pair|" in rendered
+    assert '❌ 失败' in rendered
+    assert '✅ 通过' in rendered
+    assert "75/100" in rendered
     assert "观察到 &lt;tag&gt; 和 &amp;" in rendered
     assert "<tag>" not in rendered
-    assert f"r01/report.html#{version}" in card
+    assert f"r01/report.md#{version}" in card
+    legacy = folder / "report.html"
+    legacy.write_text('<!doctype html><a href="../README.md#round-1">返回</a><article id="a01">')
     scorecard.unlink()
     assert call(tmp_path, "report") == 0
+    assert not legacy.exists()
     assert scorecard.read_text() == rendered
     dashboard = (tmp_path / "progress/index.html").read_text()
-    assert f"report.html#{version}" in dashboard
+    assert f"report.md#{version}" in dashboard
     assert 'class="result-status failed">失败记录' in dashboard
     assert ">1/2 通过 · 1 失败</a>" in dashboard
     assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
     assert (
-        f"r01/report.html#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|75/100|"
+        f"r01/report.md#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|O(n)|O(n)|75/100|"
         in card
     )
 
@@ -449,10 +460,11 @@ def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_pat
     attempts = journal.load_session(folder)["versions"]
     assert [(a["name"], a["version"]) for a in attempts] == [("a01", None), ("a02", "v01")]
     assert "Attempt a02, Version v01" in work.read_text()
-    timeline = (folder / "report.html").read_text()
-    assert 'aria-label="本轮各次尝试"' in timeline
-    assert 'href="#a02">a02 → v01</a>' in timeline and "1/1 通过" in timeline
-    assert 'href="#a01">a01</a>' in timeline and "1/2 通过 · 1 跳过" in timeline
+    report = (folder / "report.md").read_text()
+    assert "[a02 → v01](#a02)" in report and "[a01](#a01)" in report
+    second, first = report.split("## a01")
+    assert "attempts/a01/solution.py" in first and "attempts/a02/" not in first
+    assert "attempts/a02/solution.py" in second and "attempts/a01/" not in second
     assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
     assert f"{DAY}　1 次成功提交 · 1 次失败尝试" in (tmp_path / "progress/dashboard.md").read_text()
 

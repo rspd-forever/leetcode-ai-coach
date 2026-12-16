@@ -58,7 +58,7 @@ def practice_results(sessions, root):
             detail = "查看尝试" if status == "pending" else escape(test_summary(attempt))
             if attempt["review"]:
                 score = f"评分 {attempt['review']['score']}/100"
-            report = session["folder"] / "report.html"
+            report = session["folder"] / "report.md"
             if report.is_file():
                 href = quote(report.relative_to(root).as_posix())
                 detail = f'<a href="../{href}#{attempt["name"]}">{detail}</a>'
@@ -153,9 +153,9 @@ def journal_view(sessions, root, profiles):
             status = SUBMISSION_LABELS[v["status"]]
             label = attempt_label(v)
             rel = (s["folder"] / v["directory"] / "solution.py").relative_to(root)
-            report = (s["folder"] / "report.html").relative_to(root)
+            report = (s["folder"] / "report.md").relative_to(root)
             report_link = (
-                f'<a href="../{report}#{v["name"]}">HTML 成绩单</a> · ' if (root / report).is_file() else ""
+                f'<a href="../{report}#{v["name"]}">测试与评审</a> · ' if (root / report).is_file() else ""
             )
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(

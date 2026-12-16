@@ -320,6 +320,8 @@ def _update_section(path, content, start, end, body):
 
 
 def _update_problem_index(folder, pid):
+    from .attempt_report import complexity_label
+
     path = folder / "README.md"
     content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
     rows = ["## 练习结果", ""]
@@ -338,9 +340,9 @@ def _update_problem_index(folder, pid):
         session = load_session(round_folder)
         attempts = session["versions"]
         mode = "模拟面试" if session["mode"] == "mock" else "普通练习"
-        has_report = (round_folder / "report.html").is_file()
+        has_report = (round_folder / "report.md").is_file()
         if attempts and has_report:
-            links.append(f"[成绩单]({name}/report.html)")
+            links.append(f"[详细评审]({name}/report.md)")
         rows.extend([
             f"### {round_title(name)}", "",
             f"开始于 {session['day']} · {mode}", "",
@@ -350,14 +352,16 @@ def _update_problem_index(folder, pid):
             rows.extend(["本轮尚未保存提交。", ""])
             continue
         rows.extend([
-            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|评分|",
-            "|---|---|---:|---|---|---|---:|",
+            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|评分|",
+            "|---|---|---:|---|---|---|---|---|---:|",
         ])
         for attempt in reversed(attempts):
             label = attempt_label(attempt)
             if has_report:
-                label = f"[{label}]({name}/report.html#{attempt['name']})"
+                label = f"[{label}]({name}/report.md#{attempt['name']})"
             score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
+            time = complexity_label(attempt["review"], "time_complexity")
+            space = complexity_label(attempt["review"], "space_complexity")
             status = attempt["status"]
             run = attempt["latest_run"]
             tests = test_summary(attempt) if run is not None else "—"
@@ -365,7 +369,7 @@ def _update_problem_index(folder, pid):
             rows.append(
                 f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
                 f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
-                f"{tests}|{tested_on}|{score}|"
+                f"{tests}|{tested_on}|{time}|{space}|{score}|"
             )
         rows.append("")
     _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows).rstrip())
@@ -416,13 +420,15 @@ def _save_legacy_card_notes(folder, pid):
 
 
 def update_card(folder):
-    from .attempt_report import render_round
+    from .attempt_report import remove_legacy_report, render_round
 
     session = load_session(folder)
     if session["versions"]:
         render_round(folder, session)
     retired = _save_legacy_card_notes(folder, session["problem"])
     _update_problem_index(folder.parent, session["problem"])
+    if session["versions"]:
+        remove_legacy_report(folder)
     for old, _ in retired:
         old.unlink()
     return retired
