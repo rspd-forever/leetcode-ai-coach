@@ -1,24 +1,37 @@
 import pytest
-
 from solution import Solution
 
 
 @pytest.mark.parametrize(
-    ("nums", "target"),
+    ("nums", "target", "expected"),
     [
-        ([2, 7, 11, 15], 9),
-        ([1, 2], 3),
-        ([-3, 4, 3, 90], 0),
-        ([3, 3], 6),
-        (list(range(10_000)), 19_997),
+        pytest.param([2, 7, 11, 15], 9, [0, 1], id="example"),
+        pytest.param([1, 2], 3, [0, 1], id="minimum-length"),
+        pytest.param([-3, 4, 3, 90], 0, [0, 2], id="opposite-signs"),
+        pytest.param([3, 3], 6, [0, 1], id="equal-pair"),
+        pytest.param(list(range(10_000)), 19_997, [9998, 9999], id="maximum-length"),
+        pytest.param([0, 0], 0, [0, 1], id="two-zeros"),
+        pytest.param([-4, 8, -4], -8, [0, 2], id="negative-duplicates"),
+        pytest.param([3, 2, 4], 6, [1, 2], id="half-target-first"),
+        pytest.param([0, -5, 5], 0, [1, 2], id="zero-before-opposites"),
+        pytest.param([-8, -2, -6, -1], -9, [0, 3], id="negative-target"),
+        pytest.param([8, 8, 1, 4], 5, [2, 3], id="unrelated-duplicates"),
+        pytest.param([0, 8, 1, 7], 7, [0, 3], id="zero-and-last"),
+        pytest.param([10**9, 1, -(10**9)], 0, [0, 2], id="value-limits"),
+        pytest.param([10**9 - 1, 4, 1], 10**9, [0, 2], id="maximum-target"),
+        pytest.param([-1, 3, 1 - 10**9], -(10**9), [0, 2], id="minimum-target"),
     ],
 )
-def test_two_sum_returns_two_distinct_valid_indices(nums, target):
-    result = Solution().twoSum(nums, target)
-
-    assert len(result) == 2
-    i, j = result
-    assert 0 <= i < len(nums)
-    assert 0 <= j < len(nums)
-    assert i != j
-    assert nums[i] + nums[j] == target
+def test_two_sum(nums, target, expected, request):
+    values = nums if len(nums) < 20 else "list(range(10000))"
+    request.node.user_properties.extend([
+        ("input", f"nums = {values}, target = {target}"),
+        ("expected", f"{expected} 或 {expected[::-1]}"),
+    ])
+    result = Solution().twoSum(nums.copy(), target)
+    request.node.user_properties.append(("actual", repr(result)))
+    if result == expected or result == expected[::-1]:
+        return
+    if len(result) == 2 and result[0] == result[1]:
+        pytest.fail(f"下标 {result[0]} 被使用了两次，题目要求两个不同的下标。", pytrace=False)
+    pytest.fail("返回的下标与唯一有效配对不符。", pytrace=False)

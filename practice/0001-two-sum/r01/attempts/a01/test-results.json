@@ -42,6 +42,281 @@
       ],
       "output": "...F.                                                                    [100%]\n=================================== FAILURES ===================================\n___________ test_two_sum_returns_two_distinct_valid_indices[nums3-6] ___________\n\nnums = [3, 3], target = 6\n\n    @pytest.mark.parametrize(\n        (\"nums\", \"target\"),\n        [\n            ([2, 7, 11, 15], 9),\n            ([1, 2], 3),\n            ([-3, 4, 3, 90], 0),\n            ([3, 3], 6),\n            (list(range(10_000)), 19_997),\n        ],\n    )\n    def test_two_sum_returns_two_distinct_valid_indices(nums, target):\n        result = Solution().twoSum(nums, target)\n    \n        assert len(result) == 2\n        i, j = result\n        assert 0 <= i < len(nums)\n        assert 0 <= j < len(nums)\n>       assert i != j\nE       assert 0 != 0\n\ntest_solution.py:23: AssertionError\n=========================== short test summary info ============================\nFAILED test_solution.py::test_two_sum_returns_two_distinct_valid_indices[nums3-6]\n1 failed, 4 passed in 2.70s\n",
       "day": "2026-12-13"
+    },
+    {
+      "command": "python -m coach test 1 a01",
+      "exit_code": 1,
+      "passed": 10,
+      "failed": 5,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 2.66,
+      "cases": [
+        {
+          "name": "test_two_sum[example]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[minimum-length]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[opposite-signs]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[equal-pair]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 输入  nums = [3, 3], target = 6\n预期  [0, 1] 或 [1, 0]，对应 3 + 3 = 6\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "name": "test_two_sum[maximum-length]",
+          "outcome": "passed",
+          "duration_seconds": 2.66,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[two-zeros]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 输入  nums = [0, 0], target = 0\n预期  [0, 1] 或 [1, 0]，对应 0 + 0 = 0\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "name": "test_two_sum[negative-duplicates]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 输入  nums = [-4, 8, -4], target = -8\n预期  [0, 2] 或 [2, 0]，对应 -4 + -4 = -8\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "name": "test_two_sum[half-target-first]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 输入  nums = [3, 2, 4], target = 6\n预期  [1, 2] 或 [2, 1]，对应 2 + 4 = 6\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "name": "test_two_sum[zero-before-opposites]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 输入  nums = [0, -5, 5], target = 0\n预期  [1, 2] 或 [2, 1]，对应 -5 + 5 = 0\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "name": "test_two_sum[negative-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[unrelated-duplicates]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[zero-and-last]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[value-limits]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[maximum-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "name": "test_two_sum[minimum-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        }
+      ],
+      "output": "...F.FFFF......                                                          [100%]\n=================================== FAILURES ===================================\n___________________________ test_two_sum[equal-pair] ___________________________\n输入  nums = [3, 3], target = 6\n预期  [0, 1] 或 [1, 0]，对应 3 + 3 = 6\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。\n___________________________ test_two_sum[two-zeros] ____________________________\n输入  nums = [0, 0], target = 0\n预期  [0, 1] 或 [1, 0]，对应 0 + 0 = 0\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。\n______________________ test_two_sum[negative-duplicates] _______________________\n输入  nums = [-4, 8, -4], target = -8\n预期  [0, 2] 或 [2, 0]，对应 -4 + -4 = -8\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。\n_______________________ test_two_sum[half-target-first] ________________________\n输入  nums = [3, 2, 4], target = 6\n预期  [1, 2] 或 [2, 1]，对应 2 + 4 = 6\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。\n_____________________ test_two_sum[zero-before-opposites] ______________________\n输入  nums = [0, -5, 5], target = 0\n预期  [1, 2] 或 [2, 1]，对应 -5 + 5 = 0\n实际  [0, 0]\n原因  下标 0 被使用了两次，题目要求两个不同的下标。\n=========================== short test summary info ============================\nFAILED test_solution.py::test_two_sum[equal-pair] - Failed: 输入  nums = [3, ...\nFAILED test_solution.py::test_two_sum[two-zeros] - Failed: 输入  nums = [0, 0...\nFAILED test_solution.py::test_two_sum[negative-duplicates] - Failed: 输入  nu...\nFAILED test_solution.py::test_two_sum[half-target-first] - Failed: 输入  nums...\nFAILED test_solution.py::test_two_sum[zero-before-opposites] - Failed: 输入  ...\n5 failed, 10 passed in 2.68s\n",
+      "day": "2026-12-15",
+      "status": "failed"
+    },
+    {
+      "command": "python -m coach test 1 a01",
+      "exit_code": 1,
+      "passed": 10,
+      "failed": 5,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 2.623,
+      "cases": [
+        {
+          "input": "nums = [2, 7, 11, 15], target = 9",
+          "expected": "[0, 1] 或 [1, 0]",
+          "actual": "[0, 1]",
+          "name": "test_two_sum[example]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [1, 2], target = 3",
+          "expected": "[0, 1] 或 [1, 0]",
+          "actual": "[1, 0]",
+          "name": "test_two_sum[minimum-length]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [-3, 4, 3, 90], target = 0",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[0, 2]",
+          "name": "test_two_sum[opposite-signs]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [3, 3], target = 6",
+          "expected": "[0, 1] 或 [1, 0]",
+          "actual": "[0, 0]",
+          "name": "test_two_sum[equal-pair]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "input": "nums = list(range(10000)), target = 19997",
+          "expected": "[9998, 9999] 或 [9999, 9998]",
+          "actual": "[9999, 9998]",
+          "name": "test_two_sum[maximum-length]",
+          "outcome": "passed",
+          "duration_seconds": 2.623,
+          "detail": ""
+        },
+        {
+          "input": "nums = [0, 0], target = 0",
+          "expected": "[0, 1] 或 [1, 0]",
+          "actual": "[0, 0]",
+          "name": "test_two_sum[two-zeros]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "input": "nums = [-4, 8, -4], target = -8",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[0, 0]",
+          "name": "test_two_sum[negative-duplicates]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "input": "nums = [3, 2, 4], target = 6",
+          "expected": "[1, 2] 或 [2, 1]",
+          "actual": "[0, 0]",
+          "name": "test_two_sum[half-target-first]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "input": "nums = [0, -5, 5], target = 0",
+          "expected": "[1, 2] 或 [2, 1]",
+          "actual": "[0, 0]",
+          "name": "test_two_sum[zero-before-opposites]",
+          "outcome": "failed",
+          "duration_seconds": 0.0,
+          "detail": "Failed: 下标 0 被使用了两次，题目要求两个不同的下标。"
+        },
+        {
+          "input": "nums = [-8, -2, -6, -1], target = -9",
+          "expected": "[0, 3] 或 [3, 0]",
+          "actual": "[3, 0]",
+          "name": "test_two_sum[negative-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [8, 8, 1, 4], target = 5",
+          "expected": "[2, 3] 或 [3, 2]",
+          "actual": "[3, 2]",
+          "name": "test_two_sum[unrelated-duplicates]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [0, 8, 1, 7], target = 7",
+          "expected": "[0, 3] 或 [3, 0]",
+          "actual": "[3, 0]",
+          "name": "test_two_sum[zero-and-last]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [1000000000, 1, -1000000000], target = 0",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[2, 0]",
+          "name": "test_two_sum[value-limits]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [999999999, 4, 1], target = 1000000000",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[2, 0]",
+          "name": "test_two_sum[maximum-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "nums = [-1, 3, -999999999], target = -1000000000",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[2, 0]",
+          "name": "test_two_sum[minimum-target]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        }
+      ],
+      "output": "...F.FFFF......                                                          [100%]\n=================================== FAILURES ===================================\n___________________________ test_two_sum[equal-pair] ___________________________\n下标 0 被使用了两次，题目要求两个不同的下标。\n___________________________ test_two_sum[two-zeros] ____________________________\n下标 0 被使用了两次，题目要求两个不同的下标。\n______________________ test_two_sum[negative-duplicates] _______________________\n下标 0 被使用了两次，题目要求两个不同的下标。\n_______________________ test_two_sum[half-target-first] ________________________\n下标 0 被使用了两次，题目要求两个不同的下标。\n_____________________ test_two_sum[zero-before-opposites] ______________________\n下标 0 被使用了两次，题目要求两个不同的下标。\n=========================== short test summary info ============================\nFAILED test_solution.py::test_two_sum[equal-pair] - Failed: 下标 0 被使用了两...\nFAILED test_solution.py::test_two_sum[two-zeros] - Failed: 下标 0 被使用了两...\nFAILED test_solution.py::test_two_sum[negative-duplicates] - Failed: 下标 0 ...\nFAILED test_solution.py::test_two_sum[half-target-first] - Failed: 下标 0 被...\nFAILED test_solution.py::test_two_sum[zero-before-opposites] - Failed: 下标 0...\n5 failed, 10 passed in 2.64s\n",
+      "day": "2026-12-15",
+      "status": "failed"
     }
-  ]
+  ],
+  "case_labels": {
+    "nums0-9": "Basic",
+    "nums1-3": "Min length",
+    "nums2-0": "Opposites",
+    "nums3-6": "Equal pair",
+    "nums4-19997": "10K late match",
+    "example": "Basic",
+    "minimum-length": "Min length",
+    "opposite-signs": "Opposites",
+    "equal-pair": "Equal pair",
+    "maximum-length": "10K late match",
+    "two-zeros": "Two zeros",
+    "negative-duplicates": "Equal negatives",
+    "half-target-first": "Half target first",
+    "zero-before-opposites": "Zero first",
+    "negative-target": "Negative target",
+    "unrelated-duplicates": "Decoy duplicates",
+    "zero-and-last": "First and last",
+    "value-limits": "Value limits",
+    "maximum-target": "Max target",
+    "minimum-target": "Min target"
+  }
 }
