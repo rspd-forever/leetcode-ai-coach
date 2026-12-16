@@ -91,13 +91,28 @@ def migrate(root):
 
 def migrate_attempts(folder):
     moved = []
+    legacy = folder / "archive"
+    attempts_dir = folder / "attempts"
+    if legacy.is_dir():
+        if not attempts_dir.exists():
+            legacy.rename(attempts_dir)
+            moved.append((legacy, attempts_dir))
+        else:
+            targets = [(old, attempts_dir / old.name) for old in sorted(legacy.iterdir())]
+            if conflict := next((p for _, p in targets if p.exists() or p.is_symlink()), None):
+                raise ValueError(f"无法迁移 {legacy.name}：{conflict} 已存在")
+            for old, target in targets:
+                old.rename(target)
+            legacy.rmdir()
+            moved.extend(targets)
+    relocated = len(moved)
     attempts = load_session(folder)["versions"]
     next_number = next_version_number(attempts)
     for attempt in attempts:
         old = folder / attempt["directory"]
         if old.parent != folder:
             continue
-        target = folder / "archive" / f"a{old.name[1:]}"
+        target = attempts_dir / f"a{old.name[1:]}"
         if target.exists():
             raise ValueError(f"无法迁移 {old.name}：{target.name} 已存在")
         results = old / "test-results.json"
@@ -124,6 +139,7 @@ def migrate_attempts(folder):
         moved.append((old, target))
     if moved:
         update_card(folder)
+    if len(moved) > relocated:
         last = load_session(folder)["versions"][-1]
         work = folder / "work.py"
         if work.is_file():
@@ -151,7 +167,7 @@ def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
     paths = (
-        p.parent for parent in (folder, folder / "archive")
+        p.parent for parent in (folder, folder / "attempts", folder / "archive")
         for p in parent.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit()
     )
     for path in sorted(paths, key=lambda p: int(p.name[1:])):
@@ -464,7 +480,7 @@ def submit(folder, minutes, day, *, submitted_at=None):
         (staged / "solution.py").write_bytes(code)
         (staged / "approach.md").write_bytes(notes)
         write(staged / "submission.json", metadata)
-        target = folder / "archive" / name
+        target = folder / "attempts" / name
         target.parent.mkdir(exist_ok=True)
         staged.rename(target)
     return _finish_submission(folder, work, draft, header, body, metadata)
