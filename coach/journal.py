@@ -26,6 +26,7 @@ RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
 ROUNDS_START = "<!-- coach:rounds:start -->"
 ROUNDS_END = "<!-- coach:rounds:end -->"
+ROUND_STATUS = "STATUS.md"
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 SUBMISSION_COMMENT = re.compile(
     rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), (?:Version v\d+|Attempt a\d+(?:, Version v\d+)?)"
@@ -83,12 +84,11 @@ def migrate(root):
             folder.rename(target)
             moved.append((folder, target))
             folder = target
-        legacy = folder / "README.md"
-        had_legacy = legacy.is_file()
+        previous = round_status_path(folder)
         moved.extend(migrate_attempts(folder))
         update_card(folder)
-        if had_legacy and not legacy.exists():
-            moved.append((legacy, folder / "SUBMISSIONS.md"))
+        if previous.name != ROUND_STATUS and not previous.exists():
+            moved.append((previous, folder / ROUND_STATUS))
     return moved
 
 
@@ -335,8 +335,7 @@ def _update_problem_index(folder, pid):
     rows.extend(["|轮次|尝试|测试结果|评分|", "|---|---|---|---:|"])
     for _, round_folder in ordered:
         name = round_folder.name
-        submissions = "SUBMISSIONS.md" if (round_folder / "SUBMISSIONS.md").is_file() else "README.md"
-        round_link = f"[{name}]({name}/{submissions})"
+        round_link = f"[{name}]({name}/{round_status_path(round_folder).name})"
         attempts = load_session(round_folder)["versions"]
         if not attempts:
             rows.append(f"|{round_link}|—|⏳ 未提交|—|")
@@ -353,21 +352,29 @@ def _update_problem_index(folder, pid):
     _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows))
 
 
+def round_status_path(folder):
+    names = (ROUND_STATUS, "SUBMISSIONS.md", "README.md")
+    return next((folder / name for name in names if (folder / name).is_file()), folder / ROUND_STATUS)
+
+
 def update_card(folder):
     from .attempt_report import render_round
 
     session = load_session(folder)
     if session["versions"]:
         render_round(folder, session)
-    path = folder / "SUBMISSIONS.md"
-    legacy = folder / "README.md"
-    if not path.exists() and legacy.is_file():
-        legacy.rename(path)
+    path = folder / ROUND_STATUS
+    previous = round_status_path(folder)
+    if previous != path:
+        previous.rename(path)
     intro = (
-        f"# {folder.name} · 提交与评审\n\n"
+        f"# {folder.name} · 练习状态\n\n"
         "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n"
     )
     content = path.read_text("utf-8") if path.exists() else intro
+    old_heading = f"# {folder.name} · 提交与评审\n"
+    if content.startswith(old_heading):
+        content = f"# {folder.name} · 练习状态\n" + content[len(old_heading):]
     old_intro = _problem_intro(session["problem"])
     old_links = "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n"
     for prefix in (old_intro, old_intro.replace("https://leetcode.com/", "https://leetcode.cn/")):
