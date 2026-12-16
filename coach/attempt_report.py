@@ -106,7 +106,7 @@ def _attempt_content(folder, attempt):
 
 
 def render_round(folder, session):
-    from .journal import SUBMISSION_LABELS, attempt_label, test_summary, write
+    from .journal import SUBMISSION_LABELS, attempt_label, round_title, test_summary, write
 
     attempt = session["versions"][-1]
     grade, links, submitted, tests, review = _attempt_content(folder, attempt)
@@ -138,8 +138,10 @@ def render_round(folder, session):
         )
     folded = f'<section class="card"><h2>历史尝试</h2>{"".join(history)}</section>' if history else ""
     problem_id = session["problem"]
+    round_name = round_title(folder.name)
     content = Template((DATA / "attempt.html").read_text("utf-8")).substitute(
-        title=escape(CATALOG[problem_id]["title"]), problem=problem_id, round=escape(folder.name),
+        title=escape(CATALOG[problem_id]["title"]), problem=problem_id, round=escape(round_name),
+        round_anchor=escape(round_name.lower().replace(" ", "-")),
         attempt=escape(attempt_label(attempt)), status=attempt["status"],
         status_label=SUBMISSION_LABELS[attempt["status"]], submitted=submitted,
         minutes=attempt["minutes"], links=links, grade=grade, anchor=attempt["name"],

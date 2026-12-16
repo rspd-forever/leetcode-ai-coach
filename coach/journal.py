@@ -249,6 +249,11 @@ def attempt_label(attempt):
     return f"{name} → {attempt['version']}" if attempt.get("version") else name
 
 
+def round_title(name):
+    number = name.removeprefix("r")
+    return f"Round {int(number)}" if name.startswith("r") and number.isdecimal() else name
+
+
 def test_summary(attempt):
     run = attempt["latest_run"]
     if run is None:
@@ -330,25 +335,37 @@ def _update_problem_index(folder, pid):
         links = [f"[{action}]({name}/work.py)", f"[思路]({name}/approach.md)"]
         if (round_folder / "notes.md").is_file():
             links.append(f"[笔记]({name}/notes.md)")
-        attempts = load_session(round_folder)["versions"]
+        session = load_session(round_folder)
+        attempts = session["versions"]
+        mode = "模拟面试" if session["mode"] == "mock" else "普通练习"
         has_report = (round_folder / "report.html").is_file()
         if attempts and has_report:
             links.append(f"[成绩单]({name}/report.html)")
-        rows.extend([f"### {name}", "", " · ".join(links), ""])
+        rows.extend([
+            f"### {round_title(name)}", "",
+            f"开始于 {session['day']} · {mode}", "",
+            " · ".join(links), "",
+        ])
         if not attempts:
             rows.extend(["本轮尚未保存提交。", ""])
             continue
-        rows.extend(["|尝试|提交日期|状态|最近测试|评分|", "|---|---|---|---|---:|"])
+        rows.extend([
+            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|评分|",
+            "|---|---|---:|---|---|---|---:|",
+        ])
         for attempt in reversed(attempts):
             label = attempt_label(attempt)
             if has_report:
                 label = f"[{label}]({name}/report.html#{attempt['name']})"
             score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
             status = attempt["status"]
-            tests = test_summary(attempt) if attempt["latest_run"] is not None else "—"
+            run = attempt["latest_run"]
+            tests = test_summary(attempt) if run is not None else "—"
+            tested_on = run["day"] if run is not None else "—"
             rows.append(
                 f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
-                f"{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|{tests}|{score}|"
+                f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
+                f"{tests}|{tested_on}|{score}|"
             )
         rows.append("")
     _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows).rstrip())

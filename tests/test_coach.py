@@ -99,7 +99,7 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     card = (problem / "README.md").read_text()
     assert "LeetCode #1" in card
     assert "https://leetcode.com/problems/two-sum/description/" in card
-    assert "### r01" in card
+    assert "### Round 1" in card and f"开始于 {DAY} · 普通练习" in card
     assert "[继续作答](r01/work.py)" in card and "[思路](r01/approach.md)" in card
     assert "本轮尚未保存提交" in card
     assert not (problem / "r01/STATUS.md").exists()
@@ -250,11 +250,11 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     assert "保留第二轮的补充。" in (second / "notes.md").read_text()
     index = index_path.read_text()
     assert index.count("官方题目") == 1 and "题目补充。" in index
-    assert "### r01" in index and "### r02" in index
+    assert "### Round 1" in index and "### Round 2" in index
     assert "[笔记](r01/notes.md)" in index and "[笔记](r02/notes.md)" in index
     assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
-    assert 'href="../README.md#r01"' in (first / "report.html").read_text()
-    assert 'href="../README.md#r02"' in (second / "report.html").read_text()
+    assert 'href="../README.md#round-1"' in (first / "report.html").read_text()
+    assert 'href="../README.md#round-2"' in (second / "report.html").read_text()
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert index_path.read_text() == index
     assert (first / "notes.md").read_text() == migrated
@@ -416,7 +416,10 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert 'class="result-status failed">失败记录' in dashboard
     assert ">1/2 通过 · 1 失败</a>" in dashboard
     assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
-    assert f"r01/report.html#{version})|{DAY}|❌ 失败记录|1/2 通过 · 1 失败|75/100|" in card
+    assert (
+        f"r01/report.html#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|75/100|"
+        in card
+    )
 
 
 def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_path):
