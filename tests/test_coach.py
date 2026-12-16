@@ -94,14 +94,15 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     assert "https://leetcode.com/problems/two-sum/description/" in page
     assert "https://leetcode.cn/problems/" not in page
     assert call(tmp_path, "start", 1) == 0
-    card = (tmp_path / "practice/0001-two-sum" / "README.md").read_text()
+    problem = tmp_path / "practice/0001-two-sum"
+    card = (problem / "README.md").read_text()
     assert "LeetCode #1" in card
     assert "https://leetcode.com/problems/two-sum/description/" in card
-    assert "(r01/STATUS.md)" in card
-    assert not (tmp_path / "practice/0001-two-sum/r01/README.md").exists()
-    assert "本轮尚未保存提交" in (
-        tmp_path / "practice/0001-two-sum/r01/STATUS.md"
-    ).read_text()
+    assert "### r01" in card
+    assert "[继续作答](r01/work.py)" in card and "[思路](r01/approach.md)" in card
+    assert "本轮尚未保存提交" in card
+    assert not (problem / "r01/STATUS.md").exists()
+    assert not (problem / "r01/README.md").exists()
     assert call(tmp_path, "refs", 1) == call(tmp_path, "submit", 1, "--minutes", 5) == 1
     assert call(tmp_path, "start", 99999) == 1
     assert readiness({}) is None
@@ -152,7 +153,7 @@ def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
     assert (folder / "archive/a01/solution.py").read_text() == "value = 1\n"
     assert (folder / "archive/a02/approach.md").read_text() == "notes 2\n"
     assert f"{tomorrow}　0 次成功提交" in (tmp_path / "progress/dashboard.md").read_text()
-    assert f"[a03](report.html#a03)|{tomorrow}" in (folder / "STATUS.md").read_text()
+    assert f"[a03](r01/report.html#a03)|{tomorrow}" in (folder.parent / "README.md").read_text()
 
 
 def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
@@ -208,7 +209,7 @@ def test_migrate_legacy_round_preserves_submission(tmp_path):
         metadata, name="a01", legacy_name="v01"
     )
     assert (numbered / "archive/a01/solution.py").read_text() == "value = 1\n"
-    assert "提交日期未记录" in (numbered / "STATUS.md").read_text()
+    assert "提交日期未记录" in (numbered.parent / "README.md").read_text()
     assert call(tmp_path, "refs", 1, "--session", "r01") == 0
 
 
@@ -217,38 +218,45 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     problem = tmp_path / "practice/0217-contains-duplicate"
     first = problem / "r01"
     legacy = first / "README.md"
-    submissions = first / "STATUS.md"
-    submissions.rename(legacy)
     legacy.write_text(
         journal._problem_intro(217)
         + "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n\n"
-        + "## 学习者补充\n\n保留这条自定义记录。\n"
+        + "## 学习者补充\n\n保留这条自定义记录及[原草稿](work.py)。\n"
     )
+    status = first / "STATUS.md"
+    status.write_text(
+        "# r01 · 练习状态\n\n"
+        "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n\n"
+        "结果前的补充。\n\n"
+        "<!-- coach:results:start -->\n"
+        "旧成绩单索引\n"
+        "<!-- coach:results:end -->\n\n"
+        "结果后的补充。\n"
+    )
+    (first / "notes.md").write_text("# 笔记\n\n原有笔记。\n")
     second = problem / "r02"
     previous = second / "SUBMISSIONS.md"
-    (second / "STATUS.md").rename(previous)
-    previous.write_text(
-        previous.read_text().replace("# r02 · 练习状态", "# r02 · 提交与评审")
-        + "\n保留第二轮的补充。\n"
-    )
+    previous.write_text("# r02 · 提交与评审\n\n保留第二轮的补充。\n")
+    index_path = problem / "README.md"
+    index_path.write_text(index_path.read_text() + "\n题目补充。\n")
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
-    assert not legacy.exists()
-    assert not previous.exists()
-    assert (second / "STATUS.md").read_text().startswith("# r02 · 练习状态")
-    assert "保留第二轮的补充。" in (second / "STATUS.md").read_text()
-    migrated = submissions.read_text()
-    assert "保留这条自定义记录。" in migrated
-    assert "官方题目" not in migrated
-    assert "report.html#a01" in migrated
-    index = (problem / "README.md").read_text()
-    assert index.count("官方题目") == 1
-    assert "(r01/STATUS.md)" in index and "(r02/STATUS.md)" in index
+    assert not legacy.exists() and not status.exists() and not previous.exists()
+    migrated = (first / "notes.md").read_text()
+    assert "原有笔记。" in migrated
+    assert "保留这条自定义记录及[原草稿](work.py)。" in migrated
+    assert "结果前的补充。" in migrated and "结果后的补充。" in migrated
+    assert "官方题目" not in migrated and "旧成绩单索引" not in migrated
+    assert "保留第二轮的补充。" in (second / "notes.md").read_text()
+    index = index_path.read_text()
+    assert index.count("官方题目") == 1 and "题目补充。" in index
+    assert "### r01" in index and "### r02" in index
+    assert "[笔记](r01/notes.md)" in index and "[笔记](r02/notes.md)" in index
     assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
-    assert 'href="../README.md"' in (first / "report.html").read_text()
-    assert 'href="STATUS.md"' in (first / "report.html").read_text()
+    assert 'href="../README.md#r01"' in (first / "report.html").read_text()
+    assert 'href="../README.md#r02"' in (second / "report.html").read_text()
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
-    assert (problem / "README.md").read_text() == index
-    assert submissions.read_text() == migrated
+    assert index_path.read_text() == index
+    assert (first / "notes.md").read_text() == migrated
 
 
 def test_reviews_retries_validation_and_escaping(tmp_path):
@@ -368,12 +376,12 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         "space_complexity": "O(n)",
     }
     journal.assess(folder, version, feedback, DAY)
-    card = (folder / "STATUS.md").read_text(encoding="utf-8")
+    card = (folder.parent / "README.md").read_text(encoding="utf-8")
     assert "1/2 通过 · 1 失败" in card
     assert "|❌ 失败记录|" in card
     assert "Status: failed" in (folder / "work.py").read_text()
     assert "75/100" in card
-    assert card.count("<!-- coach:results:start -->") == 1
+    assert card.count("<!-- coach:rounds:start -->") == 1
     rendered = scorecard.read_text()
     assert "test_repeated_values_use_distinct_indices" in rendered
     assert '<span class="badge failed">失败</span>' in rendered
@@ -381,7 +389,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert "<strong>75<small> / 100</small></strong>" in rendered
     assert "观察到 &lt;tag&gt; 和 &amp;" in rendered
     assert "<tag>" not in rendered
-    assert f"report.html#{version}" in card
+    assert f"r01/report.html#{version}" in card
     scorecard.unlink()
     assert call(tmp_path, "report") == 0
     assert scorecard.read_text() == rendered
@@ -390,8 +398,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert 'class="result-status failed">失败记录' in dashboard
     assert ">1/2 通过 · 1 失败</a>" in dashboard
     assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
-    overview = (folder.parent / "README.md").read_text()
-    assert f"r01/report.html#{version})|❌ 1/2 通过 · 1 失败|75/100|" in overview
+    assert f"r01/report.html#{version})|{DAY}|❌ 失败记录|1/2 通过 · 1 失败|75/100|" in card
 
 
 def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_path):
