@@ -34,13 +34,13 @@ def exercise(root):
         (folder / "work.py").write_text(code, encoding="utf-8")
         (folder / "approach.md").write_text(notes, encoding="utf-8")
         run("submit", pid, "--minutes", minutes)
-        solve = run_path(str(folder / "archive" / version / "solution.py"))["contains_duplicate"]
+        solve = run_path(str(folder / "attempts" / version / "solution.py"))["contains_duplicate"]
         failures = [
             f"{values} 应返回 {expected}，实际返回 {solve(values)!r}"
             for values, expected in CASES
             if solve(values) is not expected
         ]
-        (folder / "archive" / version / "test_solution.py").write_text(
+        (folder / "attempts" / version / "test_solution.py").write_text(
             "from solution import contains_duplicate\n\n"
             + "\n".join(
                 f"def test_case_{index}():\n    assert contains_duplicate({values!r}) is {expected!r}\n"

@@ -26,7 +26,7 @@ RESULTS_START = "<!-- coach:results:start -->"
 RESULTS_END = "<!-- coach:results:end -->"
 ROUNDS_START = "<!-- coach:rounds:start -->"
 ROUNDS_END = "<!-- coach:rounds:end -->"
-ROUND_STATUS = "STATUS.md"
+LEGACY_ROUND_INDEXES = ("STATUS.md", "SUBMISSIONS.md", "README.md")
 SOURCE_ENCODING = re.compile(rb"^[ \t\f]*#.*?coding[:=][ \t]*[-\w.]+")
 SUBMISSION_COMMENT = re.compile(
     rb"^# Coach: Round (?:r\d+|\d{4}-\d{2}-\d{2}), (?:Version v\d+|Attempt a\d+(?:, Version v\d+)?)"
@@ -84,23 +84,35 @@ def migrate(root):
             folder.rename(target)
             moved.append((folder, target))
             folder = target
-        previous = round_status_path(folder)
+        moved.extend(update_card(folder))
         moved.extend(migrate_attempts(folder))
-        update_card(folder)
-        if previous.name != ROUND_STATUS and not previous.exists():
-            moved.append((previous, folder / ROUND_STATUS))
     return moved
 
 
 def migrate_attempts(folder):
     moved = []
+    legacy = folder / "archive"
+    attempts_dir = folder / "attempts"
+    if legacy.is_dir():
+        if not attempts_dir.exists():
+            legacy.rename(attempts_dir)
+            moved.append((legacy, attempts_dir))
+        else:
+            targets = [(old, attempts_dir / old.name) for old in sorted(legacy.iterdir())]
+            if conflict := next((p for _, p in targets if p.exists() or p.is_symlink()), None):
+                raise ValueError(f"无法迁移 {legacy.name}：{conflict} 已存在")
+            for old, target in targets:
+                old.rename(target)
+            legacy.rmdir()
+            moved.extend(targets)
+    relocated = len(moved)
     attempts = load_session(folder)["versions"]
     next_number = next_version_number(attempts)
     for attempt in attempts:
         old = folder / attempt["directory"]
         if old.parent != folder:
             continue
-        target = folder / "archive" / f"a{old.name[1:]}"
+        target = attempts_dir / f"a{old.name[1:]}"
         if target.exists():
             raise ValueError(f"无法迁移 {old.name}：{target.name} 已存在")
         results = old / "test-results.json"
@@ -127,6 +139,7 @@ def migrate_attempts(folder):
         moved.append((old, target))
     if moved:
         update_card(folder)
+    if len(moved) > relocated:
         last = load_session(folder)["versions"][-1]
         work = folder / "work.py"
         if work.is_file():
@@ -154,7 +167,7 @@ def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
     paths = (
-        p.parent for parent in (folder, folder / "archive")
+        p.parent for parent in (folder, folder / "attempts", folder / "archive")
         for p in parent.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit()
     )
     for path in sorted(paths, key=lambda p: int(p.name[1:])):
@@ -236,6 +249,11 @@ def attempt_label(attempt):
     return f"{name} → {attempt['version']}" if attempt.get("version") else name
 
 
+def round_title(name):
+    number = name.removeprefix("r")
+    return f"Round {int(number)}" if name.startswith("r") and number.isdecimal() else name
+
+
 def test_summary(attempt):
     run = attempt["latest_run"]
     if run is None:
@@ -278,24 +296,6 @@ def record_test_run(folder, version, result, day):
     return run
 
 
-def _card_results(session):
-    if not session["versions"]:
-        return "本轮尚未保存提交。"
-    lines = [
-        "[打开本轮成绩单](report.html)", "",
-        "|尝试|提交日期|状态|最近测试|评分|", "|---|---|---|---|---:|",
-    ]
-    for attempt in reversed(session["versions"]):
-        score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
-        status = attempt["status"]
-        lines.append(
-            f"|[{attempt_label(attempt)}](report.html#{attempt['name']})|"
-            f"{attempt.get('submitted_on', '提交日期未记录')}|"
-            f"{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|{test_summary(attempt)}|{score}|"
-        )
-    return "\n".join(lines)
-
-
 def _problem_intro(pid):
     problem = CATALOG[pid]
     return (
@@ -320,6 +320,8 @@ def _update_section(path, content, start, end, body):
 
 
 def _update_problem_index(folder, pid):
+    from .attempt_report import complexity_label
+
     path = folder / "README.md"
     content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
     rows = ["## 练习结果", ""]
@@ -329,60 +331,107 @@ def _update_problem_index(folder, pid):
         key=lambda item: (item[0], int(item[1].name[1:]) if item[1].name.startswith("r") else 0),
         reverse=True,
     )
-    if ordered:
-        recent = ordered[0][1].name
-        rows.extend([f"[继续作答]({recent}/work.py)", ""])
-    rows.extend(["|轮次|尝试|测试结果|评分|", "|---|---|---|---:|"])
-    for _, round_folder in ordered:
+    for number, (_, round_folder) in enumerate(ordered):
         name = round_folder.name
-        round_link = f"[{name}]({name}/{round_status_path(round_folder).name})"
-        attempts = load_session(round_folder)["versions"]
+        action = "继续作答" if number == 0 else "作答"
+        links = [f"[{action}]({name}/work.py)", f"[思路]({name}/approach.md)"]
+        if (round_folder / "notes.md").is_file():
+            links.append(f"[笔记]({name}/notes.md)")
+        session = load_session(round_folder)
+        attempts = session["versions"]
+        mode = "模拟面试" if session["mode"] == "mock" else "普通练习"
+        has_report = (round_folder / "report.md").is_file()
+        if attempts and has_report:
+            links.append(f"[详细评审]({name}/report.md)")
+        rows.extend([
+            f"### {round_title(name)}", "",
+            f"开始于 {session['day']} · {mode}", "",
+            " · ".join(links), "",
+        ])
         if not attempts:
-            rows.append(f"|{round_link}|—|⏳ 未提交|—|")
+            rows.extend(["本轮尚未保存提交。", ""])
+            continue
+        rows.extend([
+            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|评分|",
+            "|---|---|---:|---|---|---|---|---|---:|",
+        ])
         for attempt in reversed(attempts):
             label = attempt_label(attempt)
-            result = (
-                f"[{label}]({name}/report.html#{attempt['name']})"
-                if (round_folder / "report.html").is_file() else label
-            )
-            score = f"{attempt['review']['score']}/100" if attempt["review"] else "—"
+            if has_report:
+                label = f"[{label}]({name}/report.md#{attempt['name']})"
+            score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
+            time = complexity_label(attempt["review"], "time_complexity")
+            space = complexity_label(attempt["review"], "space_complexity")
+            status = attempt["status"]
+            run = attempt["latest_run"]
+            tests = test_summary(attempt) if run is not None else "—"
+            tested_on = run["day"] if run is not None else "—"
             rows.append(
-                f"|{round_link}|{result}|{STATUS_ICONS[attempt['status']]} {test_summary(attempt)}|{score}|"
+                f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
+                f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
+                f"{tests}|{tested_on}|{time}|{space}|{score}|"
             )
-    _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows))
+        rows.append("")
+    _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows).rstrip())
 
 
-def round_status_path(folder):
-    names = (ROUND_STATUS, "SUBMISSIONS.md", "README.md")
-    return next((folder / name for name in names if (folder / name).is_file()), folder / ROUND_STATUS)
+def _legacy_card_notes(content, pid):
+    intro = _problem_intro(pid)
+    for prefix in (intro, intro.replace("https://leetcode.com/", "https://leetcode.cn/")):
+        if content.startswith(prefix):
+            links = "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n"
+            content = content.removeprefix(prefix).removeprefix(links)
+            break
+    else:
+        content = re.sub(
+            r"^# (?:r\d+|\d{4}-\d{2}-\d{2}) · (?:练习状态|提交与评审)\n",
+            "",
+            content,
+        )
+        links = "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n"
+        content = content.lstrip("\n").removeprefix(links)
+    before, start, rest = content.partition(RESULTS_START)
+    _, end, after = rest.partition(RESULTS_END)
+    if start and end:
+        content = before + after
+    return content.strip("\n")
+
+
+def _save_legacy_card_notes(folder, pid):
+    notes = folder / "notes.md"
+    existing = notes.read_text("utf-8") if notes.is_file() else ""
+    content = existing
+    retired = []
+    for name in LEGACY_ROUND_INDEXES:
+        old = folder / name
+        if not old.is_file():
+            continue
+        custom = _legacy_card_notes(old.read_text("utf-8"), pid)
+        if custom.strip():
+            entry = f"<!-- coach:migrated:{name} -->\n\n{custom}\n"
+            if entry not in content:
+                content = content.rstrip("\n") + "\n\n" + entry if content else entry
+            retired.append((old, notes))
+        else:
+            retired.append((old, folder.parent / "README.md"))
+    if content != existing:
+        write(notes, content)
+    return retired
 
 
 def update_card(folder):
-    from .attempt_report import render_round
+    from .attempt_report import remove_legacy_report, render_round
 
     session = load_session(folder)
     if session["versions"]:
         render_round(folder, session)
-    path = folder / ROUND_STATUS
-    previous = round_status_path(folder)
-    if previous != path:
-        previous.rename(path)
-    intro = (
-        f"# {folder.name} · 练习状态\n\n"
-        "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n"
-    )
-    content = path.read_text("utf-8") if path.exists() else intro
-    old_heading = f"# {folder.name} · 提交与评审\n"
-    if content.startswith(old_heading):
-        content = f"# {folder.name} · 练习状态\n" + content[len(old_heading):]
-    old_intro = _problem_intro(session["problem"])
-    old_links = "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n"
-    for prefix in (old_intro, old_intro.replace("https://leetcode.com/", "https://leetcode.cn/")):
-        if content.startswith(prefix):
-            content = intro + content[len(prefix):].removeprefix(old_links)
-            break
-    _update_section(path, content, RESULTS_START, RESULTS_END, _card_results(session))
+    retired = _save_legacy_card_notes(folder, session["problem"])
     _update_problem_index(folder.parent, session["problem"])
+    if session["versions"]:
+        remove_legacy_report(folder)
+    for old, _ in retired:
+        old.unlink()
+    return retired
 
 
 def _draft_parts(source):
@@ -454,7 +503,7 @@ def submit(folder, minutes, day, *, submitted_at=None):
         (staged / "solution.py").write_bytes(code)
         (staged / "approach.md").write_bytes(notes)
         write(staged / "submission.json", metadata)
-        target = folder / "archive" / name
+        target = folder / "attempts" / name
         target.parent.mkdir(exist_ok=True)
         staged.rename(target)
     return _finish_submission(folder, work, draft, header, body, metadata)

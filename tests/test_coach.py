@@ -34,6 +34,7 @@ def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path,
     previous = tmp_path / "practice/0217-contains-duplicate/r01"
     (previous / "work.py").write_text("value = 1\n")
     assert call(tmp_path, "submit", 217, "--minutes", 5) == 0
+    (previous / "attempts").rename(previous / "archive")
     git("add", "practice", "progress")
     git("commit", "-m", "Save history fixture")
 
@@ -49,7 +50,7 @@ def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path,
     assert page.is_file()
     snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/archive/a01/solution.py"
     assert snapshot.read_text() == "value = 1\n"
-    assert "report.html#a01" in page.read_text()
+    assert "report.md#a01" in page.read_text()
     assert not previous.exists()
     assert "#217 Contains Duplicate" not in (tmp_path / "progress/growth.md").read_text()
 
@@ -62,16 +63,16 @@ def test_full_example(tmp_path):
     assert v1["review"]["solved"] is False and v1["hints"] == 1
     assert v2["review"]["solved"] and not v2["independent"]
     assert redo["versions"][0]["independent"]
-    assert (first["folder"] / "archive/a01/solution.py").read_bytes() != (
-        first["folder"] / "archive/a02/solution.py"
+    assert (first["folder"] / "attempts/a01/solution.py").read_bytes() != (
+        first["folder"] / "attempts/a02/solution.py"
     ).read_bytes()
-    assert (first["folder"] / "archive/a01/approach.md").read_bytes() != (
-        first["folder"] / "archive/a02/approach.md"
+    assert (first["folder"] / "attempts/a01/approach.md").read_bytes() != (
+        first["folder"] / "attempts/a02/approach.md"
     ).read_bytes()
-    report = (first["folder"] / "report.html").read_text()
-    assert '<header class="hero" id="a02">' in report
-    assert '<details class="past" id="a01">' in report
-    assert not list((first["folder"] / "archive").glob("*/report.html"))
+    report = (first["folder"] / "report.md").read_text()
+    assert '## a02' in report
+    assert '## a01' in report
+    assert not list((first["folder"] / "attempts").glob("*/report.md"))
     initial = summarize([first])
     assert initial[217]["due"] == DAY + timedelta(days=1)
     assert recommend([first], DAY + timedelta(days=1))[0][0] == 217
@@ -94,14 +95,15 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     assert "https://leetcode.com/problems/two-sum/description/" in page
     assert "https://leetcode.cn/problems/" not in page
     assert call(tmp_path, "start", 1) == 0
-    card = (tmp_path / "practice/0001-two-sum" / "README.md").read_text()
+    problem = tmp_path / "practice/0001-two-sum"
+    card = (problem / "README.md").read_text()
     assert "LeetCode #1" in card
     assert "https://leetcode.com/problems/two-sum/description/" in card
-    assert "(r01/STATUS.md)" in card
-    assert not (tmp_path / "practice/0001-two-sum/r01/README.md").exists()
-    assert "本轮尚未保存提交" in (
-        tmp_path / "practice/0001-two-sum/r01/STATUS.md"
-    ).read_text()
+    assert "### Round 1" in card and f"开始于 {DAY} · 普通练习" in card
+    assert "[继续作答](r01/work.py)" in card and "[思路](r01/approach.md)" in card
+    assert "本轮尚未保存提交" in card
+    assert not (problem / "r01/STATUS.md").exists()
+    assert not (problem / "r01/README.md").exists()
     assert call(tmp_path, "refs", 1) == call(tmp_path, "submit", 1, "--minutes", 5) == 1
     assert call(tmp_path, "start", 99999) == 1
     assert readiness({}) is None
@@ -127,10 +129,10 @@ def test_retries_concurrent_snapshot_and_resume(tmp_path):
     assert len(journal.load_session(folder)["versions"]) == 1
     assert call(tmp_path, "refs", 1) == 0
     assert call(tmp_path, "init") == 0
-    assert (folder / "archive/a01/solution.py").exists()
+    assert (folder / "attempts/a01/solution.py").exists()
     (folder / "work.py").write_text("def second():\n    return 2\n")
     assert call(tmp_path, "submit", 1, "--minutes", 12) == 0
-    assert (folder / "archive/a01/solution.py").read_text() == "def attempt():\n    pass\n"
+    assert (folder / "attempts/a01/solution.py").read_text() == "def attempt():\n    pass\n"
 
 
 def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
@@ -149,10 +151,10 @@ def test_submissions_keep_their_day_across_a_multiday_round(tmp_path):
         DAY.isoformat(), tomorrow.isoformat(), tomorrow.isoformat()
     ]
     assert [v["name"] for v in journal.history(tmp_path, DAY)[0]["versions"]] == ["a01"]
-    assert (folder / "archive/a01/solution.py").read_text() == "value = 1\n"
-    assert (folder / "archive/a02/approach.md").read_text() == "notes 2\n"
+    assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
+    assert (folder / "attempts/a02/approach.md").read_text() == "notes 2\n"
     assert f"{tomorrow}　0 次成功提交" in (tmp_path / "progress/dashboard.md").read_text()
-    assert f"[a03](report.html#a03)|{tomorrow}" in (folder / "STATUS.md").read_text()
+    assert f"[a03](r01/report.md#a03)|{tomorrow}" in (folder.parent / "README.md").read_text()
 
 
 def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
@@ -170,12 +172,12 @@ def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
         b"Active 8 min; Status: pending\r\n"
     )
     assert work.read_bytes() == header + first_header + body
-    assert (folder / "archive/a01/solution.py").read_bytes() == code
-    assert journal.read(folder / "archive/a01/submission.json")["submitted_at"] == first.isoformat()
+    assert (folder / "attempts/a01/solution.py").read_bytes() == code
+    assert journal.read(folder / "attempts/a01/submission.json")["submitted_at"] == first.isoformat()
     second = first + timedelta(minutes=1)
     assert journal.submit(folder, 9, DAY, submitted_at=second) == "a01"
     assert work.read_bytes() == header + first_header + body
-    assert not (folder / "archive/a02").exists()
+    assert not (folder / "attempts/a02").exists()
 
     work.write_bytes(work.read_bytes().replace(b"label", b"name"))
     assert journal.submit(folder, 9, DAY, submitted_at=second) == "a02"
@@ -184,7 +186,7 @@ def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
         b"Active 9 min; Status: pending\r\n"
     )
     assert work.read_bytes() == header + second_header + body.replace(b"label", b"name")
-    assert (folder / "archive/a02/solution.py").read_bytes() == code.replace(b"label", b"name")
+    assert (folder / "attempts/a02/solution.py").read_bytes() == code.replace(b"label", b"name")
 
 
 def test_migrate_legacy_round_preserves_submission(tmp_path):
@@ -194,21 +196,21 @@ def test_migrate_legacy_round_preserves_submission(tmp_path):
     numbered.rename(legacy)
     (legacy / "work.py").write_text("value = 1\n")
     assert call(tmp_path, "submit", 1, "--minutes", 5, "--session", DAY) == 0
-    old_metadata = legacy / "archive/a01/submission.json"
+    old_metadata = legacy / "attempts/a01/submission.json"
     metadata = journal.read(old_metadata)
     del metadata["submitted_on"]
     metadata["name"] = "v01"
     journal.write(old_metadata, metadata)
-    (legacy / "archive/a01").rename(legacy / "v01")
+    (legacy / "attempts/a01").rename(legacy / "v01")
 
     assert call(tmp_path, "migrate") == call(tmp_path, "migrate") == 0
     assert not legacy.exists()
     assert not (numbered / "v01").exists()
-    assert journal.read(numbered / "archive/a01/submission.json") == dict(
+    assert journal.read(numbered / "attempts/a01/submission.json") == dict(
         metadata, name="a01", legacy_name="v01"
     )
-    assert (numbered / "archive/a01/solution.py").read_text() == "value = 1\n"
-    assert "提交日期未记录" in (numbered / "STATUS.md").read_text()
+    assert (numbered / "attempts/a01/solution.py").read_text() == "value = 1\n"
+    assert "提交日期未记录" in (numbered.parent / "README.md").read_text()
     assert call(tmp_path, "refs", 1, "--session", "r01") == 0
 
 
@@ -217,44 +219,68 @@ def test_problem_index_links_every_round_and_migrates_old_card_notes(tmp_path):
     problem = tmp_path / "practice/0217-contains-duplicate"
     first = problem / "r01"
     legacy = first / "README.md"
-    submissions = first / "STATUS.md"
-    submissions.rename(legacy)
     legacy.write_text(
         journal._problem_intro(217)
         + "- 作答：[work.py](work.py) · 思路：[approach.md](approach.md)\n\n"
-        + "## 学习者补充\n\n保留这条自定义记录。\n"
+        + "## 学习者补充\n\n保留这条自定义记录及[原草稿](work.py)。\n"
     )
+    status = first / "STATUS.md"
+    status.write_text(
+        "# r01 · 练习状态\n\n"
+        "[题目首页](../README.md) · [作答](work.py) · [思路](approach.md)\n\n"
+        "结果前的补充。\n\n"
+        "<!-- coach:results:start -->\n"
+        "旧成绩单索引\n"
+        "<!-- coach:results:end -->\n\n"
+        "结果后的补充。\n"
+    )
+    (first / "notes.md").write_text("# 笔记\n\n原有笔记。\n")
     second = problem / "r02"
     previous = second / "SUBMISSIONS.md"
-    (second / "STATUS.md").rename(previous)
-    previous.write_text(
-        previous.read_text().replace("# r02 · 练习状态", "# r02 · 提交与评审")
-        + "\n保留第二轮的补充。\n"
-    )
+    previous.write_text("# r02 · 提交与评审\n\n保留第二轮的补充。\n")
+    index_path = problem / "README.md"
+    index_path.write_text(index_path.read_text() + "\n题目补充。\n")
+    assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
+    assert not legacy.exists() and not status.exists() and not previous.exists()
+    migrated = (first / "notes.md").read_text()
+    assert "原有笔记。" in migrated
+    assert "保留这条自定义记录及[原草稿](work.py)。" in migrated
+    assert "结果前的补充。" in migrated and "结果后的补充。" in migrated
+    assert "官方题目" not in migrated and "旧成绩单索引" not in migrated
+    assert "保留第二轮的补充。" in (second / "notes.md").read_text()
+    index = index_path.read_text()
+    assert index.count("官方题目") == 1 and "题目补充。" in index
+    assert "### Round 1" in index and "### Round 2" in index
+    assert "[笔记](r01/notes.md)" in index and "[笔记](r02/notes.md)" in index
+    assert "(r01/report.md#a01)" in index and "(r02/report.md#a01)" in index
+    assert '(../README.md#round-1)' in (first / "report.md").read_text()
+    assert '(../README.md#round-2)' in (second / "report.md").read_text()
+    assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
+    assert index_path.read_text() == index
+    assert (first / "notes.md").read_text() == migrated
+
+
+def test_migrate_attempts_directory_preserves_records_and_updates_links(tmp_path):
+    exercise(tmp_path)
+    folder = tmp_path / "practice/0217-contains-duplicate/r01"
+    attempts = folder / "attempts"
+    saved = {p.relative_to(attempts): p.read_bytes() for p in attempts.glob("*/*") if p.is_file()}
+    legacy = folder / "archive"
+    attempts.rename(legacy)
+    attempts.mkdir()
+    (legacy / "a02").rename(attempts / "a02")
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
     assert not legacy.exists()
-    assert not previous.exists()
-    assert (second / "STATUS.md").read_text().startswith("# r02 · 练习状态")
-    assert "保留第二轮的补充。" in (second / "STATUS.md").read_text()
-    migrated = submissions.read_text()
-    assert "保留这条自定义记录。" in migrated
-    assert "官方题目" not in migrated
-    assert "report.html#a01" in migrated
-    index = (problem / "README.md").read_text()
-    assert index.count("官方题目") == 1
-    assert "(r01/STATUS.md)" in index and "(r02/STATUS.md)" in index
-    assert "(r01/report.html#a01)" in index and "(r02/report.html#a01)" in index
-    assert 'href="../README.md"' in (first / "report.html").read_text()
-    assert 'href="STATUS.md"' in (first / "report.html").read_text()
+    assert all((attempts / name).read_bytes() == data for name, data in saved.items())
+    report = (folder / "report.md").read_text()
+    assert '(attempts/a01/solution.py)' in report and '(attempts/a02/solution.py)' in report
     assert call(tmp_path, "migrate", day=DAY + timedelta(days=1)) == 0
-    assert (problem / "README.md").read_text() == index
-    assert submissions.read_text() == migrated
 
 
 def test_reviews_retries_validation_and_escaping(tmp_path):
     exercise(tmp_path)
     folder = tmp_path / "practice/0217-contains-duplicate/r01"
-    review = journal.read(folder / "archive/a01/review.json")
+    review = journal.read(folder / "attempts/a01/review.json")
     assert journal.assess(folder, "a01", review, DAY) == review
     with pytest.raises(ValueError):
         journal.assess(folder, "a01", dict(review, evidence="覆盖旧记录"), DAY)
@@ -274,14 +300,14 @@ def test_reviews_retries_validation_and_escaping(tmp_path):
 def test_intervals_and_fallback_refs(tmp_path, capsys):
     exercise(tmp_path)
     folder = tmp_path / "practice/0217-contains-duplicate/r02"
-    prior = journal.read(folder / "archive/a01/review.json")
+    prior = journal.read(folder / "attempts/a01/review.json")
     due = DAY + timedelta(days=4)
     for gap in [7, 14, 30, 30]:
         assert call(tmp_path, "start", 217, "--redo", day=due) == 0
         current = journal.current_session(journal.history(tmp_path, due), 217)
-        (current / "work.py").write_bytes((folder / "archive/a01/solution.py").read_bytes())
+        (current / "work.py").write_bytes((folder / "attempts/a01/solution.py").read_bytes())
         assert call(tmp_path, "submit", 217, "--minutes", 9, day=due) == 0
-        (current / "archive/a01/test_solution.py").write_bytes((folder / "archive/a01/test_solution.py").read_bytes())
+        (current / "attempts/a01/test_solution.py").write_bytes((folder / "attempts/a01/test_solution.py").read_bytes())
         assert call(tmp_path, "test", 217, "a01", day=due) == 0
         data = tmp_path / "input.json"
         data.write_text(json.dumps(prior))
@@ -301,12 +327,12 @@ def test_mock_evidence_and_new_problem_selection(tmp_path):
     assert journal.read(folder / "start.json")["mode"] == "mock"
     (folder / "work.py").write_text("def sample():\n    pass\n")
     name = journal.submit(folder, 42, day)
-    (folder / "archive" / name / "test_solution.py").write_text(
+    (folder / "attempts" / name / "test_solution.py").write_text(
         "from solution import sample\n\ndef test_sample():\n    assert sample() is None\n"
     )
     assert call(tmp_path, "test", 49, name, day=day) == 0
     feedback = journal.read(
-        tmp_path / "practice/0217-contains-duplicate/r02/archive/a01/review.json"
+        tmp_path / "practice/0217-contains-duplicate/r02/attempts/a01/review.json"
     )
     journal.assess(folder, name, feedback, day)
     sessions = journal.history(tmp_path, day)
@@ -340,25 +366,31 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         encoding="utf-8",
     )
     version = journal.submit(folder, 12, DAY)
-    scorecard = folder / "report.html"
+    scorecard = folder / "report.md"
     assert "还没有测试记录" in scorecard.read_text()
-    (folder / "archive" / version / "test_solution.py").write_text(
+    (folder / "attempts" / version / "test_solution.py").write_text(
         "from solution import Solution\n"
         "\n"
         "def test_regular_pair():\n"
         "    assert Solution().twoSum([2, 7], 9) == [0, 1]\n"
         "\n"
-        "def test_repeated_values_use_distinct_indices():\n"
+        "def test_repeated_values_use_distinct_indices(request):\n"
         "    result = Solution().twoSum([3, 3], 6)\n"
+        "    request.node.user_properties.extend([('input', '[3, 3], 6'),\n"
+        "        ('expected', '[0, 1]'), ('actual', repr(result))])\n"
         "    assert result[0] != result[1]\n",
         encoding="utf-8",
     )
 
     assert call(tmp_path, "test", 1, version) == 1
-    result = journal.read(folder / "archive" / version / "test-results.json")["runs"][0]
+    result = journal.read(folder / "attempts" / version / "test-results.json")["runs"][0]
     assert result["status"] == "failed"
     assert (result["passed"], result["failed"], result["errors"]) == (1, 1, 0)
     assert result["cases"][1]["name"] == "test_repeated_values_use_distinct_indices"
+    assert result["cases"][1]["actual"] == "[0, 0]"
+    assert "|[3, 3], 6|" in scorecard.read_text()
+    assert "|[0, 1]|" in scorecard.read_text()
+    assert "|[0, 0]|" in scorecard.read_text()
 
     feedback = {
         "scores": dict.fromkeys(journal.WEIGHTS, 3),
@@ -368,30 +400,37 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
         "space_complexity": "O(n)",
     }
     journal.assess(folder, version, feedback, DAY)
-    card = (folder / "STATUS.md").read_text(encoding="utf-8")
+    card = (folder.parent / "README.md").read_text(encoding="utf-8")
     assert "1/2 通过 · 1 失败" in card
     assert "|❌ 失败记录|" in card
     assert "Status: failed" in (folder / "work.py").read_text()
     assert "75/100" in card
-    assert card.count("<!-- coach:results:start -->") == 1
+    assert card.count("<!-- coach:rounds:start -->") == 1
     rendered = scorecard.read_text()
-    assert "test_repeated_values_use_distinct_indices" in rendered
-    assert '<span class="badge failed">失败</span>' in rendered
-    assert '<span class="badge passed">通过</span>' in rendered
-    assert "<strong>75<small> / 100</small></strong>" in rendered
+    assert "|用例|输入|预期返回值|你的返回值|耗时|结果|" in rendered
+    assert "test_repeated_values_use_distinct_indices" not in rendered
+    assert "|regular pair|" in rendered
+    assert '❌ 失败' in rendered
+    assert '✅ 通过' in rendered
+    assert "75/100" in rendered
     assert "观察到 &lt;tag&gt; 和 &amp;" in rendered
     assert "<tag>" not in rendered
-    assert f"report.html#{version}" in card
+    assert f"r01/report.md#{version}" in card
+    legacy = folder / "report.html"
+    legacy.write_text('<!doctype html><a href="../README.md#round-1">返回</a><article id="a01">')
     scorecard.unlink()
     assert call(tmp_path, "report") == 0
+    assert not legacy.exists()
     assert scorecard.read_text() == rendered
     dashboard = (tmp_path / "progress/index.html").read_text()
-    assert f"report.html#{version}" in dashboard
+    assert f"report.md#{version}" in dashboard
     assert 'class="result-status failed">失败记录' in dashboard
     assert ">1/2 通过 · 1 失败</a>" in dashboard
     assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
-    overview = (folder.parent / "README.md").read_text()
-    assert f"r01/report.html#{version})|❌ 1/2 通过 · 1 失败|75/100|" in overview
+    assert (
+        f"r01/report.md#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|O(n)|O(n)|75/100|"
+        in card
+    )
 
 
 def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_path):
@@ -402,35 +441,36 @@ def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_pat
     assert call(tmp_path, "submit", 1, "--minutes", 5) == 0
     assert journal.load_session(folder)["versions"][0]["status"] == "pending"
 
-    tests = folder / "archive/a01/test_solution.py"
+    tests = folder / "attempts/a01/test_solution.py"
     passing = "from solution import value\n\ndef test_value():\n    assert value == 1\n"
     tests.write_text(passing + "\ndef test_other():\n    assert value == 2\n")
     assert call(tmp_path, "test", 1, "a01") == 1
     tests.write_text("import pytest\n" + passing + "\ndef test_other():\n    pytest.skip('missing fixture')\n")
     assert call(tmp_path, "test", 1, "a01") == 1
-    runs = journal.read(folder / "archive/a01/test-results.json")["runs"]
+    runs = journal.read(folder / "attempts/a01/test-results.json")["runs"]
     assert [run["status"] for run in runs] == ["failed", "failed"]
     assert runs[1]["exit_code"] == 0 and runs[1]["skipped"] == 1
     assert journal.load_session(folder)["versions"][0]["version"] is None
 
     work.write_text("value = 2\n")
     assert call(tmp_path, "submit", 1, "--minutes", 7) == 0
-    (folder / "archive/a02/test_solution.py").write_text(passing.replace("== 1", "== 2"))
+    (folder / "attempts/a02/test_solution.py").write_text(passing.replace("== 1", "== 2"))
     assert call(tmp_path, "test", 1, "a02") == 0
     assert call(tmp_path, "test", 1, "v01") == 0
     attempts = journal.load_session(folder)["versions"]
     assert [(a["name"], a["version"]) for a in attempts] == [("a01", None), ("a02", "v01")]
     assert "Attempt a02, Version v01" in work.read_text()
-    timeline = (folder / "report.html").read_text()
-    assert 'aria-label="本轮各次尝试"' in timeline
-    assert 'href="#a02">a02 → v01</a>' in timeline and "1/1 通过" in timeline
-    assert 'href="#a01">a01</a>' in timeline and "1/2 通过 · 1 跳过" in timeline
-    assert (folder / "archive/a01/solution.py").read_text() == "value = 1\n"
+    report = (folder / "report.md").read_text()
+    assert "[a02 → v01](#a02)" in report and "[a01](#a01)" in report
+    second, first = report.split("## a01")
+    assert "attempts/a01/solution.py" in first and "attempts/a02/" not in first
+    assert "attempts/a02/solution.py" in second and "attempts/a01/" not in second
+    assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
     assert f"{DAY}　1 次成功提交 · 1 次失败尝试" in (tmp_path / "progress/dashboard.md").read_text()
 
     work.write_text("value = 3\n")
     assert call(tmp_path, "submit", 1, "--minutes", 8) == 0
-    (folder / "archive/a03/test_solution.py").write_text(passing.replace("== 1", "== 3"))
+    (folder / "attempts/a03/test_solution.py").write_text(passing.replace("== 1", "== 3"))
     assert call(tmp_path, "test", 1, "a03") == 0
     assert "Attempt a03, Version v02" in work.read_text()
 
@@ -443,4 +483,4 @@ def test_test_command_requires_snapshot_cases(tmp_path, capsys):
 
     assert call(tmp_path, "test", 1, version) == 1
     assert "没有 test_*.py" in capsys.readouterr().err
-    assert not (folder / "archive" / version / "test-results.json").exists()
+    assert not (folder / "attempts" / version / "test-results.json").exists()

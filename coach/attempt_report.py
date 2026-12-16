@@ -1,12 +1,12 @@
-"""Render one offline scorecard per round, with earlier attempts folded."""
+"""Render a Markdown report with stable headings for each attempt."""
 
+import re
 from html import escape
-from string import Template
 from urllib.parse import quote
 
-from .catalog import CATALOG, DATA
+from .catalog import CATALOG
 
-OUTCOMES = {"passed": "通过", "failed": "失败", "error": "错误", "skipped": "跳过"}
+OUTCOMES = {"passed": "✅ 通过", "failed": "❌ 失败", "error": "❗ 错误", "skipped": "跳过"}
 SCORES = {
     "correctness": "正确性",
     "efficiency": "效率",
@@ -15,136 +15,149 @@ SCORES = {
     "testing": "测试",
 }
 FEEDBACK = {
+    "time_complexity": "时间复杂度",
+    "space_complexity": "空间复杂度",
     "strength": "做得好的地方",
     "mistake": "问题与反例",
     "next_change": "下一步",
-    "time_complexity": "时间复杂度",
-    "space_complexity": "空间复杂度",
-    "evidence": "评分与测试证据",
     "python_lesson": "Python 笔记",
     "comparison": "参考与取舍",
+    "evidence": "评审时的测试与评分依据",
 }
 
 
-def _test_section(runs):
-    if not runs:
-        return '<p class="muted">这次尝试还没有测试记录。</p>'
-
-    latest = runs[-1]
-    counts = "".join(
-        f'<div class="count {kind if latest[key] else "neutral"}">'
-        f'<strong>{latest[key]}</strong>{label}</div>'
-        for key, kind, label in (
-            ("passed", "passed", "通过"), ("failed", "failed", "失败"),
-            ("errors", "error", "错误"), ("skipped", "skipped", "跳过"),
-        )
-    )
-    sections = [f'<div class="counts" aria-label="最近一次测试统计">{counts}</div>']
-    for number, run in reversed(list(enumerate(runs, 1))):
-        opened = " open" if number == len(runs) else ""
-        sections.append(f'<details class="run"{opened}><summary>第 {number} 次 · {escape(run["day"])}'
-                        f' · {run["passed"]} 通过 · {run["failed"]} 失败'
-                        f' · {run["errors"]} 错误 · {run["skipped"]} 跳过</summary>')
-        sections.append(f'<p class="command"><code>{escape(run["command"])}</code></p>')
-        if run["cases"]:
-            sections.append('<table><thead><tr><th scope="col">用例</th><th scope="col">结果</th>'
-                            '<th scope="col">耗时</th></tr></thead><tbody>')
-            for case in run["cases"]:
-                kind = case["outcome"]
-                label = OUTCOMES.get(kind, "未知")
-                css_class = kind if kind in OUTCOMES else "neutral"
-                sections.append(
-                    f'<tr><td><code>{escape(case["name"])}</code></td>'
-                    f'<td><span class="badge {css_class}">{label}</span></td>'
-                    f'<td>{case["duration_seconds"]:.3f} 秒</td></tr>'
-                )
-            sections.append("</tbody></table>")
-            for case in run["cases"]:
-                if case["detail"]:
-                    sections.append(f'<div class="failure"><h3>{escape(case["name"])}</h3>'
-                                    f'<pre>{escape(case["detail"])}</pre></div>')
-        elif run.get("output"):
-            sections.append(f'<div class="failure"><pre>{escape(run["output"])}</pre></div>')
-        sections.append("</details>")
-    return "\n".join(sections)
+def _cell(value):
+    return escape(value, quote=False).replace("|", "&#124;").replace("\n", "<br>")
 
 
-def _review_section(review):
+def complexity_label(review, field):
     if not review:
-        return '<p class="muted">等待教练评审。</p>'
-
-    scores = "".join(
-        f'<div><dt>{label}</dt><dd>{review["scores"][key]} / 4</dd></div>'
-        for key, label in SCORES.items()
-    )
-    notes = "".join(
-        f'<div class="{key}"><dt>{label}</dt><dd>{escape(review[key])}</dd></div>'
-        for key, label in FEEDBACK.items()
-    )
-    return f'<dl class="rubric" aria-label="五项评分">{scores}</dl><dl class="feedback">{notes}</dl>'
+        return "待评审"
+    text = review[field]
+    bounds = re.findall(r"[OΘΩ] *\((?:[^()]|\([^()]*\))*\)", text)
+    distinct = list(dict.fromkeys(bounds))
+    label = distinct[0] if len(distinct) == 1 else text
+    return _cell(label.replace("^2)", "²)"))
 
 
-def _attempt_content(folder, attempt):
+def _case_label(name, labels):
+    parameter = re.search(r"\[(.+)\]$", name)
+    key = parameter.group(1) if parameter else name.removeprefix("test_")
+    label = labels.get(key, key.replace("_", " ").replace("-", " "))
+    return _cell(label if len(label) <= 20 else label[:19] + "…")
+
+
+def _test_run(run, labels):
+    cases = run["cases"]
+    lines = []
+    fields = ("input", "expected", "actual")
+    show_values = any(key in case for case in cases for key in fields)
+    columns = ["用例"]
+    if show_values:
+        columns.extend(["输入", "预期返回值", "你的返回值"])
+    columns.extend(["耗时", "结果"])
+    if cases:
+        lines.extend(["|" + "|".join(columns) + "|", "|---" * len(columns) + "|"])
+    failures = []
+    for case in cases:
+        identifier = _case_label(case["name"], labels)
+        outcome = OUTCOMES.get(case["outcome"], "未知")
+        cells = [identifier]
+        if show_values:
+            cells.extend(_cell(case.get(key, "未记录")) for key in fields)
+        cells.extend([f'{case["duration_seconds"]:.3f} s', outcome])
+        lines.append("|" + "|".join(cells) + "|")
+        if case["detail"]:
+            failures.append(f'- **{outcome}**　{identifier} — {_cell(case["detail"])}')
+    if failures:
+        lines.extend(["", "#### 异常与失败详情", "", *failures])
+    if not cases and run.get("output"):
+        lines.extend(["<pre>" + escape(run["output"]) + "</pre>"])
+    lines.extend(["", "运行命令　<code>" + escape(run["command"]) + "</code>", ""])
+    return lines
+
+
+def _tests(runs, labels):
+    from .journal import test_summary
+
+    if not runs:
+        return ["这次尝试还没有测试记录。", ""]
+    lines = []
+    for number, run in reversed(list(enumerate(runs, 1))):
+        summary = test_summary({"latest_run": run})
+        title = f'第 {number} 次测试 · {run["day"]} · {summary}'
+        if number == len(runs):
+            lines.extend([f"### {title}", "", *_test_run(run, labels)])
+        else:
+            lines.extend([f"<details><summary>{title}</summary>", "", *_test_run(run, labels), "</details>", ""])
+    return lines
+
+
+def _review(review):
+    if not review:
+        return ["等待教练评审。", ""]
+    lines = [
+        f'### 教练评审 · {review["day"]} · {review["score"]}/100', "",
+        "|" + "|".join(SCORES.values()) + "|",
+        "|---" * len(SCORES) + "|",
+        "|" + "|".join(f'{review["scores"][key]}/4' for key in SCORES) + "|", "",
+    ]
+    if review["quality"] != review["score"]:
+        lines.extend([f'辅助扣分前的质量分为 {review["quality"]}/100。', ""])
+    for key, label in FEEDBACK.items():
+        lines.extend([f"**{label}**　{escape(review[key], quote=False)}", ""])
+    return lines
+
+
+def _attempt(folder, attempt):
     from .journal import read
 
     path = folder / attempt["directory"]
     results = path / "test-results.json"
-    runs = read(results)["runs"] if results.is_file() else []
-    review = attempt["review"]
-    grade = (f'<strong>{review["score"]}<small> / 100</small></strong>'
-             f'<small>作品质量 {review["quality"]} / 100</small>' if review else '<small>待评审</small>')
+    data = read(results) if results.is_file() else {}
+    runs = data.get("runs", [])
     files = [("solution.py", "代码快照"), ("approach.md", "提交时的思路")]
     files.extend((item.name, item.name) for item in sorted(path.glob("test_*.py")))
     if runs:
         files.append(("test-results.json", "测试原始记录"))
-    links = "".join(
-        f'<a href="{quote((attempt["directory"] / name).as_posix())}">{escape(label)}</a>'
-        for name, label in files
+    links = " · ".join(
+        f'[{label}]({quote((attempt["directory"] / name).as_posix())})'
+        for name, label in files if (path / name).is_file()
     )
-    submitted = attempt.get("submitted_at", attempt.get("submitted_on", "提交时间未记录"))
-    return grade, links, escape(submitted.replace("T", " ", 1)), _test_section(runs), _review_section(review)
+    submitted = attempt.get("submitted_at", attempt.get("submitted_on", "提交日期未记录"))
+    return [
+        f'## {attempt["name"]}', "",
+        f'{submitted.replace("T", " ", 1)} · 累计 {attempt["minutes"]} 分钟 · {attempt["hints"]} 次提示', "",
+        links, "", *_tests(runs, data.get("case_labels", {})), *_review(attempt["review"]),
+    ]
 
 
 def render_round(folder, session):
-    from .journal import SUBMISSION_LABELS, attempt_label, test_summary, write
+    from .journal import attempt_label, round_title, write
 
-    attempt = session["versions"][-1]
-    grade, links, submitted, tests, review = _attempt_content(folder, attempt)
-    timeline = []
-    for item in reversed(session["versions"]):
-        score = f"{item['review']['score']}/100" if item["review"] else "—"
-        status = item["status"]
-        summary = "—" if status == "pending" else escape(test_summary(item))
-        timeline.append(
-            f'<li><a href="#{item["name"]}">{escape(attempt_label(item))}</a>'
-            f'<span class="badge {status}">{SUBMISSION_LABELS[status]}</span>'
-            f'<span>{summary}</span><span class="score">{score}</span></li>'
-        )
-    overview = (
-        f'<nav class="card timeline" aria-label="本轮各次尝试"><h2>尝试一览</h2>'
-        f'<ul>{"".join(timeline)}</ul></nav>'
-    ) if len(timeline) > 1 else ""
-    history = []
-    for previous in reversed(session["versions"][:-1]):
-        _, old_links, old_date, old_tests, old_review = _attempt_content(folder, previous)
-        label = escape(attempt_label(previous))
-        status = previous["status"]
-        score = f"{previous['review']['score']}/100" if previous["review"] else "待评审"
-        history.append(
-            f'<details class="past" id="{previous["name"]}"><summary>{label} · {old_date} · '
-            f'<span class="badge {status}">{SUBMISSION_LABELS[status]}</span> · {score}</summary>'
-            f'<div class="links">{old_links}</div>'
-            f'<h3>测试结果</h3>{old_tests}<h3>详细评审</h3>{old_review}</details>'
-        )
-    folded = f'<section class="card"><h2>历史尝试</h2>{"".join(history)}</section>' if history else ""
-    problem_id = session["problem"]
-    content = Template((DATA / "attempt.html").read_text("utf-8")).substitute(
-        title=escape(CATALOG[problem_id]["title"]), problem=problem_id, round=escape(folder.name),
-        attempt=escape(attempt_label(attempt)), status=attempt["status"],
-        status_label=SUBMISSION_LABELS[attempt["status"]], submitted=submitted,
-        minutes=attempt["minutes"], links=links, grade=grade, anchor=attempt["name"],
-        tests=tests, review=review, history=folded, overview=overview,
-    )
-    output = folder / "report.html"
+    pid = session["problem"]
+    problem = CATALOG[pid]
+    title = round_title(folder.name)
+    anchor = title.lower().replace(" ", "-")
+    links = [f"[返回本轮总览](../README.md#{anchor})"]
+    attempts = list(reversed(session["versions"]))
+    links.extend(f'[{attempt_label(item)}](#{item["name"]})' for item in attempts)
+    lines = [
+        f'# LeetCode #{pid} · {problem["title"]} · {problem["difficulty"]} · {title}', "",
+        " · ".join(links), "",
+    ]
+    for attempt in attempts:
+        lines.extend(_attempt(folder, attempt))
+    content = "\n".join(lines)
+    output = folder / "report.md"
     if not output.exists() or output.read_text("utf-8") != content:
         write(output, content)
+
+
+def remove_legacy_report(folder):
+    legacy = folder / "report.html"
+    if legacy.is_file():
+        html = legacy.read_text("utf-8")
+        generated = 'class="hero"' in html or '<article id="a' in html or '<article id="v' in html
+        if html.startswith("<!doctype html>") and 'href="../README.md' in html and generated:
+            legacy.unlink()
