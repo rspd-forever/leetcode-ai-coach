@@ -31,9 +31,9 @@ python -m coach today
 
 ## 一轮练习怎么进行
 
-每道题用一个本地 Git 分支。例如第一次做 Two Sum 时，从已合并的 `main` 运行 `git switch -c practice/0001-two-sum main`。以后继续这题或重做时，切回同一个分支。功能 PR 只合并教练工具与文档，个人作答和评审保存在各题分支。
+日常练习先运行 `git switch answers`。首次使用且没有既有记录时，用 `git switch -c answers main` 创建本地练习分支。所有题的草稿、提交、评审和进度都保存在这里。用 `python -m coach today` 选题，用 `python -m coach report` 刷新进度面板。
 
-用 `python -m coach today --all-branches` 汇总各题记录来推荐下一题。用 `python -m coach report --all-branches` 生成全题进度面板，命令会打印本机临时目录中的 HTML 路径。汇总读取当前草稿和其他做题分支上已提交的记录，页面留在临时目录。
+`main` 维护通用功能和空白模板。功能 PR 从 `main` 开始。合入后切到 `answers`，运行 `git merge main` 和 `python -m coach report` 同步。个人记录仅保存在本地，切勿将 `answers` 合回 `main`。
 
 1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
 2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/a01`」。
