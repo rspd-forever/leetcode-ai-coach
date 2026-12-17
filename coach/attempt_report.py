@@ -42,7 +42,7 @@ def _case_label(name, labels):
     return _cell(label if len(label) <= 20 else label[:19] + "…")
 
 
-def _test_run(run, labels):
+def _test_run(run, labels, *, collapse_cases=False):
     cases = run["cases"]
     lines = []
     fields = ("input", "expected", "actual")
@@ -64,12 +64,18 @@ def _test_run(run, labels):
         lines.append("|" + "|".join(cells) + "|")
         if case["detail"]:
             failures.append(f'- **{outcome}**　{identifier} — {_cell(case["detail"])}')
-    if failures:
-        lines.extend(["", "> [!WARNING]", "> **未通过的用例**", ">"])
-        lines.extend(f"> {failure}" for failure in failures)
     if not cases and run.get("output"):
         lines.extend(["<pre>" + escape(run["output"]) + "</pre>"])
     lines.extend(["", "运行命令　<code>" + escape(run["command"]) + "</code>", ""])
+    if cases and collapse_cases:
+        lines = [
+            f"<details><summary>查看全部 {len(cases)} 个测试用例</summary>", "",
+            *lines, "</details>", "",
+        ]
+    if failures:
+        lines.extend(["> [!WARNING]", "> **未通过的用例**", ">"])
+        lines.extend(f"> {failure}" for failure in failures)
+        lines.append("")
     return lines
 
 
@@ -84,7 +90,7 @@ def _tests(runs, labels):
         title = f'第 {number} 次测试 · {run["day"]} · {summary}'
         if number == len(runs):
             icon = STATUS_ICONS[test_status(run)]
-            lines.extend([f"### {icon} {title}", "", *_test_run(run, labels)])
+            lines.extend([f"### {icon} {title}", "", *_test_run(run, labels, collapse_cases=True)])
         else:
             lines.extend([f"<details><summary>{title}</summary>", "", *_test_run(run, labels), "</details>", ""])
     return lines

@@ -407,6 +407,10 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert "75/100" in card
     assert card.count("<!-- coach:rounds:start -->") == 1
     rendered = scorecard.read_text()
+    summary = "<details><summary>查看全部 2 个测试用例</summary>"
+    table, after = rendered.split(summary, 1)[1].split("</details>", 1)
+    assert "|regular pair|" in table and "❌ 失败" in table
+    assert "> **未通过的用例**" in after
     assert "|用例|输入|预期返回值|你的返回值|耗时|结果|" in rendered
     assert "test_repeated_values_use_distinct_indices" not in rendered
     assert "|regular pair|" in rendered
