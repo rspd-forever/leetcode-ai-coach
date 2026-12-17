@@ -8,6 +8,7 @@ from urllib.parse import quote
 from .catalog import CATALOG, DATA, TOPICS, url
 from .journal import SUBMISSION_LABELS, assistance, attempt_label, test_summary, write
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
+from .scoring import score_label
 
 LABELS = {
     "evidence": "测试与证据",
@@ -57,7 +58,7 @@ def practice_results(sessions, root):
             label = SUBMISSION_LABELS[status]
             detail = "查看尝试" if status == "pending" else escape(test_summary(attempt))
             if attempt["review"]:
-                score = f"评分 {attempt['review']['score']}/100"
+                score = score_label(attempt["review"])
             report = session["folder"] / "report.md"
             if report.is_file():
                 href = quote(report.relative_to(root).as_posix())
@@ -137,7 +138,7 @@ def journal_view(sessions, root, profiles):
         delta = ""
         if versions:
             first, last = versions[0]["review"], versions[-1]["review"]
-            result = f"首稿 {first['score']} → 当前 {last['score']} 分"
+            result = f"复习基准 · 首稿 {first['score']} → 当前 {last['score']} 分"
             if previous:
                 prev = reviewed(previous[-1])[0]["review"]["score"]
                 delta = f" · 跨轮首稿 {first['score'] - prev:+d} 分"
@@ -163,7 +164,7 @@ def journal_view(sessions, root, profiles):
             )
             if r:
                 blocks.append(
-                    f"<p>作品质量 {r['quality']}/100 · 辅助调整后 {r['score']}/100</p><dl>"
+                    f"<p>{score_label(r)} · 复习基准 {r['quality']} → {r['score']}</p><dl>"
                 )
                 scores = r["scores"]
                 blocks.append(
