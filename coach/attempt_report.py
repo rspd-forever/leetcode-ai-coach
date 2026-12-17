@@ -126,7 +126,7 @@ def _review(review):
 
 
 def _attempt(folder, attempt):
-    from .journal import read
+    from .journal import STATUS_ICONS, read, test_summary
 
     path = folder / attempt["directory"]
     results = path / "test-results.json"
@@ -141,10 +141,14 @@ def _attempt(folder, attempt):
         for name, label in files if (path / name).is_file()
     )
     submitted = attempt.get("submitted_at", attempt.get("submitted_on", "提交日期未记录"))
+    icon = STATUS_ICONS[attempt["status"]]
+    score = f'{attempt["review"]["score"]}/100' if attempt["review"] else "待评审"
     return [
         f'## {attempt["name"]}', "",
+        f"<details><summary>{icon} {test_summary(attempt)} · {score} · 测试与评审</summary>", "",
         f'{submitted.replace("T", " ", 1)} · 累计 {attempt["minutes"]} 分钟 · {attempt["hints"]} 次提示', "",
         links, "", *_tests(runs, data.get("case_labels", {})), *_review(attempt["review"]),
+        "</details>", "",
     ]
 
 
