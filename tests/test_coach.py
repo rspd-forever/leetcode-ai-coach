@@ -404,7 +404,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert "1/2 通过 · 1 失败" in card
     assert "|❌ 失败记录|" in card
     assert "Status: failed" in (folder / "work.py").read_text()
-    assert "75/100" in card
+    assert f"原评分（未分项）　{version} 75/100" in card
     assert card.count("<!-- coach:rounds:start -->") == 1
     rendered = scorecard.read_text()
     summary = "<details><summary>查看全部 2 个测试用例</summary>"
@@ -432,7 +432,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert ">1/2 通过 · 1 失败</a>" in dashboard
     assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
     assert (
-        f"r01/report.md#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|O(n)|O(n)|75/100|"
+        f"r01/report.md#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|O(n)|O(n)|—|—|"
         in card
     )
 
@@ -522,7 +522,10 @@ def test_report_scores_preserve_review_and_round_once(tmp_path, supplement):
     assert journal.assess(folder, name, feedback, DAY) == result
     page = (folder / "report.md").read_text()
     assert "solution.py#L1" in page and "a&#124;b" in page
-    assert "**97** / **75**" in (folder.parent / "README.md").read_text()
+    card = (folder.parent / "README.md").read_text()
+    assert "|🔵 答案质量|🟣 面试表现|" in card
+    assert "|**97/100**|**75/100**|" in card
+    assert "原评分（未分项）" not in card
     rubric["deductions"][0]["points"] = 11
     with pytest.raises(ValueError, match="维度范围"):
         journal.assess(folder, name, feedback, DAY)
