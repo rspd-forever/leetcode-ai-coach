@@ -467,6 +467,11 @@ def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_pat
     report = (folder / "report.md").read_text()
     assert "[a02 → v01](#a02)" in report and "[a01](#a01)" in report
     second, first = report.split("## a01")
+    assert "## a02\n\n<details><summary>✅ 1/1 通过 · 待评审" in second
+    assert first.startswith("\n\n<details><summary>❌")
+    for section in (second, first):
+        assert section.count("<details>") == section.count("</details>") >= 2
+        assert section.rindex("</details>") > section.index("等待教练评审")
     assert "attempts/a01/solution.py" in first and "attempts/a02/" not in first
     assert "attempts/a02/solution.py" in second and "attempts/a01/" not in second
     assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"

@@ -8,6 +8,8 @@
 
 ## a04
 
+<details><summary>✅ 20/20 通过 · 67/100 · 测试与评审</summary>
+
 2026-12-16 21:32:25-05:00 · 累计 30 分钟 · 2 次提示
 
 [代码快照](attempts/a04/solution.py) · [提交时的思路](attempts/a04/approach.md) · [test_solution.py](attempts/a04/test_solution.py) · [测试原始记录](attempts/a04/test-results.json)
@@ -77,9 +79,13 @@
 
 </details>
 
+</details>
+
 ---
 
 ## a03
+
+<details><summary>✅ 18/18 通过 · 74/100 · 测试与评审</summary>
 
 2026-12-15 22:52:09-05:00 · 累计 5 分钟 · 0 次提示
 
@@ -146,9 +152,13 @@
 
 </details>
 
+</details>
+
 ---
 
 ## a02
+
+<details><summary>❌ 6/7 通过 · 1 失败 · 41/100 · 测试与评审</summary>
 
 2026-12-14 23:06:05-05:00 · 累计 5 分钟 · 0 次提示
 
@@ -230,9 +240,13 @@
 
 </details>
 
+</details>
+
 ---
 
 ## a01
+
+<details><summary>❌ 10/15 通过 · 5 失败 · 35/100 · 测试与评审</summary>
 
 2026-12-13 · 累计 5 分钟 · 0 次提示
 
@@ -354,5 +368,7 @@
 <details><summary>评审时的测试与评分依据</summary>
 
 针对归档快照运行 `uvx --from 'pytest&gt;=8,&lt;10' pytest -q practice/0001-two-sum/2026-12-09/v01/test_solution.py`：5 项中 4 项通过，1 项失败。失败输入 nums=[3,3], target=6，实际返回 [0,0]，下标相同，不符合题目要求。示例、长度为 2 的输入、负数输入和长度 10000 的输入通过。10k 用例随整套测试在 2.71 秒内完成。首次尝试 `python -m pytest` 因当前 Python 未安装 pytest 失败；改用 uvx 隔离运行，未修改全局 Python 环境。
+
+</details>
 
 </details>
