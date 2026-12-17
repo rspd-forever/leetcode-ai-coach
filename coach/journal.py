@@ -371,20 +371,24 @@ def _update_problem_index(folder, pid):
         if not attempts:
             rows.extend(["本轮尚未保存提交。", ""])
             continue
-        dual = any("report_scores" in (a["review"] or {}) for a in attempts)
-        columns = "答案 / 面试" if dual else "评分"
+        legacy_scores = []
         rows.extend([
-            f"|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|{columns}|",
-            "|---|---|---:|---|---|---|---|---|---:|",
+            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|🔵 答案质量|🟣 面试表现|",
+            "|---|---|---:|---|---|---|---|---|---:|---:|",
         ])
         for attempt in reversed(attempts):
             label = attempt_label(attempt)
             if has_report:
                 label = f"[{label}]({name}/report.md#{attempt['name']})"
-            score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
-            if dual and attempt["review"]:
-                rating = (attempt["review"] or {}).get("report_scores")
-                score = f"**{rating['solution']}** / **{rating['interview']}**" if rating else f"原评分 {score}"
+            review = attempt["review"]
+            if not review:
+                solution = interview = "待评审"
+            elif rating := review.get("report_scores"):
+                solution = f"**{rating['solution']}/100**"
+                interview = f"**{rating['interview']}/100**"
+            else:
+                solution = interview = "—"
+                legacy_scores.append(f"{attempt['name']} {review['score']}/100")
             time = complexity_label(attempt["review"], "time_complexity")
             space = complexity_label(attempt["review"], "space_complexity")
             status = attempt["status"]
@@ -394,9 +398,14 @@ def _update_problem_index(folder, pid):
             rows.append(
                 f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
                 f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
-                f"{tests}|{tested_on}|{time}|{space}|{score}|"
+                f"{tests}|{tested_on}|{time}|{space}|{solution}|{interview}|"
             )
         rows.append("")
+        rows.extend([
+            "🔵 **答案质量**只看代码。🟣 **面试表现**综合答案质量、独立性、表达、自主测试和时间管理。", "",
+        ])
+        if legacy_scores:
+            rows.extend(["原评分（未分项）　" + " · ".join(legacy_scores), ""])
     _update_section(path, content, ROUNDS_START, ROUNDS_END, "\n".join(rows).rstrip())
 
 
