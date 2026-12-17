@@ -10,6 +10,7 @@ from stat import S_IMODE
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .catalog import CATALOG, url
+from .scoring import report_scores
 
 WEIGHTS = {"correctness": 40, "efficiency": 20, "python": 15, "communication": 15, "testing": 10}
 TEXT_FIELDS = (
@@ -187,6 +188,8 @@ def load_session(folder, through=None):
         if through and v["review"] and v["review"]["day"] > through:
             v["review"] = None
         if v["review"]:
+            if "rubric" in v["review"]:
+                v["review"]["report_scores"] = report_scores(v["review"]["rubric"], v)
             v["review"]["solved"] = (
                 v["status"] == "successful" and v["review"]["scores"]["correctness"] == 4
             )
@@ -368,8 +371,10 @@ def _update_problem_index(folder, pid):
         if not attempts:
             rows.extend(["本轮尚未保存提交。", ""])
             continue
+        dual = any("report_scores" in (a["review"] or {}) for a in attempts)
+        columns = "答案 / 面试" if dual else "评分"
         rows.extend([
-            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|评分|",
+            f"|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|{columns}|",
             "|---|---|---:|---|---|---|---|---|---:|",
         ])
         for attempt in reversed(attempts):
@@ -377,6 +382,9 @@ def _update_problem_index(folder, pid):
             if has_report:
                 label = f"[{label}]({name}/report.md#{attempt['name']})"
             score = f"{attempt['review']['score']}/100" if attempt["review"] else "待评审"
+            if dual and attempt["review"]:
+                rating = (attempt["review"] or {}).get("report_scores")
+                score = f"**{rating['solution']}** / **{rating['interview']}**" if rating else f"原评分 {score}"
             time = complexity_label(attempt["review"], "time_complexity")
             space = complexity_label(attempt["review"], "space_complexity")
             status = attempt["status"]
@@ -568,11 +576,17 @@ def assess(folder, version, feedback, day):
         raise ValueError(f"请补全评审字段 {', '.join(TEXT_FIELDS)}")
     # Only persist the specified fields. Identical reviews can be safely retried.
     review = {k: feedback[k] for k in ("scores", *TEXT_FIELDS)}
-    if target["review"]:
-        if all(target["review"][k] == v for k, v in review.items()):
-            update_card(folder)
-            return target["review"]
-        raise ValueError("该版本已复盘，历史记录已保留")
+    if "rubric" in feedback:
+        report_scores(feedback["rubric"], target)
+        review["rubric"] = feedback["rubric"]
+    if saved := target["review"]:
+        if any(saved[k] != v for k, v in review.items() if k in saved):
+            raise ValueError("该版本已复盘，历史记录已保留")
+        if "rubric" in review and "rubric" not in saved:
+            path = folder / target["directory"] / "review.json"
+            write(path, {**read(path), "rubric": review["rubric"]})
+        update_card(folder)
+        return find_attempt(load_session(folder)["versions"], version)["review"]
     quality = round(sum(scores[k] * w / 4 for k, w in WEIGHTS.items()))
     penalty = target["hints"] * 6 + (20 if target["consulted"] else 0)
     review.update(
@@ -583,7 +597,7 @@ def assess(folder, version, feedback, day):
     )
     write(folder / target["directory"] / "review.json", review)
     update_card(folder)
-    return review
+    return find_attempt(load_session(folder)["versions"], version)["review"]
 
 
 def current_session(sessions, pid, selector=None):

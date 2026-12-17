@@ -493,3 +493,39 @@ def test_test_command_requires_snapshot_cases(tmp_path, capsys):
     assert call(tmp_path, "test", 1, version) == 1
     assert "没有 test_*.py" in capsys.readouterr().err
     assert not (folder / "attempts" / version / "test-results.json").exists()
+
+
+@pytest.mark.parametrize("supplement", [True, False])
+def test_report_scores_preserve_review_and_round_once(tmp_path, supplement):
+    assert call(tmp_path, "init") == 0
+    assert call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    journal.assist(folder, "first")
+    journal.assist(folder, "second")
+    (folder / "work.py").write_text("value = 1\n")
+    name = journal.submit(folder, 12, DAY)
+    feedback = {"scores": dict.fromkeys(journal.WEIGHTS, 4), **dict.fromkeys(journal.TEXT_FIELDS, "ok")}
+    if supplement:
+        journal.assess(folder, name, feedback, DAY)
+    rubric = {
+        "deductions": [{"category": "clarity", "line": 1, "points": 3, "reason": "a|b"}],
+        "communication": {"points": 8, "reason": "short"},
+        "testing": {"points": 5, "reason": "one"},
+        "timing": {"points": 3, "reason": "time"},
+    }
+    feedback["rubric"] = rubric
+    result = journal.assess(folder, name, feedback, DAY)
+    assert result["score"] == 88
+    rating = result["report_scores"]
+    assert rating["solution"] == 97 and rating["independence"] == 10
+    assert rating["raw"] == 74.5 and rating["interview"] == 75
+    assert journal.assess(folder, name, feedback, DAY) == result
+    page = (folder / "report.md").read_text()
+    assert "solution.py#L1" in page and "a&#124;b" in page
+    assert "**97** / **75**" in (folder.parent / "README.md").read_text()
+    rubric["deductions"][0]["points"] = 11
+    with pytest.raises(ValueError, match="维度范围"):
+        journal.assess(folder, name, feedback, DAY)
+    rubric["deductions"] = []
+    with pytest.raises(ValueError, match="已复盘"):
+        journal.assess(folder, name, feedback, DAY)

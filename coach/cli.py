@@ -8,6 +8,7 @@ from . import journal
 from .catalog import CATALOG, url
 from .reports import render
 from .scheduler import recommend
+from .scoring import score_label
 from .testing import run as run_tests
 
 
@@ -153,7 +154,7 @@ def execute(a):
                 if a.action == "review":
                     journal.migrate_attempts(folder)
                     review = journal.assess(folder, a.version, journal.read(a.feedback), day)
-                    print(f"{a.version} · {review['score']}/100")
+                    print(f"{a.version} · {score_label(review)}")
         render(root, day)
         if a.action in ("init", "report"):
             print(root / "progress" / "index.html")

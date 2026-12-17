@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from .catalog import CATALOG
+from .scoring import INTERVIEW, SOLUTION, score_label
 
 OUTCOMES = {"passed": "✅ 通过", "failed": "❌ 失败", "error": "❗ 错误", "skipped": "跳过"}
 SCORES = {
@@ -96,19 +97,63 @@ def _tests(runs, labels):
     return lines
 
 
+def _score_panel(attempt):
+    from .journal import STATUS_ICONS, test_summary
+
+    review = attempt["review"]
+    rating = review["report_scores"]
+    rubric = review["rubric"]
+    points = rating["points"]
+    core = sum(points[k] for k in ("correctness", "time", "space"))
+    lines = [
+        "| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |",
+        "|:---:|:---:|:---:|",
+        f'| **{rating["solution"]} / 100** | **{rating["interview"]} / 100** '
+        f'| {STATUS_ICONS[attempt["status"]]} **{test_summary(attempt)}** |', "",
+        f'**算法 {core}/80**　正确性 {points["correctness"]}/40 · 时间 {points["time"]}/25 · 空间 {points["space"]}/15', "",
+        f'**实现 {points["clarity"] + points["style"]}/20**　代码质量 {points["clarity"]}/10 · Python 风格 {points["style"]}/10', "",
+    ]
+    if rubric["deductions"]:
+        lines.extend([
+            f'#### 🟠 答案扣分明细 · 共 {100 - rating["solution"]} 分', "",
+            "|位置|维度|原因与建议|扣分|", "|---|---|---|---:|",
+        ])
+        for item in rubric["deductions"]:
+            source = quote((attempt["directory"] / "solution.py").as_posix())
+            line = item.get("line")
+            link = f"[L{line}]({source}#L{line})" if line else "整体"
+            label = SOLUTION[item["category"]][0]
+            lines.append(f'|{link}|{label}|{_cell(item["reason"])}|**−{item["points"]}**|')
+        lines.append("")
+    help_used = "查阅参考" if attempt["consulted"] else f'{attempt["hints"]} 次提示'
+    lines.extend([
+        f'<details><summary>🟣 面试分怎么算 · {rating["raw"]:g} 分（四舍五入为 {rating["interview"]} 分）</summary>', "",
+        "|维度|得分|依据|", "|---|---:|---|",
+        f'|答案质量|{rating["solution"] / 2:g}/50|答案分 × 50%|',
+        f'|独立性|{rating["independence"]}/20|{help_used}，辅助只在本项计入|',
+    ])
+    for key, (label, limit) in INTERVIEW.items():
+        item = rubric[key]
+        lines.append(f'|{label}|{item["points"]}/{limit}|{_cell(item["reason"])}|')
+    lines.extend(["", "</details>", ""])
+    return lines
+
+
 def _review(review):
     if not review:
         return ["等待教练评审。", ""]
     colors = ("🔴", "🔴", "🟠", "🔵", "🟢")
     scores = [review["scores"][key] for key in SCORES]
     lines = [
-        f'### 📊 教练评审 · {review["score"]}/100 · {review["day"]}', "",
+        f'### 📊 原评分 · {review["score"]}/100 · {review["day"]}', "",
         "|" + "|".join(SCORES.values()) + "|",
         "|:---:" * len(SCORES) + "|",
         "|" + "|".join(f"{colors[score]} **{score}/4**" for score in scores) + "|", "",
     ]
     if review["quality"] != review["score"]:
         lines.extend([f'辅助扣分前的质量分为 {review["quality"]}/100。', ""])
+    if "report_scores" in review:
+        lines = ["<details><summary>原评分 · 用于复习安排</summary>", "", *lines, "</details>", ""]
     lines.extend([
         "#### 代码点评", "",
         f'**🟢 做得好的地方**　{escape(review["strength"], quote=False)}', "",
@@ -125,7 +170,7 @@ def _review(review):
     return lines
 
 
-def _attempt(folder, attempt):
+def _attempt(folder, attempt, *, latest):
     from .journal import STATUS_ICONS, read, test_summary
 
     path = folder / attempt["directory"]
@@ -142,12 +187,16 @@ def _attempt(folder, attempt):
     )
     submitted = attempt.get("submitted_at", attempt.get("submitted_on", "提交日期未记录"))
     icon = STATUS_ICONS[attempt["status"]]
-    score = f'{attempt["review"]["score"]}/100' if attempt["review"] else "待评审"
+    score = score_label(attempt["review"]) if attempt["review"] else "待评审"
+    panel = _score_panel(attempt) if (attempt["review"] or {}).get("report_scores") else []
     return [
         f'## {attempt["name"]}', "",
+        *(panel if latest else []),
         f"<details><summary>{icon} {test_summary(attempt)} · {score} · 测试与评审</summary>", "",
         f'{submitted.replace("T", " ", 1)} · 累计 {attempt["minutes"]} 分钟 · {attempt["hints"]} 次提示', "",
-        links, "", *_tests(runs, data.get("case_labels", {})), *_review(attempt["review"]),
+        links, "",
+        *([] if latest else panel),
+        *_tests(runs, data.get("case_labels", {})), *_review(attempt["review"]),
         "</details>", "",
     ]
 
@@ -167,9 +216,9 @@ def render_round(folder, session):
         f'**{difficulty_label(problem["difficulty"])}** · {problem["topic"]}', "",
         " · ".join(links), "",
     ]
-    for attempt in attempts:
+    for index, attempt in enumerate(attempts):
         lines.extend(["---", ""])
-        lines.extend(_attempt(folder, attempt))
+        lines.extend(_attempt(folder, attempt, latest=index == 0))
     content = "\n".join(lines)
     output = folder / "report.md"
     if not output.exists() or output.read_text("utf-8") != content:
