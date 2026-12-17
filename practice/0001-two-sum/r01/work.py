@@ -1,20 +1,22 @@
-# Coach: Round r01, Attempt a04, Version v02; Submitted 2026-12-15 22:52:09-05:00; Active 5 min; Status: successful
+# Coach: Round r01, Attempt a04, Version v02; Submitted 2026-12-16 21:32:25-05:00; Active 30 min; Status: successful
 from typing import List
 
 
 class Solution:
     def twoSum(self, nums: List[int], target: int) -> List[int]:
         # Implement your solution here.
-        for i in range(len(nums)):
-            for j in range(i+1, len(nums)):
-                if nums[i] + nums[j] == target:
-                    return [i, j]
+        res = {}
+        for i, num in enumerate(nums):
+            rem = target - num
+            if rem in res:
+                return [res[rem], i]
+            res[num] = i
 
         return []
 
 if __name__ == "__main__":
     solution = Solution()
-    nums = [3, 3]
+    nums = [3,0,3]
     target = 6
     print(solution.twoSum(nums, target))
-    print(list(range(len(nums))))
+

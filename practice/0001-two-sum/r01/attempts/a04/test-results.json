@@ -3,11 +3,11 @@
     {
       "command": "python -m coach test 1 a04",
       "exit_code": 0,
-      "passed": 18,
+      "passed": 20,
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "duration_seconds": 1.549,
+      "duration_seconds": 0.012,
       "cases": [
         {
           "input": "nums = [2, 7, 11, 15], target = 9",
@@ -51,7 +51,16 @@
           "actual": "[9998, 9999]",
           "name": "test_two_sum[10K late match]",
           "outcome": "passed",
-          "duration_seconds": 1.548,
+          "duration_seconds": 0.001,
+          "detail": ""
+        },
+        {
+          "input": "nums = [3, 0, 3], target = 6",
+          "expected": "[0, 2] 或 [2, 0]",
+          "actual": "[0, 2]",
+          "name": "test_two_sum[equal ends]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
           "detail": ""
         },
         {
@@ -141,7 +150,7 @@
           "actual": "[0, 3]",
           "name": "test_two_sum[zero-and-last]",
           "outcome": "passed",
-          "duration_seconds": 0.001,
+          "duration_seconds": 0.0,
           "detail": ""
         },
         {
@@ -170,10 +179,19 @@
           "outcome": "passed",
           "duration_seconds": 0.0,
           "detail": ""
+        },
+        {
+          "input": "n = 2..5, values = -2..2, unique pair",
+          "expected": "7,465 matches with brute force",
+          "actual": "7,465 matches with brute force",
+          "name": "test_small_arrays",
+          "outcome": "passed",
+          "duration_seconds": 0.011,
+          "detail": ""
         }
       ],
-      "output": "..................                                                       [100%]\n18 passed in 1.60s\n",
-      "day": "2026-12-15",
+      "output": "....................                                                     [100%]\n20 passed in 0.03s\n",
+      "day": "2026-12-16",
       "status": "successful",
       "version": "v02"
     }

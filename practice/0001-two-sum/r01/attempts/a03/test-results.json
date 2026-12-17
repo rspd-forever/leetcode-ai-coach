@@ -7,7 +7,7 @@
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "duration_seconds": 16.151,
+      "duration_seconds": 1.549,
       "cases": [
         {
           "input": "nums = [2, 7, 11, 15], target = 9",
@@ -51,7 +51,7 @@
           "actual": "[9998, 9999]",
           "name": "test_two_sum[10K late match]",
           "outcome": "passed",
-          "duration_seconds": 16.145,
+          "duration_seconds": 1.548,
           "detail": ""
         },
         {
@@ -60,7 +60,7 @@
           "actual": "[1, 2]",
           "name": "test_two_sum[equal last two]",
           "outcome": "passed",
-          "duration_seconds": 0.001,
+          "duration_seconds": 0.0,
           "detail": ""
         },
         {
@@ -114,7 +114,7 @@
           "actual": "[1, 2]",
           "name": "test_two_sum[zero-before-opposites]",
           "outcome": "passed",
-          "duration_seconds": 0.001,
+          "duration_seconds": 0.0,
           "detail": ""
         },
         {
@@ -132,7 +132,7 @@
           "actual": "[2, 3]",
           "name": "test_two_sum[unrelated-duplicates]",
           "outcome": "passed",
-          "duration_seconds": 0.001,
+          "duration_seconds": 0.0,
           "detail": ""
         },
         {
@@ -168,11 +168,11 @@
           "actual": "[0, 2]",
           "name": "test_two_sum[minimum-target]",
           "outcome": "passed",
-          "duration_seconds": 0.002,
+          "duration_seconds": 0.0,
           "detail": ""
         }
       ],
-      "output": "..................                                                       [100%]\n18 passed in 16.17s\n",
+      "output": "..................                                                       [100%]\n18 passed in 1.60s\n",
       "day": "2026-12-15",
       "status": "successful",
       "version": "v01"

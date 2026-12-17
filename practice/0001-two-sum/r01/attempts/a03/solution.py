@@ -6,7 +6,6 @@ class Solution:
         # Implement your solution here.
         for i in range(len(nums)):
             for j in range(i+1, len(nums)):
-                print(i, j)
                 if nums[i] + nums[j] == target:
                     return [i, j]
 
