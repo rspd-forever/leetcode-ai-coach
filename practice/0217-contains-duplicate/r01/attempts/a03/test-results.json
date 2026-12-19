@@ -1,0 +1,172 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 217 a03",
+      "exit_code": 0,
+      "passed": 17,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.009000000000000001,
+      "cases": [
+        {
+          "input": "[1, 2, 3, 1]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[equal ends]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[1, 2, 3, 4]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[all distinct]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[many repeats]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[0]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[singleton]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[0, 0]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[two zeros]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[-1, 1]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[opposite signs]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[-1, -2]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[hash collision]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[-5, 0, -5]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[negative repeat]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[5, 4, 4, 1]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[middle pair]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[2, 0, -1, 3]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[mixed unique]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[-1000000000, 0, 1000000000]",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_examples[limits distinct]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[1000000000, -1000000000, 1000000000]",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_examples[limit repeat]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "0..99999",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_limit[100k distinct]",
+          "outcome": "passed",
+          "duration_seconds": 0.004,
+          "detail": ""
+        },
+        {
+          "input": "[7] × 100000",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_limit[100k identical]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "0..99998, 0",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_limit[100k late repeat]",
+          "outcome": "passed",
+          "duration_seconds": 0.003,
+          "detail": ""
+        },
+        {
+          "input": "0, 0..99998",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_limit[100k early repeat]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "[-1, 0, 1], lengths 1–7",
+          "expected": "3279 matches",
+          "actual": "3279 matches",
+          "name": "test_small_cross_check",
+          "outcome": "passed",
+          "duration_seconds": 0.002,
+          "detail": ""
+        }
+      ],
+      "output": ".................                                                        [100%]\n17 passed in 0.03s\n",
+      "day": "2026-12-18",
+      "status": "successful",
+      "version": "v03"
+    }
+  ]
+}

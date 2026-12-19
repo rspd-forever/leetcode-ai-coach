@@ -1,8 +1,14 @@
-# Coach: Round r01, Attempt a02, Version v02; Submitted 2026-12-18 20:40:21-05:00; Active 2 min; Status: successful
+# Coach: Round r01, Attempt a03, Version v03; Submitted 2026-12-18 22:14:06-05:00; Active 3 min; Status: successful
 # Write your approach and Python implementation here.
 class Solution:
     def containsDuplicate(self, nums: list[int]) -> bool:
-        return not (len(set(nums)) == len(nums))
+        unique_nums = set()
+        for x in nums:
+            if x in unique_nums:
+                return True
+            unique_nums.add(x)
+        return False
 
-
-
+if __name__ == '__main__':
+    nums = [1,2,3,1]
+    print(Solution().containsDuplicate(nums))

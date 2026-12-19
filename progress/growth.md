@@ -14,6 +14,13 @@
 - Python 笔记　not 对真值取反，结果是 bool。Python 3.15 中 ~ 作用于布尔值时按整数取反并发出弃用警告。~x 等于 -x - 1，因此 ~True 得到 -2，~False 得到 -1。两个非零整数都为真。
 - [原始代码](../practice/0217-contains-duplicate/r01/attempts/a02/solution.py)
 
+## 2026-12-18 · #217 Contains Duplicate · Easy · r01/参考比较
+
+- 失误记录　测试未发现正确性错误。可以给独立示例补充预期断言和一个无重复的对照用例。
+- 下次改动　用 [1, 2, 3, 1] 和 [1, 2, 3] 写两个断言。面试追问：当重复出现在第二项时，两次提交分别读取了多少项？
+- Python 笔记　空集合用 set()，新增元素用 add()。对这题的整数，set 的成员查找平均 O(1)，list 的成员查找最坏 O(n)。
+- [原始代码](../practice/0217-contains-duplicate/r01/attempts/a03/solution.py)
+
 ## 2026-12-13 · #1 Two Sum · Easy · r01/参考比较
 
 - 失误记录　循环允许 i 和 j 相同。反例 nums=[3,3], target=6 时先返回 [0,0]，重复使用同一个元素，导致答案错误。
