@@ -113,12 +113,12 @@ def _score_panel(attempt):
         f'**算法 {core}/80**　正确性 {points["correctness"]}/40 · 时间 {points["time"]}/25 · 空间 {points["space"]}/15', "",
         f'**实现 {points["clarity"] + points["style"]}/20**　代码质量 {points["clarity"]}/10 · Python 风格 {points["style"]}/10', "",
     ]
-    if rubric["deductions"]:
+    if rating["deductions"]:
         lines.extend([
             f'#### 🟠 答案扣分明细 · 共 {100 - rating["solution"]} 分', "",
             "|位置|维度|原因与建议|扣分|", "|---|---|---|---:|",
         ])
-        for item in rubric["deductions"]:
+        for item in rating["deductions"]:
             source = quote((attempt["directory"] / "solution.py").as_posix())
             line = item.get("line")
             link = f"[L{line}]({source}#L{line})" if line else "整体"

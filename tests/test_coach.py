@@ -506,13 +506,18 @@ def test_report_scores_preserve_review_and_round_once(tmp_path, supplement):
     folder = tmp_path / "practice/0001-two-sum/r01"
     journal.assist(folder, "first")
     journal.assist(folder, "second")
-    (folder / "work.py").write_text("value = 1\n")
+    with (folder / "work.py").open("a") as draft:
+        draft.write("if True:\n    # Implement your solution here.\n    value = 1\n")
     name = journal.submit(folder, 12, DAY)
     feedback = {"scores": dict.fromkeys(journal.WEIGHTS, 4), **dict.fromkeys(journal.TEXT_FIELDS, "ok")}
     if supplement:
         journal.assess(folder, name, feedback, DAY)
     rubric = {
-        "deductions": [{"category": "clarity", "line": 1, "points": 3, "reason": "a|b"}],
+        "deductions": [
+            {"category": "clarity", "line": 4, "points": 3, "reason": "a|b"},
+            {"category": "clarity", "line": 1, "points": 1, "reason": "draft comment"},
+            {"category": "style", "line": 3, "points": 1, "reason": "legacy comment"},
+        ],
         "communication": {"points": 8, "reason": "short"},
         "testing": {"points": 5, "reason": "one"},
         "timing": {"points": 3, "reason": "time"},
@@ -525,7 +530,9 @@ def test_report_scores_preserve_review_and_round_once(tmp_path, supplement):
     assert rating["raw"] == 74.5 and rating["interview"] == 75
     assert journal.assess(folder, name, feedback, DAY) == result
     page = (folder / "report.md").read_text()
-    assert "solution.py#L1" in page and "a&#124;b" in page
+    assert "draft comment" not in page and "legacy comment" not in page
+    assert len(journal.read(folder / "attempts/a01/review.json")["rubric"]["deductions"]) == 3
+    assert "solution.py#L4" in page and "a&#124;b" in page
     card = (folder.parent / "README.md").read_text()
     assert "|🔵 答案质量|🟣 面试表现|" in card
     assert "|**97/100**|**75/100**|" in card
