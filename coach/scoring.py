@@ -1,5 +1,8 @@
 """Report scores for the solution and the interview, independent of scheduling."""
 
+DRAFT_COMMENT = "# Write your approach and Python implementation here."
+TEMPLATE_COMMENTS = {DRAFT_COMMENT, "# Implement your solution here."}
+
 SOLUTION = {
     "correctness": ("正确性", 40),
     "time": ("时间效率", 25),
@@ -14,13 +17,14 @@ INTERVIEW = {
 }
 
 
-def report_scores(rubric, attempt):
+def report_scores(rubric, attempt, source_lines=()):
     if not isinstance(rubric, dict) or set(rubric) != {"deductions", *INTERVIEW}:
         raise ValueError("rubric 需要 deductions、communication、testing、timing")
     deductions = rubric["deductions"]
     if not isinstance(deductions, list):
         raise ValueError("deductions 应为数组")
     points = {key: limit for key, (_, limit) in SOLUTION.items()}
+    applied = []
     for item in deductions:
         if not isinstance(item, dict) or set(item) - {"line"} != {"category", "points", "reason"}:
             raise ValueError("每条扣分需要 category、points、reason")
@@ -36,6 +40,14 @@ def report_scores(rubric, attempt):
             raise ValueError("答案扣分超出维度范围")
         if not isinstance(item["reason"], str) or not item["reason"].strip():
             raise ValueError("请写明具体扣分原因")
+        line = item.get("line")
+        if (
+            key in {"clarity", "style"}
+            and line and line <= len(source_lines)
+            and source_lines[line - 1].strip() in TEMPLATE_COMMENTS
+        ):
+            continue
+        applied.append(item)
         points[key] -= loss
     solution = sum(points.values())
     independence = 0 if attempt["consulted"] else (20, 16, 10, 5)[min(attempt["hints"], 3)]
@@ -50,6 +62,7 @@ def report_scores(rubric, attempt):
             raise ValueError(f"请写明{label}评分依据")
         interview += item["points"]
     return {
+        "deductions": applied,
         "solution": solution,
         "points": points,
         "independence": independence,

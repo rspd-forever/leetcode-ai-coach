@@ -10,7 +10,7 @@ from stat import S_IMODE
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .catalog import CATALOG, url
-from .scoring import report_scores
+from .scoring import DRAFT_COMMENT, report_scores
 
 WEIGHTS = {"correctness": 40, "efficiency": 20, "python": 15, "communication": 15, "testing": 10}
 TEXT_FIELDS = (
@@ -157,7 +157,7 @@ def begin(folder, pid, day, mode):
         with TemporaryDirectory(dir=folder.parent, prefix=".coach-tmp-") as staging:
             staged = Path(staging) / "session"
             write(staged / "start.json", {"problem": pid, "day": day.isoformat(), "mode": mode})
-            write(staged / "work.py", "# Write your approach and Python implementation here.\n")
+            write(staged / "work.py", DRAFT_COMMENT + "\n")
             write(staged / "approach.md", "")
             staged.rename(folder)
     update_card(folder)
@@ -189,7 +189,9 @@ def load_session(folder, through=None):
             v["review"] = None
         if v["review"]:
             if "rubric" in v["review"]:
-                v["review"]["report_scores"] = report_scores(v["review"]["rubric"], v)
+                snapshot = path / "solution.py"
+                lines = snapshot.read_text("utf-8-sig", errors="replace").splitlines() if snapshot.is_file() else []
+                v["review"]["report_scores"] = report_scores(v["review"]["rubric"], v, lines)
             v["review"]["solved"] = (
                 v["status"] == "successful" and v["review"]["scores"]["correctness"] == 4
             )
