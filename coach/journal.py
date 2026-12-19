@@ -304,10 +304,22 @@ def difficulty_label(difficulty):
     return f"{icon} {difficulty}"
 
 
+def _problem_heading(pid):
+    problem = CATALOG[pid]
+    return f"# LeetCode #{pid} · {problem['title']} · {problem['title_zh']}"
+
+
+def _upgrade_heading(content, pid):
+    old = f"# LeetCode #{pid} · {CATALOG[pid]['title']}\n"
+    if content.startswith(old):
+        return _problem_heading(pid) + "\n" + content[len(old):]
+    return content
+
+
 def _problem_intro(pid):
     problem = CATALOG[pid]
     return (
-        f"# LeetCode #{pid} · {problem['title']}\n\n"
+        f"{_problem_heading(pid)}\n\n"
         f"**{difficulty_label(problem['difficulty'])}** · {problem['topic']} · "
         f"[官方题目 ↗]({url(problem)})\n\n"
         f"> **题目约束**　{problem['constraints']}\n"
@@ -317,7 +329,7 @@ def _problem_intro(pid):
 def _legacy_intro(pid):
     problem = CATALOG[pid]
     return (
-        f"# LeetCode #{pid} · {problem['title']}\n\n"
+        f"{_problem_heading(pid)}\n\n"
         f"- 官方题目：[打开 LeetCode #{pid}]({url(problem)})\n"
         f"- 难度：{problem['difficulty']}\n"
         f"- 方向：{problem['topic']}\n"
@@ -342,6 +354,7 @@ def _update_problem_index(folder, pid):
 
     path = folder / "README.md"
     content = path.read_text("utf-8") if path.exists() else _problem_intro(pid)
+    content = _upgrade_heading(content, pid)
     legacy = _legacy_intro(pid)
     if content.startswith(legacy):
         content = _problem_intro(pid) + content[len(legacy):]
@@ -411,6 +424,7 @@ def _update_problem_index(folder, pid):
 
 def _legacy_card_notes(content, pid):
     intro = _problem_intro(pid)
+    content = _upgrade_heading(content, pid)
     legacy = _legacy_intro(pid)
     for prefix in (intro, legacy, legacy.replace("https://leetcode.com/", "https://leetcode.cn/")):
         if content.startswith(prefix):

@@ -1,4 +1,4 @@
-# LeetCode #1 · Two Sum
+# LeetCode #1 · Two Sum · 两数之和
 
 - 官方题目：[打开 LeetCode #1](https://leetcode.com/problems/two-sum/description/)
 - 难度：Easy
