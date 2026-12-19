@@ -31,12 +31,6 @@
         "points": 1,
         "line": 7,
         "reason": "`res` 看起来像最终结果。用 `index_by_value` 能直接看出字典按值保存下标。"
-      },
-      {
-        "category": "style",
-        "points": 1,
-        "line": 18,
-        "reason": "函数外的本地示例 `[3,0,3]` 缺少逗号后的空格。写成 `[3, 0, 3]`。"
       }
     ],
     "communication": {

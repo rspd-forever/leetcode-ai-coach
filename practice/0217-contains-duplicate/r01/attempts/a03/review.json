@@ -15,14 +15,7 @@
   "python_lesson": "空集合用 set()，新增元素用 add()。对这题的整数，set 的成员查找平均 O(1)，list 的成员查找最坏 O(n)。",
   "comparison": "Doocs 的 Python 解法一次性构造集合并比较长度。a02 也是全量构造。a03 逐项维护集合，可在首次发现重复时停下。两版的平均时间上界及最坏额外空间都是 O(n)。灵茶精选索引未收录本题。",
   "rubric": {
-    "deductions": [
-      {
-        "category": "style",
-        "line": 12,
-        "points": 1,
-        "reason": "本地示例的列表在逗号后补空格，更易读。函数本身的风格无扣分。"
-      }
-    ],
+    "deductions": [],
     "communication": {
       "points": 12,
       "reason": "说明了要保存遍历过的元素，提出 O(n) 目标。还可以从集合查找和插入的成本推出平均时间。"
