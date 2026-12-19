@@ -1,0 +1,43 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 3,
+    "python": 3,
+    "communication": 3,
+    "testing": 0
+  },
+  "evidence": "运行 `.venv/bin/python -m coach test 217 a02 --session r01`，17/17 通过，返回类型均为 bool。12 组常规与边界用例中 [0] 返回 False、[0, 0] 返回 True。4 组 10 万元素输入通过，3,279 组小数组与逐对比较结果完全一致。沿用首稿去重说明和教练回归测试，未新增自主测试或复杂度推导。此次是首稿评审后的同轮修改，未新增独立解题次数。",
+  "time_complexity": "平均 O(n)。构造 set 时会读取全部 n 个元素，每次插入平均摊销为常数时间。两次 len 和比较均为常数时间。即使前两个元素相同，也要处理完整输入。",
+  "space_complexity": "最坏额外空间 O(n)。若有 k 个不同值，临时集合保存 k 个元素；全不重复时 k = n。原列表无需复制。",
+  "strength": "去掉了显式分支。集合大小等于原列表长度时没有重复，not 将 True 转为 False；有重复时集合较短，结果为 True。",
+  "mistake": "当前用例未发现错误。第 4 行的 not 与相等比较可以合并为一次不等比较。",
+  "next_change": "自行构造一组有重复和一组无重复的输入，先预测再验证返回值和类型。追问：如果把 not 换成 ~，没有重复的输入会返回什么？",
+  "python_lesson": "not 对真值取反，结果是 bool。Python 3.15 中 ~ 作用于布尔值时按整数取反并发出弃用警告。~x 等于 -x - 1，因此 ~True 得到 -2，~False 得到 -1。两个非零整数都为真。",
+  "comparison": "已核对 Doocs #217 的 Python 哈希表实现。你的判断与参考实现等价，平均时间和最坏额外空间均为线性，保留原列表顺序。灵茶精选索引未收录本题。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "style",
+        "line": 4,
+        "points": 1,
+        "reason": "两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。"
+      }
+    ],
+    "communication": {
+      "points": 12,
+      "reason": "“一样就false，不一样就true”与去重思路对应，判断条件清楚。还缺构造集合的时间与空间推导。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "提交的代码和说明中未展示自行验证的输入、预期值或实际结果。下方 17 项均为教练补测。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "Easy 首稿用时 2 分钟，独立完成，留有充足的自测时间。"
+    }
+  },
+  "day": "2026-12-18",
+  "quality": 78,
+  "score": 78,
+  "solved": true
+}

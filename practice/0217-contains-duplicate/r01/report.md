@@ -2,11 +2,119 @@
 
 **🟢 Easy** · 数组与哈希
 
-[返回本轮总览](../README.md#round-1) · [a01 → v01](#a01)
+[返回本轮总览](../README.md#round-1) · [a02 → v02](#a02) · [a01 → v01](#a01)
+
+---
+
+## a02
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **99 / 100** | **87 / 100** | ✅ **17/17 通过** |
+
+**算法 80/80**　正确性 40/40 · 时间 25/25 · 空间 15/15
+
+**实现 19/20**　代码质量 10/10 · Python 风格 9/10
+
+#### 🟠 答案扣分明细 · 共 1 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L4](attempts/a02/solution.py#L4)|Python 风格|两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。|**−1**|
+
+<details><summary>🟣 面试分怎么算 · 86.5 分（四舍五入为 87 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|49.5/50|答案分 × 50%|
+|独立性|20/20|0 次提示，辅助只在本项计入|
+|表达|12/15|“一样就false，不一样就true”与去重思路对应，判断条件清楚。还缺构造集合的时间与空间推导。|
+|自主测试|0/10|提交的代码和说明中未展示自行验证的输入、预期值或实际结果。下方 17 项均为教练补测。|
+|时间管理|5/5|Easy 首稿用时 2 分钟，独立完成，留有充足的自测时间。|
+
+</details>
+
+<details><summary>✅ 17/17 通过 · 答案 99/100 · 面试 87/100 · 测试与评审</summary>
+
+2026-12-18 20:40:21-05:00 · 累计 2 分钟 · 0 次提示
+
+[代码快照](attempts/a02/solution.py) · [提交时的思路](attempts/a02/approach.md) · [test_solution.py](attempts/a02/test_solution.py) · [测试原始记录](attempts/a02/test-results.json)
+
+### ✅ 第 1 次测试 · 2026-12-18 · 17/17 通过
+
+<details><summary>查看全部 17 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|equal ends|[1, 2, 3, 1]|True|True|0.000 s|✅ 通过|
+|all distinct|[1, 2, 3, 4]|False|False|0.000 s|✅ 通过|
+|many repeats|[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]|True|True|0.000 s|✅ 通过|
+|singleton|[0]|False|False|0.000 s|✅ 通过|
+|two zeros|[0, 0]|True|True|0.000 s|✅ 通过|
+|opposite signs|[-1, 1]|False|False|0.000 s|✅ 通过|
+|hash collision|[-1, -2]|False|False|0.000 s|✅ 通过|
+|negative repeat|[-5, 0, -5]|True|True|0.000 s|✅ 通过|
+|middle pair|[5, 4, 4, 1]|True|True|0.000 s|✅ 通过|
+|mixed unique|[2, 0, -1, 3]|False|False|0.000 s|✅ 通过|
+|limits distinct|[-1000000000, 0, 1000000000]|False|False|0.000 s|✅ 通过|
+|limit repeat|[1000000000, -1000000000, 1000000000]|True|True|0.000 s|✅ 通过|
+|100k distinct|0..99999|False|False|0.002 s|✅ 通过|
+|100k identical|[7] × 100000|True|True|0.001 s|✅ 通过|
+|100k late repeat|0..99998, 0|True|True|0.001 s|✅ 通过|
+|100k early repeat|0, 0..99998|True|True|0.001 s|✅ 通过|
+|small cross check|[-1, 0, 1], lengths 1–7|3279 matches|3279 matches|0.002 s|✅ 通过|
+
+运行命令　<code>python -m coach test 217 a02</code>
+
+</details>
+
+<details><summary>原评分 · 用于复习安排</summary>
+
+### 📊 原评分 · 78/100 · 2026-12-18
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟢 **4/4**|🔵 **3/4**|🔵 **3/4**|🔵 **3/4**|🔴 **0/4**|
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　去掉了显式分支。集合大小等于原列表长度时没有重复，not 将 True 转为 False；有重复时集合较短，结果为 True。
+
+**🟠 问题与反例**　当前用例未发现错误。第 4 行的 not 与相等比较可以合并为一次不等比较。
+
+> [!TIP]
+> **下一步**　自行构造一组有重复和一组无重复的输入，先预测再验证返回值和类型。追问：如果把 not 换成 ~，没有重复的输入会返回什么？
+
+#### 复杂度与取舍
+
+**时间复杂度**　平均 O(n)。构造 set 时会读取全部 n 个元素，每次插入平均摊销为常数时间。两次 len 和比较均为常数时间。即使前两个元素相同，也要处理完整输入。
+
+**空间复杂度**　最坏额外空间 O(n)。若有 k 个不同值，临时集合保存 k 个元素；全不重复时 k = n。原列表无需复制。
+
+**参考与取舍**　已核对 Doocs #217 的 Python 哈希表实现。你的判断与参考实现等价，平均时间和最坏额外空间均为线性，保留原列表顺序。灵茶精选索引未收录本题。
+
+> [!NOTE]
+> **Python 笔记**　not 对真值取反，结果是 bool。Python 3.15 中 ~ 作用于布尔值时按整数取反并发出弃用警告。~x 等于 -x - 1，因此 ~True 得到 -2，~False 得到 -1。两个非零整数都为真。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+运行 `.venv/bin/python -m coach test 217 a02 --session r01`，17/17 通过，返回类型均为 bool。12 组常规与边界用例中 [0] 返回 False、[0, 0] 返回 True。4 组 10 万元素输入通过，3,279 组小数组与逐对比较结果完全一致。沿用首稿去重说明和教练回归测试，未新增自主测试或复杂度推导。此次是首稿评审后的同轮修改，未新增独立解题次数。
+
+</details>
+
+</details>
 
 ---
 
 ## a01
+
+<details><summary>✅ 17/17 通过 · 答案 99/100 · 面试 87/100 · 测试与评审</summary>
+
+2026-12-18 20:31:51-05:00 · 累计 2 分钟 · 0 次提示
+
+[代码快照](attempts/a01/solution.py) · [提交时的思路](attempts/a01/approach.md) · [test_solution.py](attempts/a01/test_solution.py) · [测试原始记录](attempts/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -33,12 +141,6 @@
 |时间管理|5/5|Easy 首稿用时 2 分钟，独立完成，留有充足的自测时间。|
 
 </details>
-
-<details><summary>✅ 17/17 通过 · 答案 99/100 · 面试 87/100 · 测试与评审</summary>
-
-2026-12-18 20:31:51-05:00 · 累计 2 分钟 · 0 次提示
-
-[代码快照](attempts/a01/solution.py) · [提交时的思路](attempts/a01/approach.md) · [test_solution.py](attempts/a01/test_solution.py) · [测试原始记录](attempts/a01/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-18 · 17/17 通过
 

@@ -7,6 +7,13 @@
 - Python 笔记　len(set(nums)) 中的集合是临时对象。len 只读取已保存的大小，但调用前必须先完成集合构造。没有为集合起变量名也会占用内存。
 - [原始代码](../practice/0217-contains-duplicate/r01/attempts/a01/solution.py)
 
+## 2026-12-18 · #217 Contains Duplicate · Easy · r01/参考比较
+
+- 失误记录　当前用例未发现错误。第 4 行的 not 与相等比较可以合并为一次不等比较。
+- 下次改动　自行构造一组有重复和一组无重复的输入，先预测再验证返回值和类型。追问：如果把 not 换成 ~，没有重复的输入会返回什么？
+- Python 笔记　not 对真值取反，结果是 bool。Python 3.15 中 ~ 作用于布尔值时按整数取反并发出弃用警告。~x 等于 -x - 1，因此 ~True 得到 -2，~False 得到 -1。两个非零整数都为真。
+- [原始代码](../practice/0217-contains-duplicate/r01/attempts/a02/solution.py)
+
 ## 2026-12-13 · #1 Two Sum · Easy · r01/参考比较
 
 - 失误记录　循环允许 i 和 j 相同。反例 nums=[3,3], target=6 时先返回 [0,0]，重复使用同一个元素，导致答案错误。
