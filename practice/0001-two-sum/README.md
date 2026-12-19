@@ -1,4 +1,4 @@
-# LeetCode #1 · Two Sum
+# LeetCode #1 · Two Sum · 两数之和
 
 **🟢 Easy** · 数组与哈希 · [官方题目 ↗](https://leetcode.com/problems/two-sum/description/)
 

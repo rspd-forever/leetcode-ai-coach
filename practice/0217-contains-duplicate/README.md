@@ -1,4 +1,4 @@
-# LeetCode #217 · Contains Duplicate
+# LeetCode #217 · Contains Duplicate · 存在重复元素
 
 **🟢 Easy** · 数组与哈希 · [官方题目 ↗](https://leetcode.com/problems/contains-duplicate/description/)
 

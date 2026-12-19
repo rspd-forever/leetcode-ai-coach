@@ -97,7 +97,7 @@ def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     assert call(tmp_path, "start", 1) == 0
     problem = tmp_path / "practice/0001-two-sum"
     card = (problem / "README.md").read_text()
-    assert "LeetCode #1" in card
+    assert card.startswith("# LeetCode #1 · Two Sum · 两数之和\n")
     assert "https://leetcode.com/problems/two-sum/description/" in card
     assert "### Round 1" in card and f"开始于 {DAY} · 普通练习" in card
     assert "[继续作答](r01/work.py)" in card and "[思路](r01/approach.md)" in card
@@ -349,6 +349,10 @@ def test_catalog_unique_and_reference_integrity():
     rows = journal.read(DATA / "catalog.json")
     assert len(rows) == len(CATALOG) == len({row["slug"] for row in rows})
     for p in rows:
+        assert any("一" <= c <= "鿿" for c in p["title_zh"])
+        assert journal._problem_intro(p["id"]).startswith(
+            f"# LeetCode #{p['id']} · {p['title']} · {p['title_zh']}\n"
+        )
         assert p["difficulty"] in {"Easy", "Medium", "Hard"}
         assert f"/{p['id']:04}." in p["doocs"]
         assert p["doocs"].startswith("https://github.com/doocs/leetcode/tree/")
@@ -532,3 +536,16 @@ def test_report_scores_preserve_review_and_round_once(tmp_path, supplement):
     rubric["deductions"] = []
     with pytest.raises(ValueError, match="已复盘"):
         journal.assess(folder, name, feedback, DAY)
+
+
+def test_bilingual_heading_migration_preserves_personal_notes(tmp_path):
+    path = tmp_path / "README.md"
+    path.write_text("# LeetCode #217 · Contains Duplicate\n\nMy notes\n")
+    journal._update_problem_index(tmp_path, 217)
+    first = path.read_text()
+    assert first.startswith("# LeetCode #217 · Contains Duplicate · 存在重复元素\n\nMy notes\n")
+    journal._update_problem_index(tmp_path, 217)
+    assert path.read_text() == first
+    path.write_text("# My custom heading\n")
+    journal._update_problem_index(tmp_path, 217)
+    assert path.read_text().startswith("# My custom heading\n")

@@ -14,7 +14,7 @@
 
 写完后可以用 `$leetcode-review` 测试、点评并给代码打分，结果会保存到本轮答题卡。
 
-当前第一题已建立：[LeetCode #1 · Two Sum 题目卡](practice/0001-two-sum/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
+当前第一题已建立：[LeetCode #1 · Two Sum · 两数之和 题目卡](practice/0001-two-sum/README.md)，里面有可点击的官方题目链接和本轮 Python 作答文件。
 
 在 macOS / Linux / WSL 的仓库根目录运行以下命令。日常使用 Python 3.12+ 标准库即可。安装开发依赖后也可使用 `lc-coach`。
 
@@ -121,4 +121,4 @@ git commit -m "docs(practice): record the latest practice session"
 git push
 ```
 
-以后可在本地积累多次练习提交，再自行决定何时 `git push`。公开仓库的提交历史也公开，保存个人资料前请确认内容适合公开。题目按照题号、英文名和核实过的链接引用。[来源、许可证和扩充题库方法](docs/sources.md)
+以后可在本地积累多次练习提交，再自行决定何时 `git push`。公开仓库的提交历史也公开，保存个人资料前请确认内容适合公开。题目按照题号、中英文题名和核实过的链接引用。[来源、许可证和扩充题库方法](docs/sources.md)

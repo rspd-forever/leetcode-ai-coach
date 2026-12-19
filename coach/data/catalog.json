@@ -2,6 +2,7 @@
   {
     "id": 1,
     "title": "Two Sum",
+    "title_zh": "两数之和",
     "slug": "two-sum",
     "topic": "数组与哈希",
     "difficulty": "Easy",
@@ -12,6 +13,7 @@
   {
     "id": 217,
     "title": "Contains Duplicate",
+    "title_zh": "存在重复元素",
     "slug": "contains-duplicate",
     "topic": "数组与哈希",
     "difficulty": "Easy",
@@ -22,6 +24,7 @@
   {
     "id": 49,
     "title": "Group Anagrams",
+    "title_zh": "字母异位词分组",
     "slug": "group-anagrams",
     "topic": "数组与哈希",
     "difficulty": "Medium",
@@ -32,6 +35,7 @@
   {
     "id": 238,
     "title": "Product of Array Except Self",
+    "title_zh": "除了自身以外数组的乘积",
     "slug": "product-of-array-except-self",
     "topic": "数组与哈希",
     "difficulty": "Medium",
@@ -42,6 +46,7 @@
   {
     "id": 560,
     "title": "Subarray Sum Equals K",
+    "title_zh": "和为 K 的子数组",
     "slug": "subarray-sum-equals-k",
     "topic": "数组与哈希",
     "difficulty": "Medium",
@@ -52,6 +57,7 @@
   {
     "id": 128,
     "title": "Longest Consecutive Sequence",
+    "title_zh": "最长连续序列",
     "slug": "longest-consecutive-sequence",
     "topic": "数组与哈希",
     "difficulty": "Medium",
@@ -62,6 +68,7 @@
   {
     "id": 125,
     "title": "Valid Palindrome",
+    "title_zh": "验证回文串",
     "slug": "valid-palindrome",
     "topic": "双指针",
     "difficulty": "Easy",
@@ -72,6 +79,7 @@
   {
     "id": 167,
     "title": "Two Sum II - Input Array Is Sorted",
+    "title_zh": "两数之和 II - 输入有序数组",
     "slug": "two-sum-ii-input-array-is-sorted",
     "topic": "双指针",
     "difficulty": "Medium",
@@ -82,6 +90,7 @@
   {
     "id": 15,
     "title": "3Sum",
+    "title_zh": "三数之和",
     "slug": "3sum",
     "topic": "双指针",
     "difficulty": "Medium",
@@ -92,6 +101,7 @@
   {
     "id": 11,
     "title": "Container With Most Water",
+    "title_zh": "盛最多水的容器",
     "slug": "container-with-most-water",
     "topic": "双指针",
     "difficulty": "Medium",
@@ -102,6 +112,7 @@
   {
     "id": 42,
     "title": "Trapping Rain Water",
+    "title_zh": "接雨水",
     "slug": "trapping-rain-water",
     "topic": "双指针",
     "difficulty": "Hard",
@@ -112,6 +123,7 @@
   {
     "id": 643,
     "title": "Maximum Average Subarray I",
+    "title_zh": "子数组最大平均数 I",
     "slug": "maximum-average-subarray-i",
     "topic": "滑动窗口",
     "difficulty": "Easy",
@@ -122,6 +134,7 @@
   {
     "id": 3,
     "title": "Longest Substring Without Repeating Characters",
+    "title_zh": "无重复字符的最长子串",
     "slug": "longest-substring-without-repeating-characters",
     "topic": "滑动窗口",
     "difficulty": "Medium",
@@ -132,6 +145,7 @@
   {
     "id": 209,
     "title": "Minimum Size Subarray Sum",
+    "title_zh": "长度最小的子数组",
     "slug": "minimum-size-subarray-sum",
     "topic": "滑动窗口",
     "difficulty": "Medium",
@@ -142,6 +156,7 @@
   {
     "id": 424,
     "title": "Longest Repeating Character Replacement",
+    "title_zh": "替换后的最长重复字符",
     "slug": "longest-repeating-character-replacement",
     "topic": "滑动窗口",
     "difficulty": "Medium",
@@ -152,6 +167,7 @@
   {
     "id": 76,
     "title": "Minimum Window Substring",
+    "title_zh": "最小覆盖子串",
     "slug": "minimum-window-substring",
     "topic": "滑动窗口",
     "difficulty": "Hard",
@@ -162,6 +178,7 @@
   {
     "id": 704,
     "title": "Binary Search",
+    "title_zh": "二分查找",
     "slug": "binary-search",
     "topic": "二分查找",
     "difficulty": "Easy",
@@ -172,6 +189,7 @@
   {
     "id": 35,
     "title": "Search Insert Position",
+    "title_zh": "搜索插入位置",
     "slug": "search-insert-position",
     "topic": "二分查找",
     "difficulty": "Easy",
@@ -182,6 +200,7 @@
   {
     "id": 33,
     "title": "Search in Rotated Sorted Array",
+    "title_zh": "搜索旋转排序数组",
     "slug": "search-in-rotated-sorted-array",
     "topic": "二分查找",
     "difficulty": "Medium",
@@ -192,6 +211,7 @@
   {
     "id": 875,
     "title": "Koko Eating Bananas",
+    "title_zh": "爱吃香蕉的珂珂",
     "slug": "koko-eating-bananas",
     "topic": "二分查找",
     "difficulty": "Medium",
@@ -202,6 +222,7 @@
   {
     "id": 275,
     "title": "H-Index II",
+    "title_zh": "H 指数 II",
     "slug": "h-index-ii",
     "topic": "二分查找",
     "difficulty": "Medium",
@@ -212,6 +233,7 @@
   {
     "id": 4,
     "title": "Median of Two Sorted Arrays",
+    "title_zh": "寻找两个正序数组的中位数",
     "slug": "median-of-two-sorted-arrays",
     "topic": "二分查找",
     "difficulty": "Hard",
@@ -222,6 +244,7 @@
   {
     "id": 20,
     "title": "Valid Parentheses",
+    "title_zh": "有效的括号",
     "slug": "valid-parentheses",
     "topic": "栈与队列",
     "difficulty": "Easy",
@@ -232,6 +255,7 @@
   {
     "id": 155,
     "title": "Min Stack",
+    "title_zh": "最小栈",
     "slug": "min-stack",
     "topic": "栈与队列",
     "difficulty": "Medium",
@@ -242,6 +266,7 @@
   {
     "id": 739,
     "title": "Daily Temperatures",
+    "title_zh": "每日温度",
     "slug": "daily-temperatures",
     "topic": "栈与队列",
     "difficulty": "Medium",
@@ -252,6 +277,7 @@
   {
     "id": 150,
     "title": "Evaluate Reverse Polish Notation",
+    "title_zh": "逆波兰表达式求值",
     "slug": "evaluate-reverse-polish-notation",
     "topic": "栈与队列",
     "difficulty": "Medium",
@@ -262,6 +288,7 @@
   {
     "id": 239,
     "title": "Sliding Window Maximum",
+    "title_zh": "滑动窗口最大值",
     "slug": "sliding-window-maximum",
     "topic": "栈与队列",
     "difficulty": "Hard",
@@ -272,6 +299,7 @@
   {
     "id": 206,
     "title": "Reverse Linked List",
+    "title_zh": "反转链表",
     "slug": "reverse-linked-list",
     "topic": "链表",
     "difficulty": "Easy",
@@ -282,6 +310,7 @@
   {
     "id": 21,
     "title": "Merge Two Sorted Lists",
+    "title_zh": "合并两个有序链表",
     "slug": "merge-two-sorted-lists",
     "topic": "链表",
     "difficulty": "Easy",
@@ -292,6 +321,7 @@
   {
     "id": 2,
     "title": "Add Two Numbers",
+    "title_zh": "两数相加",
     "slug": "add-two-numbers",
     "topic": "链表",
     "difficulty": "Medium",
@@ -302,6 +332,7 @@
   {
     "id": 19,
     "title": "Remove Nth Node From End of List",
+    "title_zh": "删除链表的倒数第 N 个结点",
     "slug": "remove-nth-node-from-end-of-list",
     "topic": "链表",
     "difficulty": "Medium",
@@ -312,6 +343,7 @@
   {
     "id": 146,
     "title": "LRU Cache",
+    "title_zh": "LRU 缓存",
     "slug": "lru-cache",
     "topic": "链表",
     "difficulty": "Medium",
@@ -322,6 +354,7 @@
   {
     "id": 104,
     "title": "Maximum Depth of Binary Tree",
+    "title_zh": "二叉树的最大深度",
     "slug": "maximum-depth-of-binary-tree",
     "topic": "二叉树",
     "difficulty": "Easy",
@@ -332,6 +365,7 @@
   {
     "id": 226,
     "title": "Invert Binary Tree",
+    "title_zh": "翻转二叉树",
     "slug": "invert-binary-tree",
     "topic": "二叉树",
     "difficulty": "Easy",
@@ -342,6 +376,7 @@
   {
     "id": 102,
     "title": "Binary Tree Level Order Traversal",
+    "title_zh": "二叉树的层序遍历",
     "slug": "binary-tree-level-order-traversal",
     "topic": "二叉树",
     "difficulty": "Medium",
@@ -352,6 +387,7 @@
   {
     "id": 98,
     "title": "Validate Binary Search Tree",
+    "title_zh": "验证二叉搜索树",
     "slug": "validate-binary-search-tree",
     "topic": "二叉树",
     "difficulty": "Medium",
@@ -362,6 +398,7 @@
   {
     "id": 105,
     "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "title_zh": "从前序与中序遍历序列构造二叉树",
     "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
     "topic": "二叉树",
     "difficulty": "Medium",
@@ -372,6 +409,7 @@
   {
     "id": 124,
     "title": "Binary Tree Maximum Path Sum",
+    "title_zh": "二叉树中的最大路径和",
     "slug": "binary-tree-maximum-path-sum",
     "topic": "二叉树",
     "difficulty": "Hard",
@@ -382,6 +420,7 @@
   {
     "id": 733,
     "title": "Flood Fill",
+    "title_zh": "图像渲染",
     "slug": "flood-fill",
     "topic": "图",
     "difficulty": "Easy",
@@ -392,6 +431,7 @@
   {
     "id": 200,
     "title": "Number of Islands",
+    "title_zh": "岛屿数量",
     "slug": "number-of-islands",
     "topic": "图",
     "difficulty": "Medium",
@@ -402,6 +442,7 @@
   {
     "id": 994,
     "title": "Rotting Oranges",
+    "title_zh": "腐烂的橘子",
     "slug": "rotting-oranges",
     "topic": "图",
     "difficulty": "Medium",
@@ -412,6 +453,7 @@
   {
     "id": 207,
     "title": "Course Schedule",
+    "title_zh": "课程表",
     "slug": "course-schedule",
     "topic": "图",
     "difficulty": "Medium",
@@ -422,6 +464,7 @@
   {
     "id": 127,
     "title": "Word Ladder",
+    "title_zh": "单词接龙",
     "slug": "word-ladder",
     "topic": "图",
     "difficulty": "Hard",
@@ -432,6 +475,7 @@
   {
     "id": 1046,
     "title": "Last Stone Weight",
+    "title_zh": "最后一块石头的重量",
     "slug": "last-stone-weight",
     "topic": "堆与优先队列",
     "difficulty": "Easy",
@@ -442,6 +486,7 @@
   {
     "id": 215,
     "title": "Kth Largest Element in an Array",
+    "title_zh": "数组中的第K个最大元素",
     "slug": "kth-largest-element-in-an-array",
     "topic": "堆与优先队列",
     "difficulty": "Medium",
@@ -452,6 +497,7 @@
   {
     "id": 347,
     "title": "Top K Frequent Elements",
+    "title_zh": "前 K 个高频元素",
     "slug": "top-k-frequent-elements",
     "topic": "堆与优先队列",
     "difficulty": "Medium",
@@ -462,6 +508,7 @@
   {
     "id": 973,
     "title": "K Closest Points to Origin",
+    "title_zh": "最接近原点的 K 个点",
     "slug": "k-closest-points-to-origin",
     "topic": "堆与优先队列",
     "difficulty": "Medium",
@@ -472,6 +519,7 @@
   {
     "id": 23,
     "title": "Merge k Sorted Lists",
+    "title_zh": "合并 K 个升序链表",
     "slug": "merge-k-sorted-lists",
     "topic": "堆与优先队列",
     "difficulty": "Hard",
@@ -482,6 +530,7 @@
   {
     "id": 78,
     "title": "Subsets",
+    "title_zh": "子集",
     "slug": "subsets",
     "topic": "回溯",
     "difficulty": "Medium",
@@ -492,6 +541,7 @@
   {
     "id": 46,
     "title": "Permutations",
+    "title_zh": "全排列",
     "slug": "permutations",
     "topic": "回溯",
     "difficulty": "Medium",
@@ -502,6 +552,7 @@
   {
     "id": 39,
     "title": "Combination Sum",
+    "title_zh": "组合总和",
     "slug": "combination-sum",
     "topic": "回溯",
     "difficulty": "Medium",
@@ -512,6 +563,7 @@
   {
     "id": 79,
     "title": "Word Search",
+    "title_zh": "单词搜索",
     "slug": "word-search",
     "topic": "回溯",
     "difficulty": "Medium",
@@ -522,6 +574,7 @@
   {
     "id": 51,
     "title": "N-Queens",
+    "title_zh": "N 皇后",
     "slug": "n-queens",
     "topic": "回溯",
     "difficulty": "Hard",
@@ -532,6 +585,7 @@
   {
     "id": 70,
     "title": "Climbing Stairs",
+    "title_zh": "爬楼梯",
     "slug": "climbing-stairs",
     "topic": "动态规划",
     "difficulty": "Easy",
@@ -542,6 +596,7 @@
   {
     "id": 198,
     "title": "House Robber",
+    "title_zh": "打家劫舍",
     "slug": "house-robber",
     "topic": "动态规划",
     "difficulty": "Medium",
@@ -552,6 +607,7 @@
   {
     "id": 322,
     "title": "Coin Change",
+    "title_zh": "零钱兑换",
     "slug": "coin-change",
     "topic": "动态规划",
     "difficulty": "Medium",
@@ -562,6 +618,7 @@
   {
     "id": 300,
     "title": "Longest Increasing Subsequence",
+    "title_zh": "最长递增子序列",
     "slug": "longest-increasing-subsequence",
     "topic": "动态规划",
     "difficulty": "Medium",
@@ -572,6 +629,7 @@
   {
     "id": 1143,
     "title": "Longest Common Subsequence",
+    "title_zh": "最长公共子序列",
     "slug": "longest-common-subsequence",
     "topic": "动态规划",
     "difficulty": "Medium",
@@ -582,6 +640,7 @@
   {
     "id": 72,
     "title": "Edit Distance",
+    "title_zh": "编辑距离",
     "slug": "edit-distance",
     "topic": "动态规划",
     "difficulty": "Medium",
