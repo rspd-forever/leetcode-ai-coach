@@ -81,8 +81,14 @@ def run(version_folder: Path):
                 else:
                     outcome = "passed"
                 detail = failure if failure is not None else error if error is not None else skipped
+                values = {
+                    prop.get("name"): prop.get("value", "")
+                    for prop in case.findall("properties/property")
+                    if prop.get("name") in ("input", "expected", "actual")
+                }
                 cases.append(
                     {
+                        **values,
                         "name": case.get("name", "unnamed"),
                         "outcome": outcome,
                         "duration_seconds": float(case.get("time", 0)),
