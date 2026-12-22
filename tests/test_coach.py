@@ -86,6 +86,22 @@ def test_full_example(tmp_path):
     assert CATALOG[recommend(sessions, DAY + timedelta(days=2))[-1][0]]["difficulty"] == "Medium"
 
 
+def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
+    submit_day = DAY + timedelta(days=2)
+    assert call(tmp_path, "init") == 0
+    assert call(tmp_path, "start", 1) == 0
+    (tmp_path / "practice/0001-two-sum/r01/work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 3, day=submit_day) == 0
+    assert call(tmp_path, "start", 125, day=submit_day) == 0
+
+    page = (tmp_path / "progress/index.html").read_text()
+    assert '<input id="practice-date" type="date">' in page
+    assert f'class="entry" data-started-on="{DAY}"' in page
+    assert f'class="version" data-submitted-on="{submit_day}"' in page
+    assert f'class="entry" data-started-on="{submit_day}"' in page
+    assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
+
+
 def test_clean_start_and_spoiler_gate(tmp_path, capsys):
     assert call(tmp_path, "init") == call(tmp_path, "today") == 0
     output = capsys.readouterr().out
