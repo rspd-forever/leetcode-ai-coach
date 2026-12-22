@@ -1,4 +1,4 @@
-# Coach: Round r01, Attempt a01; Submitted 2026-12-21 21:54:22-05:00; Active 5 min; Status: failed
+# Coach: Round r01, Attempt a02, Version v01; Submitted 2026-12-21 22:00:14-05:00; Active 7 min; Status: successful
 # Write your approach and Python implementation here.
 class Solution():
     def isPalindrome(self, s: str) -> bool:
@@ -10,8 +10,8 @@ class Solution():
         ]
         d1 = []
         for x in s:
-            if x in allowed:
-                d1.append(x)
+            if (str(x).lower()) in allowed:
+                d1.append(str(x).lower())
 
         d2 = d1[::-1]
         if d1 == d2:

@@ -2,9 +2,9 @@
 
 ## 2026-12-21 · #125 Valid Palindrome · Easy · r01
 
-日常练习 · 1 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
+日常练习 · 2 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
 
-复习基准 · 首稿 42 → 当前 42 分
+复习基准 · 首稿 42 → 当前 62 分
 
 - 提示 · 逐个字符用 `ch.isalnum()` 判断。字母和数字返回 `True`，空格和标点返回 `False`。拿 `A-1!` 试试，哪些字符该留下？
 
@@ -28,6 +28,25 @@
 - **下一次修改**　先处理大小写遗漏，再用 'A1' 和 'Aba' 分别验证 False 和 True。面试追问：为什么逐字符做列表成员检查的时间仍然是 O(n)？
 - **Python 笔记**　列表的 [::-1] 会返回一个反序的新列表。原列表没有被写入，切片需要和结果长度成正比的额外空间。
 - **参考比较**　coach refs 给出了 Doocs 对应题解链接，本机解析 raw.githubusercontent.com 失败，未能核对正文。灵茶精选索引未收录本题。此处复杂度来自已归档的实现。
+
+### a02 → v01 · 2026-12-21
+
+7 分钟 · 提交成功 · 15/15 通过 · 有辅助或反馈 · 2 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/a02/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/a02/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a02)
+
+答案 90/100 · 面试 69/100 · 复习基准 62/100
+
+五项评分（满分 4） · 正确 4 · 效率 3 · Python 3 · 表达 2 · 测试 0
+
+- **测试与证据**　.venv/bin/python -m coach test 125 a02 --session r01，重跑相同的 15 项，15/15 通过。上一版失败的 5 项全部转为通过。'A1' 从 True 修正为 False，'Aba' 从 False 修正为 True，200,000 字符末尾为大写 B 的用例返回 False。两次提示沿用本轮的提交时记录。
+- **时间复杂度**　O(n)。扫描 n 个 ASCII 字符，单字符转换以及至多 36 次白名单比较均为常数。过滤后留下 k 个字符时，反转复制和比较各最多处理 k 项，k ≤ n。
+- **空间复杂度**　最坏额外空间 O(n)。过滤列表和反向副本各存 k 项，固定的白名单使用常数空间。
+- **做得好的地方**　加入列表的字母已经统一为小写，字符能否留下和留下后的比较使用同一套大小写规则。
+- **失误与边界**　当前 15 项测试未发现正确性问题。第 12–13 行在匹配成功时重复计算同一个小写字符。
+- **下一次修改**　让每个字符只做一次小写转换，再用相同回归测试检查行为。面试追问：如果有效字符很少，附加列表实际占用的空间取决于原串长度还是有效字符数？
+- **Python 笔记**　for x in s 得到的是长度为 1 的 str，调用 x.lower() 前已经具备正确类型。lower() 返回转换后的字符串。
+- **参考比较**　coach refs 返回 Doocs 链接。本机无法解析 raw.githubusercontent.com，未核对正文。灵茶精选索引未收录。与首稿相比，修复改变的是字符规范化，时空复杂度的量级相同。
 
 [Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome)
 
