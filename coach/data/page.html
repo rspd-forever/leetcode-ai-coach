@@ -309,7 +309,8 @@
         font-size: 14px;
       }
       .filters input,
-      .filters select {
+      .filters select,
+      .log-filters button {
         font: inherit;
         color: var(--ink);
         padding: 8px 10px;
@@ -317,6 +318,22 @@
         border: 1px solid #82978b;
         border-radius: 6px;
         min-height: 44px;
+      }
+      .log-filters {
+        align-items: end;
+      }
+      .log-filters[hidden] {
+        display: none;
+      }
+      .log-filters label {
+        display: block;
+      }
+      .log-filters button {
+        cursor: pointer;
+      }
+      .log-filters [role="status"] {
+        align-self: center;
+        color: var(--muted);
       }
       .topics {
         display: grid;
@@ -501,7 +518,7 @@
         </div>
         <nav aria-label="页面导航">
           $result_nav<a href="#today">今日训练</a><a href="#map">能力地图</a
-          ><a href="#log">成长档案</a>
+          ><a href="#log">练习日历</a>
         </nav>
       </header>
     </div>
@@ -538,6 +555,51 @@
       }
       query.addEventListener("input", filter);
       statusFilter.addEventListener("change", filter);
+
+      const practiceDate = document.querySelector("#practice-date");
+      const practiceEntries = document.querySelector("#practice-entries");
+      const practiceStatus = document.querySelector("#practice-date-status");
+      const practiceToday = document.querySelector("#practice-today");
+      const practiceAll = document.querySelector("#practice-all");
+
+      function filterPractice() {
+        const selected = practiceDate.value;
+        let rounds = 0;
+        let submissions = 0;
+        for (const entry of practiceEntries.querySelectorAll(".entry")) {
+          let hasSubmission = false;
+          for (const attempt of entry.querySelectorAll(".version")) {
+            attempt.hidden = Boolean(selected && attempt.dataset.submittedOn !== selected);
+            if (!attempt.hidden) {
+              hasSubmission = true;
+              submissions++;
+            }
+          }
+          entry.hidden = Boolean(selected && entry.dataset.startedOn !== selected && !hasSubmission);
+          entry.open = Boolean(selected && !entry.hidden);
+          if (!entry.hidden) rounds++;
+        }
+        practiceStatus.textContent = rounds
+          ? rounds + " 轮练习 · " + submissions + " 次提交"
+          : "该日期没有开题或提交记录。";
+      }
+
+      practiceDate.addEventListener("input", filterPractice);
+      practiceToday.addEventListener("click", () => {
+        const now = new Date();
+        practiceDate.value = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0"),
+        ].join("-");
+        filterPractice();
+      });
+      practiceAll.addEventListener("click", () => {
+        practiceDate.value = "";
+        filterPractice();
+      });
+      practiceDate.closest(".log-filters").hidden = false;
+      if (practiceDate.value) filterPractice();
     </script>
   </body>
 </html>

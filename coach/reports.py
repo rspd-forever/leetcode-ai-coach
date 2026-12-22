@@ -144,7 +144,8 @@ def journal_view(sessions, root, profiles):
             blocks.append(f"<p>{label} · {escape(event['text'])}</p>")
         for v in s["versions"]:
             r = v["review"]
-            submitted = v.get("submitted_on", "提交日期未记录")
+            submitted_on = v.get("submitted_on") or ""
+            submitted = submitted_on or "提交日期未记录"
             status = SUBMISSION_LABELS[v["status"]]
             label = attempt_label(v)
             rel = (s["folder"] / v["directory"] / "solution.py").relative_to(root)
@@ -154,7 +155,8 @@ def journal_view(sessions, root, profiles):
             )
             independence = "独立首稿" if v["independent"] else "有辅助或反馈"
             blocks.append(
-                f'<div class="version"><h3>{label} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · {report_link}<a href="../{rel}">代码快照</a></p>'
+                f'<div class="version" data-submitted-on="{escape(submitted_on)}">'
+                f'<h3>{label} · {submitted} · {v["minutes"]} 分钟</h3><p>{status} · {independence} · {v["hints"]} 次提示 · {report_link}<a href="../{rel}">代码快照</a></p>'
             )
             if r:
                 blocks.append(
@@ -194,9 +196,10 @@ def journal_view(sessions, root, profiles):
             )
             blocks.append(f"<p>{links}</p>")
         if not blocks:
-            blocks.append("<p>写完后告诉教练「评审我的代码」。</p>")
+            draft = quote((s["folder"] / "work.py").relative_to(root).as_posix())
+            blocks.append(f'<p><a href="../{draft}">打开作答</a></p>')
         entries.append(
-            f'<details class="entry"><summary>{escape(title)}<small>{s["folder"].name} · {s["day"]} 开始 · {mode} · {result}{delta}</small></summary><div class="versions">{"".join(blocks)}</div></details>'
+            f'<details class="entry" data-started-on="{s["day"]}"><summary>{escape(title)}<small>{s["folder"].name} · {s["day"]} 开始 · {mode} · {result}{delta}</small></summary><div class="versions">{"".join(blocks)}</div></details>'
         )
     if len(mistakes) == 2:
         mistakes.append("第一次评审后，这里会出现你的失误、下一步和 Python 笔记。")
@@ -258,7 +261,14 @@ def render(root: Path, day):
 <div class="cols"><article class="panel"><h3>近七天 · {sum(totals)} 次成功提交 · {sum(failed_totals)} 次失败尝试</h3><div class="week">{week}</div></article>
 <article class="panel"><h3>复习日历</h3><p>{escape(due_text)}</p><details><summary>查看全部复习日期</summary>{queue}</details>
 <p class="muted">已练方向中首稿最低　{weak_text}</p></article></div>
-{roadmap(profiles, stats, due, sessions)}<section id="log"><div class="section-title"><h2>成长档案</h2><span class="muted">{len(sessions)} 轮记录</span></div>{entries}</section>"""
+{roadmap(profiles, stats, due, sessions)}<section id="log"><div class="section-title"><h2>成长档案</h2><span class="muted">{len(sessions)} 轮记录</span></div>
+<div class="filters log-filters" hidden>
+  <div><label for="practice-date">练习日历</label><input id="practice-date" type="date"></div>
+  <button type="button" id="practice-today">今天</button>
+  <button type="button" id="practice-all">全部日期</button>
+  <span id="practice-date-status" role="status"></span>
+</div>
+<div id="practice-entries">{entries}</div></section>"""
     out = root / "progress"
     write(
         out / "index.html",
