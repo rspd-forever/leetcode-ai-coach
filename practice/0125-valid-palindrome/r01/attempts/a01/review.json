@@ -1,0 +1,61 @@
+{
+  "scores": {
+    "correctness": 2,
+    "efficiency": 3,
+    "python": 3,
+    "communication": 2,
+    "testing": 0
+  },
+  "evidence": ".venv/bin/python -m coach test 125 a01 --session r01，10/15 通过，5 项失败。最短失败输入长度为 2：'A1' 应为 False，实际为 True；'AB' 同样预期 False、实测 True。'Aba' 应为 True，实测 False。200,000 个小写 a 的输入通过，末尾换成大写 B 的输入失败。纯标点、数字回文与小写非回文用例通过。累计 5 分钟、提交前有 2 次已记录提示。未见学习者自行测试的记录。",
+  "time_complexity": "O(n)，其中 n 是原字符串长度。对每个字符检查固定的 36 项白名单，单字符最多比较 36 次。过滤后若保留 k 个字符（k ≤ n），反向切片与列表比较各最多处理 k 项。",
+  "space_complexity": "最坏额外空间 O(n)。过滤列表和反转副本各有 k 项，白名单固定为 36 项。输入全是小写字母或数字时 k = n。",
+  "strength": "先提取有效字符，再按顺序比较原列表和反转副本。过滤后为空或只剩一个字符时，这个比较自然返回 True。",
+  "mistake": "第 12 行在判断字符前没有处理大小写。比如 'A1' 中的 A 被丢掉，留下单个 '1'，使结果从应有的 False 变成 True。",
+  "next_change": "先处理大小写遗漏，再用 'A1' 和 'Aba' 分别验证 False 和 True。面试追问：为什么逐字符做列表成员检查的时间仍然是 O(n)？",
+  "python_lesson": "列表的 [::-1] 会返回一个反序的新列表。原列表没有被写入，切片需要和结果长度成正比的额外空间。",
+  "comparison": "coach refs 给出了 Doocs 对应题解链接，本机解析 raw.githubusercontent.com 失败，未能核对正文。灵茶精选索引未收录本题。此处复杂度来自已归档的实现。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 16,
+        "line": 12,
+        "reason": "白名单只包含小写字母和数字，大写字母在参与比较前被丢弃。对题意允许的混合大小写输入，会把回文误判为非回文，也会把非回文误判为回文。"
+      },
+      {
+        "category": "space",
+        "points": 5,
+        "line": 15,
+        "reason": "反向切片另外分配了与过滤列表等长的副本，最坏同时保留两份线性长度的列表。"
+      },
+      {
+        "category": "clarity",
+        "points": 2,
+        "line": 10,
+        "reason": "d1 和 d2 未区分过滤结果与反转副本的用途，明确角色能让意图更容易读出。"
+      },
+      {
+        "category": "style",
+        "points": 1,
+        "line": 16,
+        "reason": "比较表达式本身已经产生布尔值，这里的两个返回分支可以直接表达成一次布尔返回。"
+      }
+    ],
+    "communication": {
+      "points": 9,
+      "reason": "说清了「先把letter和数字放进一个list里，然后反转list，对比两个」，也指出了字符分类难点。说明未覆盖大小写和复杂度。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "没有提交学习者自行设计或运行的测试证据。15 项是教练补测。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "Easy 题在 5 分钟内交出可运行的首稿，并明确指出时间主要花在字符分类。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 54,
+  "score": 42,
+  "solved": false
+}
