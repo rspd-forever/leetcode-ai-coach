@@ -27,7 +27,7 @@ python -m coach init
 python -m coach today
 ```
 
-双击 `progress/index.html` 即可使用互动面板，macOS 也可执行 `open progress/index.html`。点击今日题目、展开能力地图、按题号或状态筛选，或在成长档案中对照每次提交。每次 CLI 操作都会重新生成页面，浏览器中刷新即可看到更新。第二天运行 today 即可按当天日期重排。GitHub 网页上可以直接读 Markdown 版。
+双击 `progress/index.html` 打开面板，可以查看今天练什么，并按日期查看开题和提交。逐次得分、测试和评审集中在 [成长档案](progress/growth.md)。练习后刷新页面即可看到更新。
 
 ## 一轮练习怎么进行
 
@@ -42,7 +42,7 @@ python -m coach today
 
 保存快照时状态为待测试。首次全部测试通过的尝试获得 `v01`，之后通过的不同尝试依次获得 `v02`、`v03`。失败、错误和跳过都保存在原尝试的 `test-results.json` 中。重跑会追加结果，已获得的版本号保留。测试和评审命令可用尝试编号，也可用已经获得的成功版本号。
 
-查看结果时，从进度面板顶部的「各题最近结果」找题目。题目目录的 `README.md` 按次列出通过数、失败数和评分。点某次尝试可打开该轮共用的 `report.html`，看具体失败用例和评语；该轮的 `STATUS.md` 提供 Markdown 索引。测试和评审后页面会自动更新。运行 `python -m coach report` 可重建已有结果。
+查看结果时，从成长档案打开对应轮次的测试与评审。题目目录的 `README.md` 按次列出通过数、失败数和评分。点某次尝试可打开该轮共用的 `report.html`，看具体失败用例和评语；该轮的 `STATUS.md` 提供 Markdown 索引。测试和评审后页面会自动更新。运行 `python -m coach report` 可重建已有结果。
 
 |你说或做什么|教练和仓库做什么|
 |---|---|

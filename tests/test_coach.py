@@ -49,7 +49,7 @@ def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path,
     assert page.is_file()
     snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/archive/a01/solution.py"
     assert snapshot.read_text() == "value = 1\n"
-    assert "report.html#a01" in page.read_text()
+    assert "report.html#a01" in (page.parent / "growth.md").read_text()
     assert not previous.exists()
     assert "#217 Contains Duplicate" not in (tmp_path / "progress/growth.md").read_text()
 
@@ -78,11 +78,26 @@ def test_full_example(tmp_path):
     result = summarize(sessions)
     assert result[217]["due"] == DAY + timedelta(days=4)
     assert not due_ids(result, DAY + timedelta(days=2))
-    assert "跨轮首稿 +" in page.read_text()
+    assert "跨轮首稿 +" in (page.parent / "growth.md").read_text()
     assert "隐式返回 None" in (page.parent / "growth.md").read_text()
     assert 0 < readiness(result) < 100
     # A strong fresh solve moves the next new pick in this pattern to Medium.
     assert CATALOG[recommend(sessions, DAY + timedelta(days=2))[-1][0]]["difficulty"] == "Medium"
+
+
+def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
+    submit_day = DAY + timedelta(days=2)
+    assert call(tmp_path, "init") == 0
+    assert call(tmp_path, "start", 1) == 0
+    (tmp_path / "practice/0001-two-sum/r01/work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 3, day=submit_day) == 0
+    assert call(tmp_path, "start", 125, day=submit_day) == 0
+
+    page = (tmp_path / "progress/index.html").read_text()
+    assert '<input id="practice-date" type="date">' in page
+    assert f'data-started-on="{DAY}" data-submission-dates="{submit_day}"' in page
+    assert f'data-started-on="{submit_day}" data-submission-dates=""' in page
+    assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
 
 
 def test_clean_start_and_spoiler_gate(tmp_path, capsys):
@@ -268,7 +283,8 @@ def test_reviews_retries_validation_and_escaping(tmp_path):
         journal.assess(folder, name, dict(review, evidence=" "), DAY)
     journal.assess(folder, name, dict(review, evidence="<script>alert(1)</script>"), DAY)
     assert call(tmp_path, "report") == 0
-    assert "&lt;script&gt;alert" in (tmp_path / "progress/index.html").read_text()
+    assert "&lt;script&gt;alert" in (tmp_path / "progress/growth.md").read_text()
+    assert "alert(1)" not in (tmp_path / "progress/index.html").read_text()
 
 
 def test_intervals_and_fallback_refs(tmp_path, capsys):
@@ -387,10 +403,11 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert call(tmp_path, "report") == 0
     assert scorecard.read_text() == rendered
     dashboard = (tmp_path / "progress/index.html").read_text()
-    assert f"report.html#{version}" in dashboard
-    assert 'class="result-status failed">失败记录' in dashboard
-    assert ">1/2 通过 · 1 失败</a>" in dashboard
-    assert dashboard.index("各题最近结果") < dashboard.index("今日训练 /")
+    growth = (tmp_path / "progress/growth.md").read_text()
+    assert f"report.html#{version}" in growth
+    assert "失败记录 · 1/2 通过 · 1 失败" in growth
+    assert 'href="growth.md">查看详细记录' in dashboard
+    assert "1/2 通过 · 1 失败" not in dashboard
     overview = (folder.parent / "README.md").read_text()
     assert f"r01/report.html#{version})|❌ 1/2 通过 · 1 失败|75/100|" in overview
 
