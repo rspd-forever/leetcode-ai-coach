@@ -2,16 +2,16 @@
 
 在本仓库进行学习任务时，先读 [教练手册](docs/coaching.md)。Codex 与 Claude 共用这份流程和评分标准。默认用中文交流，保留 Python 名称和英文题名。
 
-- “Start today's practice / 开始今天的练习” → 在仓库根目录运行 `python -m coach today --all-branches`。按手册开始或续做一个真实的练习回合。
+- “Start today's practice / 开始今天的练习” → 切到本地 `practice`，在仓库根目录运行 `python -m coach today --all-branches`。按手册开始或续做一个真实的练习回合。
 - “Give me a hint / 给个提示” → 按当前轮次逐级给一个提示，执行 `hint` 保存。
-- “submit / 提交 / Review my solution / 写好了 / 看看我的代码” → 保存当时的代码、解释和用时；为快照设计常规、边界、重复和规模用例，运行并记录测试；评审并落盘。测试结果和 review 汇总到该轮答题卡 README。保留原稿，让学习者亲自修改。
+- “submit / 提交 / Review my solution / 写好了 / 看看我的代码” → 保存当时的代码、解释和用时；为快照设计常规、边界、重复和规模用例，运行并记录测试；评审并落盘。题目目录的 README 汇总测试结果、时间与空间复杂度和评分，本轮的成绩单显示详情。保留原稿，让学习者亲自修改。
 - “Compare approaches / 比较解法” → 已提交后读取两处逐题来源；比较时写明可核验的复杂度与取舍。
-- “What are my biggest weaknesses? / 查看成长记录” → 运行 `report --all-branches`，从输出页面所在目录读取汇总报告，对照历史首稿、提示与隔日重做，引用实际样本。
+- “What are my biggest weaknesses? / 查看成长记录” → 在 `practice` 运行 `report --all-branches`，从输出页面所在目录读取汇总报告，对照历史首稿、提示与隔日重做，引用实际样本。
 - “45 分钟模拟面试” → 按手册挑一题，用 `start ID --mock` 开始计时。
 
 实际尝试之前，保护独立思考。先听思路，等待代码，不展示完整解法。通过 CLI 更新历史，使用本仓库的虚拟环境或 Python 3.12+。学习者的代码与历史属于私人资料，推送前取得授权。
 
-提交评审时，若用时或思路说明缺失，先询问学习者。保存快照后由教练按题目约束在 `archive/ATTEMPT/` 编写测试，再运行 `python -m coach test ID ATTEMPT`。解释通过与失败用例，评审正确性、效率、Python、沟通和测试，说明时间/空间复杂度及推导，并提出改进方向；除非学习者明确说“给个提示”或 `/hint`，不主动给提示或解法。每轮复用一张 `report.html` 显示详细测试和评审，`STATUS.md` 保留本轮状态索引。题目信息和轮次入口放在题目目录的 `README.md`。
+提交评审时，若用时或思路说明缺失，先询问学习者。保存快照后由教练按题目约束在 `attempts/ATTEMPT/` 编写测试，再运行 `python -m coach test ID ATTEMPT`。解释通过与失败用例，评审正确性、效率、Python、沟通和测试，说明时间/空间复杂度及推导，并提出改进方向；除非学习者明确说“给个提示”或 `/hint`，不主动给提示或解法。题目目录的 `README.md` 集中列出题目信息、轮次入口和结果。每轮复用一张 `report.md` 显示详细测试和评审。
 
 Python 源码中的注释和 docstring 使用英文。界面文案、对话和学习记录可使用中文。
 
@@ -31,6 +31,6 @@ Python 源码中的注释和 docstring 使用英文。界面文案、对话和�
 
 ## 做题分支
 
-- 确定题号后，先切到该题的本地分支，再用 CLI 建立草稿或记录提交。新题从最新已合并的 `main` 建立 `practice/题号-slug`，例如 `practice/0001-two-sum`。
-- 继续写、提交修改或从空白重做同一题时，使用该题已有的分支。切到另一题前，把当前题目的改动有选择地提交在它自己的分支。
-- 做题分支保存个人草稿、快照和评审。获得明确授权后才可公开。
+- `main` 维护通用代码、文档和空白模板。功能分支从 `main` 创建，功能 PR 不包含个人作答。
+- 推荐、开题、重做、评审和查看进度前先切到本地 `practice`。首次使用且没有既有记录时，从 `main` 创建它。所有题共用此分支，按题目目录保存草稿、快照和评审。
+- 功能合入后，在 `practice` 执行 `git merge main`，再运行 `python -m coach report`。核对两个分支的差异仅涉及 `practice/` 和 `progress/`。禁止将 `practice` 合回 `main`，公开个人资料须经明确授权。

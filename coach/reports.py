@@ -8,6 +8,7 @@ from urllib.parse import quote
 from .catalog import CATALOG, DATA, url
 from .journal import SUBMISSION_LABELS, assistance, attempt_label, test_summary, write
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
+from .scoring import score_label
 
 LABELS = {
     "evidence": "测试与证据",
@@ -65,7 +66,7 @@ def journal_view(sessions, root, profiles):
             label = "提示" if event["kind"] == "hint" else "查阅"
             growth.extend([f"- {label} · {escape(event['text'], quote=False)}", ""])
 
-        report = folder / "report.html"
+        report = folder / "report.md"
         for attempt in attempts:
             submitted = attempt.get("submitted_on") or "提交日期未记录"
             review = attempt["review"]
@@ -92,8 +93,11 @@ def journal_view(sessions, root, profiles):
             ])
             if review:
                 scores = review["scores"]
+                rating = score_label(review)
+                if review.get("report_scores"):
+                    rating += f" · 复习基准 {review['score']}/100"
                 growth.extend([
-                    f"作品质量 {review['quality']}/100 · 原评分 {review['score']}/100",
+                    rating,
                     "",
                     f"五项评分（满分 4） · 正确 {scores['correctness']} · 效率 {scores['efficiency']} · "
                     f"Python {scores['python']} · 表达 {scores['communication']} · 测试 {scores['testing']}",
@@ -136,7 +140,7 @@ def render(root: Path, day):
     )
     weak = sorted((st["score"], t) for t, st in stats.items() if st["score"] is not None)
     weak_text = "、".join(f"{t}（{n}）" for n, t in weak[:3]) or "首次评审后显示"
-    due_text = "、".join(f"#{pid} {CATALOG[pid]['title']}" for pid in due) or "目前没有到期题目"
+    due_text = "、".join(problem_label(pid) for pid in due) or "目前没有到期题目"
     dates = [day - timedelta(days=i) for i in reversed(range(7))]
     versions = [v for s in sessions for v in s["versions"]]
     successful = [v.get("submitted_on") for v in versions if v["status"] == "successful"]
@@ -199,7 +203,7 @@ def render(root: Path, day):
         "## 复习日历",
         "",
         *[
-            f"- {p['due']} · #{i} {CATALOG[i]['title']}"
+            f"- {p['due']} · {problem_label(i)}"
             for i, p in sorted(profiles.items(), key=lambda x: x[1]["due"])
         ],
         "",
