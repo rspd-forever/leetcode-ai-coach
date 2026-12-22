@@ -19,7 +19,8 @@ SCORES = {
 
 def _callout(kind, title, text):
     body = escape(text, quote=False).replace("\n", "\n> ")
-    return [f"> [!{kind}]", f"> **{title}**　{body}", ""]
+    label = f"💡 {title}" if kind == "TIP" else title
+    return [f"> [!{kind}]", f"> **{label}**　{body}", ""]
 
 
 def _cell(value):
