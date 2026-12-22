@@ -17,7 +17,7 @@ SCORES = {
 FEEDBACK = {
     "strength": "做得好的地方",
     "mistake": "问题与反例",
-    "next_change": "下一步",
+    "next_change": "💡 下一步",
     "time_complexity": "时间复杂度",
     "space_complexity": "空间复杂度",
     "evidence": "评分与测试证据",

@@ -376,6 +376,7 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert card.count("<!-- coach:results:start -->") == 1
     rendered = scorecard.read_text()
     assert "test_repeated_values_use_distinct_indices" in rendered
+    assert "<dt>💡 下一步</dt>" in rendered
     assert '<span class="badge failed">失败</span>' in rendered
     assert '<span class="badge passed">通过</span>' in rendered
     assert "<strong>75<small> / 100</small></strong>" in rendered
