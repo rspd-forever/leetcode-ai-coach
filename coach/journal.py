@@ -151,6 +151,90 @@ def migrate_attempts(folder):
     return moved
 
 
+def _read_series(folder):
+    path = folder / "series.json"
+    if not path.exists():
+        return {"schema": 1, "active": None, "series": []}
+    data = read(path)
+    items = data.get("series") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(items, list):
+        raise ValueError(f"{path} 中的思路系列记录格式无效")
+    ids = set()
+    last_start = 0
+    for item in items:
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"id", "title", "starts_at"}
+            or not isinstance(item["id"], str)
+            or not re.fullmatch(r"s\d+", item["id"])
+            or item["id"] in ids
+            or not isinstance(item["title"], str)
+            or not item["title"].strip()
+            or "\n" in item["title"]
+            or "\r" in item["title"]
+            or not isinstance(item["starts_at"], str)
+            or not re.fullmatch(r"a\d+", item["starts_at"])
+        ):
+            raise ValueError(f"{path} 中的思路系列记录格式无效")
+        start = int(item["starts_at"][1:])
+        if start <= last_start:
+            raise ValueError(f"{path} 中的系列起始尝试必须递增")
+        ids.add(item["id"])
+        last_start = start
+    if (
+        not isinstance(data.get("active"), str)
+        or data["active"] not in ids
+        or not items
+        or data["active"] != items[-1]["id"]
+    ):
+        raise ValueError(f"{path} 中的当前思路系列无效")
+    return data
+
+
+def _add_series(folder, title, start_at):
+    title = title.strip() if isinstance(title, str) else ""
+    if not title or "\n" in title or "\r" in title:
+        raise ValueError("请提供一行非空的解题思路名称")
+    session = load_session(folder)
+    versions = session["versions"]
+    existing = {attempt["name"] for attempt in versions}
+    next_number = max((int(attempt["name"][1:]) for attempt in versions), default=0) + 1
+    if start_at not in existing and start_at != f"a{next_number:02}":
+        raise ValueError("系列起始点必须是现有尝试编号，如 a03")
+    series_data = _read_series(folder)
+    start_number = int(start_at[1:])
+    if series_data["series"]:
+        last = series_data["series"][-1]
+        last_start = int(last["starts_at"][1:])
+        if start_number == last_start:
+            item = {**last, "title": title}
+            series_data["series"][-1] = item
+            series_data["active"] = item["id"]
+            write(folder / "series.json", series_data)
+            return item
+        if start_number < last_start:
+            raise ValueError("新系列必须从上一个系列开始位置之后的尝试开始")
+    number = max((int(item["id"][1:]) for item in series_data["series"]), default=0) + 1
+    item = {"id": f"s{number:02}", "title": title, "starts_at": start_at}
+    series_data["series"].append(item)
+    series_data["active"] = item["id"]
+    write(folder / "series.json", series_data)
+    return item
+
+
+def start_series(folder, title, start_at=None):
+    session = load_session(folder)
+    attempts = session["versions"]
+    if start_at is None:
+        next_number = max((int(item["name"][1:]) for item in attempts), default=0) + 1
+        start_at = f"a{next_number:02}"
+    else:
+        start_at = find_attempt(attempts, start_at)["name"]
+    item = _add_series(folder, title, start_at)
+    update_card(folder)
+    return item
+
+
 def begin(folder, pid, day, mode):
     if not (folder / "start.json").exists():
         folder.parent.mkdir(parents=True, exist_ok=True)
@@ -167,6 +251,8 @@ def begin(folder, pid, day, mode):
 def load_session(folder, through=None):
     session = read(folder / "start.json")
     versions = []
+    series_data = _read_series(folder)
+    series_by_id = {item["id"]: item for item in series_data["series"]}
     paths = (
         p.parent for parent in (folder, folder / "attempts", folder / "archive")
         for p in parent.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit()
@@ -177,6 +263,21 @@ def load_session(folder, through=None):
         v["directory"] = path.relative_to(folder)
         if through and v.get("submitted_on", session["day"]) > through:
             continue
+        attempt_number = int(path.name[1:])
+        assigned = next(
+            (
+                item for item in reversed(series_data["series"])
+                if attempt_number >= int(item["starts_at"][1:])
+            ),
+            None,
+        )
+        series_id = assigned["id"] if assigned else v.get("series_id")
+        series = series_by_id.get(series_id)
+        v["series_id"] = series_id
+        v["series_title"] = (
+            series["title"] if series else
+            f"系列 {series_id}" if series_id else "未归类的旧尝试"
+        )
         results = path / "test-results.json"
         runs = read(results)["runs"] if results.exists() else []
         if through:
@@ -196,7 +297,10 @@ def load_session(folder, through=None):
                 v["status"] == "successful" and v["review"]["scores"]["correctness"] == 4
             )
         versions.append(v)
-    session.update(versions=versions, folder=folder)
+    session.update(
+        versions=versions, folder=folder, series=series_data["series"],
+        active_series=series_data["active"],
+    )
     return session
 
 
@@ -252,6 +356,29 @@ def find_attempt(attempts, selector):
 def attempt_label(attempt):
     name = f"a{attempt['name'][1:]}"
     return f"{name} → {attempt['version']}" if attempt.get("version") else name
+
+
+def series_label(series_id, title):
+    if not series_id:
+        return "未归类的旧尝试"
+    title = re.sub(
+        r"([\\`*_{}\[\]()#+.!|>])", r"\\\1", title.replace("\n", " ").replace("\r", " ")
+    )
+    return f"思路系列 {series_id} · {title}"
+
+
+def group_attempts(attempts):
+    groups = {}
+    for attempt in reversed(attempts):
+        key = attempt.get("series_id")
+        if key not in groups:
+            groups[key] = {
+                "id": key,
+                "title": attempt["series_title"],
+                "attempts": [],
+            }
+        groups[key]["attempts"].append(attempt)
+    return list(groups.values())
 
 
 def round_title(name):
@@ -387,35 +514,37 @@ def _update_problem_index(folder, pid):
             rows.extend(["本轮尚未保存提交。", ""])
             continue
         legacy_scores = []
-        rows.extend([
-            "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|🔵 答案质量|🟣 面试表现|",
-            "|---|---|---:|---|---|---|---|---|---:|---:|",
-        ])
-        for attempt in reversed(attempts):
-            label = attempt_label(attempt)
-            if has_report:
-                label = f"[{label}]({name}/report.md#{attempt['name']})"
-            review = attempt["review"]
-            if not review:
-                solution = interview = "待评审"
-            elif rating := review.get("report_scores"):
-                solution = f"**{rating['solution']}/100**"
-                interview = f"**{rating['interview']}/100**"
-            else:
-                solution = interview = "—"
-                legacy_scores.append(f"{attempt['name']} {review['score']}/100")
-            time = complexity_label(attempt["review"], "time_complexity")
-            space = complexity_label(attempt["review"], "space_complexity")
-            status = attempt["status"]
-            run = attempt["latest_run"]
-            tests = test_summary(attempt) if run is not None else "—"
-            tested_on = run["day"] if run is not None else "—"
-            rows.append(
-                f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
-                f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
-                f"{tests}|{tested_on}|{time}|{space}|{solution}|{interview}|"
-            )
-        rows.append("")
+        for group in group_attempts(attempts):
+            rows.extend([
+                f"#### {series_label(group['id'], group['title'])}", "",
+                "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|🔵 答案质量|🟣 面试表现|",
+                "|---|---|---:|---|---|---|---|---|---:|---:|",
+            ])
+            for attempt in group["attempts"]:
+                label = attempt_label(attempt)
+                if has_report:
+                    label = f"[{label}]({name}/report.md#{attempt['name']})"
+                review = attempt["review"]
+                if not review:
+                    solution = interview = "待评审"
+                elif rating := review.get("report_scores"):
+                    solution = f"**{rating['solution']}/100**"
+                    interview = f"**{rating['interview']}/100**"
+                else:
+                    solution = interview = "—"
+                    legacy_scores.append(f"{attempt['name']} {review['score']}/100")
+                time = complexity_label(attempt["review"], "time_complexity")
+                space = complexity_label(attempt["review"], "space_complexity")
+                status = attempt["status"]
+                run = attempt["latest_run"]
+                tests = test_summary(attempt) if run is not None else "—"
+                tested_on = run["day"] if run is not None else "—"
+                rows.append(
+                    f"|{label}|{attempt.get('submitted_on', '提交日期未记录')}|"
+                    f"{attempt['minutes']} 分钟|{STATUS_ICONS[status]} {SUBMISSION_LABELS[status]}|"
+                    f"{tests}|{tested_on}|{time}|{space}|{solution}|{interview}|"
+                )
+            rows.append("")
         rows.extend([
             "🔵 **答案质量**只看代码。🟣 **面试表现**综合答案质量、独立性、表达、自主测试和时间管理。", "",
         ])
@@ -538,6 +667,11 @@ def submit(folder, minutes, day, *, submitted_at=None):
             raise ValueError("同轮累计用时不能减少")
     number = max((int(v["name"][1:]) for v in versions), default=0) + 1
     name = f"a{number:02}"
+    series_data = _read_series(folder)
+    if series_data["active"] is None:
+        title = "初始思路" if not versions else "当前思路"
+        _add_series(folder, title, name)
+        series_data = _read_series(folder)
     metadata = {
         "name": name,
         "submitted_on": submitted_on,
@@ -545,6 +679,7 @@ def submit(folder, minutes, day, *, submitted_at=None):
         "hints": sum(e["kind"] == "hint" for e in events),
         "independent": not events and not versions,
         "consulted": any(e["kind"] == "reference" for e in events),
+        "series_id": series_data["active"],
     }
     if submitted_at is not None and submitted_at.date() == day:
         metadata["submitted_at"] = submitted_at.isoformat(timespec="seconds")

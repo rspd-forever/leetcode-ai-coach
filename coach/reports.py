@@ -6,7 +6,14 @@ from string import Template
 from urllib.parse import quote
 
 from .catalog import CATALOG, DATA, url
-from .journal import SUBMISSION_LABELS, assistance, attempt_label, test_summary, write
+from .journal import (
+    SUBMISSION_LABELS,
+    assistance,
+    attempt_label,
+    series_label,
+    test_summary,
+    write,
+)
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
 from .scoring import score_label
 
@@ -86,6 +93,7 @@ def journal_view(sessions, root, profiles):
             growth.extend([
                 f"### {attempt_label(attempt)} · {submitted}",
                 "",
+                f"{series_label(attempt.get('series_id'), attempt['series_title'])} · "
                 f"{attempt['minutes']} 分钟 · {status} · {independence} · {attempt['hints']} 次提示",
                 "",
                 " · ".join(links),
