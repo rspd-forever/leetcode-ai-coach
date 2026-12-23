@@ -23,7 +23,7 @@ def parser():
         cmd = actions.add_parser(name)
         if name in ("today", "report"):
             cmd.add_argument("--all-branches", action="store_true", help="汇总本地做题分支")
-    for name in ("start", "hint", "consult", "submit", "test", "refs", "review"):
+    for name in ("start", "hint", "consult", "submit", "test", "refs", "review", "series"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
@@ -33,6 +33,9 @@ def parser():
             cmd.add_argument("--session", help="指定轮次编号，如 r01；也兼容唯一的旧开始日期")
         if name in ("hint", "consult"):
             cmd.add_argument("message", help="记录提示或查阅的资料")
+        if name == "series":
+            cmd.add_argument("name", help="新解题思路的简短名称")
+            cmd.add_argument("--from", dest="start_at", help="从已有尝试开始分组，如 a03")
         if name == "submit":
             cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
         if name == "test":
@@ -122,6 +125,9 @@ def execute(a):
                 folder = journal.current_session(sessions, pid, a.session)
                 if a.action in ("hint", "consult"):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
+                if a.action == "series":
+                    item = journal.start_series(folder, a.name, a.start_at)
+                    print(f'{item["id"]} · {item["title"]} · 从 {item["starts_at"]} 开始')
                 if a.action == "submit":
                     submitted_at = datetime.now().astimezone()
                     print(journal.submit(folder, a.minutes, day, submitted_at=submitted_at))

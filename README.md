@@ -37,7 +37,7 @@ python -m coach today
 
 1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
 2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/a01`」。
-3. 每份快照先获得尝试编号 `a01`、`a02` 等，代码、思路和提交元数据统一放进本轮的 `attempts/`。`work.py` 顶部显示最近一次尝试及其成功版本号（如果有）。用 `--date` 记录其他日期时只保存日期。同日重复提交完全相同的代码和思路会返回原尝试。
+3. 每份快照先获得尝试编号 `a01`、`a02` 等，代码、思路和提交元数据统一放进本轮的 `attempts/`。同一种解题方法的多次提交会留在同一个思路系列里；只有核心方法改变时才运行 `python -m coach series 125 "双指针"` 开启新系列。需要整理旧提交时，可用 `--from a03` 指定新系列从哪次尝试开始。修改边界、修 bug 或优化同一方法不必开新系列。`work.py` 顶部显示最近一次尝试及其成功版本号（如果有）。用 `--date` 记录其他日期时只保存日期。同日重复提交完全相同的代码和思路会返回原尝试。
 4. 完成本轮评审后，另一天想从空白独立重做时，运行 `python -m coach start 1 --redo`，开启 `r02`。要评审旧轮时可以用 `--session r01`。
 
 保存快照时状态为待测试。首次全部测试通过的尝试获得 `v01`，之后通过的不同尝试依次获得 `v02`、`v03`。失败、错误和跳过都保存在原尝试的 `test-results.json` 中。重跑会追加结果，已获得的版本号保留。测试和评审命令可用尝试编号，也可用已经获得的成功版本号。
@@ -74,6 +74,7 @@ python -m coach start 1
 python -m coach hint 1 '给过的提示'
 python -m coach consult 1 '自己查阅的资料'
 python -m coach submit 1 --minutes 18
+python -m coach series 1 "双指针" --from a03
 python -m coach test 1 a01
 python -m coach refs 1
 python -m coach review 1 a01 /path/to/feedback.json
@@ -90,8 +91,9 @@ python -m coach report
 |---|---|
 |practice/题号-slug/README.md|题目信息、轮次入口、测试结果与评分。|
 |practice/题号-slug/r01/、r02/…|每轮的 `work.py`、`approach.md`、成绩单及辅助记录。|
-|同目录 attempts/|每次尝试的原始代码、思路、测试和评审。成功版本号记在首次通过的测试结果中。|
-|同目录 report.md|本轮的 Markdown 详情页。每次提交单独列出用例、预期与实际返回值、失败原因、复杂度推导和五项评分。|
+|同目录 series.json|本轮思路系列名称、起始尝试和当前系列。新提交自动沿用当前系列。|
+|同目录 attempts/|每次尝试的原始代码、思路、测试和评审。尝试按思路系列分组；成功版本号记在首次通过的测试结果中。|
+|同目录 report.md|本轮的 Markdown 详情页。先按思路系列分组，再列出每次提交的用例、预期与实际返回值、失败原因、复杂度推导和五项评分；尝试链接保持稳定。|
 |progress/|学习库版本标记、离线 HTML、进度摘要和成长档案。报告可从 practice 重建。|
 |coach/|题库、调度、历史读写、报告和 CLI。|
 |AGENTS.md、CLAUDE.md、docs/|两种教练入口、评审手册及上游署名。|

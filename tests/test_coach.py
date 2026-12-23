@@ -70,8 +70,9 @@ def test_full_example(tmp_path):
         first["folder"] / "attempts/a02/approach.md"
     ).read_bytes()
     report = (first["folder"] / "report.md").read_text()
-    assert '## a02' in report
-    assert '## a01' in report
+    assert '### a02' in report
+    assert '### a01' in report
+    assert '## 思路系列 s01 · 初始思路' in report
     assert not list((first["folder"] / "attempts").glob("*/report.md"))
     initial = summarize([first])
     assert initial[217]["due"] == DAY + timedelta(days=1)
@@ -202,6 +203,107 @@ def test_submission_comment_preserves_draft_and_snapshot_bytes(tmp_path):
     )
     assert work.read_bytes() == header + second_header + body.replace(b"label", b"name")
     assert (folder / "attempts/a02/solution.py").read_bytes() == code.replace(b"label", b"name")
+
+
+def test_approach_series_group_attempts_and_start_new_series(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 125) == 0
+    folder = tmp_path / "practice/0125-valid-palindrome/r01"
+    for number in range(1, 4):
+        (folder / "work.py").write_text(f"value = {number}\n")
+        (folder / "approach.md").write_text(f"思路 {number}\n")
+        assert call(tmp_path, "submit", 125, "--minutes", number) == 0
+
+    original = {
+        name: (folder / f"attempts/{name}/solution.py").read_bytes()
+        for name in ("a01", "a02", "a03")
+    }
+    assert call(tmp_path, "series", 125, "筛选后反转", "--from", "a01") == 0
+    assert journal.load_session(folder)["series"] == [
+        {"id": "s01", "title": "筛选后反转", "starts_at": "a01"},
+    ]
+    (folder / "series.json").unlink()
+    for name in original:
+        metadata_path = folder / f"attempts/{name}/submission.json"
+        metadata = journal.read(metadata_path)
+        metadata.pop("series_id")
+        journal.write(metadata_path, metadata)
+    assert call(tmp_path, "series", 125, "筛选后反转", "--from", "a01") == 0
+    assert call(tmp_path, "series", 125, "双指针", "--from", "a03") == 0
+
+    session = journal.load_session(folder)
+    assert [attempt["series_id"] for attempt in session["versions"]] == [
+        "s01", "s01", "s02",
+    ]
+    assert [attempt["series_title"] for attempt in session["versions"]] == [
+        "筛选后反转", "筛选后反转", "双指针",
+    ]
+    assert {
+        name: (folder / f"attempts/{name}/solution.py").read_bytes()
+        for name in original
+    } == original
+
+    report = (folder / "report.md").read_text()
+    assert "## 思路系列 s02 · 双指针" in report
+    assert "## 思路系列 s01 · 筛选后反转" in report
+    assert report.index("## 思路系列 s02") < report.index("## 思路系列 s01")
+    assert "[a03](#a03)" in report and "### a03" in report
+    assert "#### 思路系列 s02 · 双指针" in (
+        folder.parent / "README.md"
+    ).read_text()
+    assert "思路系列 s02 · 双指针" in (
+        tmp_path / "progress/growth.md"
+    ).read_text()
+
+    assert call(tmp_path, "series", 125, "字符分类优化") == 0
+    (folder / "work.py").write_text("value = 4\n")
+    assert call(tmp_path, "submit", 125, "--minutes", 4) == 0
+    session = journal.load_session(folder)
+    assert session["versions"][-1]["name"] == "a04"
+    assert session["versions"][-1]["series_id"] == "s03"
+    assert session["series"][-1] == {
+        "id": "s03", "title": "字符分类优化", "starts_at": "a04",
+    }
+
+
+def test_legacy_attempts_can_be_grouped_without_changing_snapshots(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 5) == 0
+    snapshot = (folder / "attempts/a01/solution.py").read_bytes()
+    metadata_path = folder / "attempts/a01/submission.json"
+    metadata = journal.read(metadata_path)
+    metadata.pop("series_id")
+    journal.write(metadata_path, metadata)
+    (folder / "series.json").unlink()
+
+    assert call(tmp_path, "report") == 0
+    assert "## 未归类的旧尝试" in (folder / "report.md").read_text()
+    assert call(tmp_path, "series", 1, "筛选后反转", "--from", "a01") == 0
+    session = journal.load_session(folder)
+    assert session["versions"][0]["series_id"] == "s01"
+    assert (folder / "attempts/a01/solution.py").read_bytes() == snapshot
+
+
+def test_starting_series_migrates_legacy_version_directories(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 5) == 0
+
+    legacy = folder / "v01"
+    (folder / "attempts/a01").rename(legacy)
+    metadata_path = legacy / "submission.json"
+    metadata = journal.read(metadata_path)
+    metadata["name"] = "v01"
+    metadata.pop("series_id")
+    journal.write(metadata_path, metadata)
+    (folder / "series.json").unlink()
+
+    assert call(tmp_path, "series", 1, "两数之和 hash lookup", "--from", "a01") == 0
+    assert not legacy.exists()
+    assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
+    assert journal.read(folder / "series.json")["series"][0]["starts_at"] == "a01"
 
 
 def test_migrate_legacy_round_preserves_submission(tmp_path):
@@ -489,9 +591,9 @@ def test_success_requires_all_tests_to_pass_and_retests_keep_the_version(tmp_pat
     assert "Attempt a02, Version v01" in work.read_text()
     report = (folder / "report.md").read_text()
     assert "[a02 → v01](#a02)" in report and "[a01](#a01)" in report
-    second, first = report.split("## a01")
-    assert "## a02\n\n<details><summary>✅ 1/1 通过 · 待评审" in second
-    assert first.startswith("\n\n<details><summary>❌")
+    second, first = report.split("\n### a01\n")
+    assert "### a02\n\n<details><summary>✅ 1/1 通过 · 待评审" in second
+    assert first.startswith("\n<details><summary>❌")
     for section in (second, first):
         assert section.count("<details>") == section.count("</details>") >= 2
         assert section.rindex("</details>") > section.index("等待教练评审")
