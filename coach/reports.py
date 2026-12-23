@@ -126,6 +126,71 @@ def journal_view(sessions, root, profiles):
     return "".join(entries), "\n".join(growth).rstrip() + "\n"
 
 
+def accepted_attempts_view(sessions, root):
+    accepted = [
+        (session, attempt)
+        for session in sessions
+        for attempt in session["versions"]
+        if attempt["status"] == "successful"
+    ]
+    if not accepted:
+        return (
+            '<p class="empty">还没有最近一次本地回归测试全部通过的提交；'
+            "失败、错误、跳过和待测记录不会显示。</p>"
+        )
+
+    accepted.sort(
+        key=lambda item: (
+            item[0]["problem"],
+            item[1]["series_title"].casefold(),
+            item[1].get("submitted_on", ""),
+            item[1]["name"],
+        )
+    )
+    rows = []
+    for session, attempt in accepted:
+        pid = session["problem"]
+        folder = session["folder"] / attempt["directory"]
+        snapshot = quote((folder / "solution.py").relative_to(root).as_posix())
+        report = session["folder"] / "report.md"
+        report_link = ""
+        if report.is_file():
+            href = quote(report.relative_to(root).as_posix())
+            report_link = f' · <a href="../{href}#{attempt["name"]}">评审</a>'
+        review = attempt["review"]
+        time_complexity = review["time_complexity"] if review else "待评审"
+        space_complexity = review["space_complexity"] if review else "待评审"
+        rating = score_label(review) if review else "待评审"
+        series_id = attempt.get("series_id") or "旧记录"
+        rows.append(
+            "<tr>"
+            f'<td><a href="{escape(url(CATALOG[pid]), quote=True)}">'
+            f"{escape(problem_label(pid))}</a></td>"
+            f'<td><strong>{escape(series_id)}</strong>'
+            f'<span class="muted">{escape(attempt["series_title"])}</span></td>'
+            f'<td>{escape(attempt_label(attempt))}'
+            f'<span class="muted">{escape(session["folder"].name)} · '
+            f'{escape(attempt.get("submitted_on", "日期未记录"))}</span></td>'
+            f'<td>{escape(test_summary(attempt))}</td>'
+            f'<td>{escape(time_complexity)}</td>'
+            f'<td>{escape(space_complexity)}</td>'
+            f'<td>{escape(rating)}</td>'
+            f'<td><a href="../{snapshot}">代码</a>{report_link}</td>'
+            "</tr>"
+        )
+    return (
+        '<div class="table-wrap"><table class="accepted-table">'
+        "<thead><tr>"
+        '<th scope="col">题目</th><th scope="col">思路系列</th>'
+        '<th scope="col">尝试 / 轮次</th><th scope="col">测试</th>'
+        '<th scope="col">时间复杂度</th><th scope="col">空间复杂度</th>'
+        '<th scope="col">评分</th><th scope="col">入口</th>'
+        "</tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table></div>"
+    )
+
+
 def render(root: Path, day):
     from .journal import history
 
@@ -163,9 +228,15 @@ def render(root: Path, day):
         for pid, reason in picks
     )
     today = f'<ul class="picks">{choices}</ul>' if choices else "<p>今天没有推荐题目。</p>"
+    accepted = accepted_attempts_view(sessions, root)
     body = f"""<section class="panel" id="today">
   <h2>今天练什么</h2>
   {today}
+</section>
+<section class="panel" id="accepted">
+  <h2>已通过解法对比 · Accepted</h2>
+  <p class="muted">仅展示最近一次本地回归测试全部通过的快照，不代表 LeetCode 在线判题结果。</p>
+  {accepted}
 </section>
 <section class="panel" id="log">
   <h2>练习记录</h2>
