@@ -247,9 +247,9 @@ def test_approach_series_group_attempts_and_start_new_series(tmp_path):
     assert "## 思路系列 s01 · 筛选后反转" in report
     assert report.index("## 思路系列 s02") < report.index("## 思路系列 s01")
     assert "[a03](#a03)" in report and "### a03" in report
-    assert "#### 思路系列 s02 · 双指针" in (
-        folder.parent / "README.md"
-    ).read_text()
+    problem_index = (folder.parent / "README.md").read_text()
+    assert "#### 思路系列 s02 · 双指针 · 1 次尝试" in problem_index
+    assert "#### 思路系列 s01 · 筛选后反转 · 2 次尝试" in problem_index
     assert "思路系列 s02 · 双指针" in (
         tmp_path / "progress/growth.md"
     ).read_text()
