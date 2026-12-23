@@ -230,9 +230,14 @@ def migrate_attempts(folder):
 
 
 def _series_directory_name(series_id, title):
-    normalized = unicodedata.normalize("NFKC", title).casefold()
-    slug = re.sub(r"[^\w-]+", "-", normalized).strip("-_")
-    slug = re.sub(r"-{2,}", "-", slug)[:80].strip("-_")
+    normalized = (
+        unicodedata.normalize("NFKD", title)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .casefold()
+    )
+    slug = re.sub(r"[^a-z0-9]+", "-", normalized).strip("-")
+    slug = re.sub(r"-{2,}", "-", slug)[:80].strip("-")
     return f"{series_id}-{slug}" if slug else series_id
 
 
@@ -284,6 +289,7 @@ def _read_series(folder):
             or not (directory == item["id"] or directory.startswith(f"{item['id']}-"))
         ):
             raise ValueError(f"{path} 中的思路系列目录无效")
+        directory = _series_directory_name(item["id"], item["title"])
         ids.add(item["id"])
         last_start = start
         normalized_items.append({**item, "directory": directory})
