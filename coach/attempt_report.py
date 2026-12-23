@@ -193,7 +193,7 @@ def _attempt(folder, attempt, *, latest):
     score = score_label(attempt["review"]) if attempt["review"] else "待评审"
     panel = _score_panel(attempt) if (attempt["review"] or {}).get("report_scores") else []
     return [
-        f'## {attempt["name"]}', "",
+        f'### {attempt["name"]}', "",
         *(panel if latest else []),
         f"<details><summary>{icon} {test_summary(attempt)} · {score} · 测试与评审</summary>", "",
         f'{submitted.replace("T", " ", 1)} · 累计 {attempt["minutes"]} 分钟 · {attempt["hints"]} 次提示', "",
@@ -205,23 +205,35 @@ def _attempt(folder, attempt, *, latest):
 
 
 def render_round(folder, session):
-    from .journal import attempt_label, difficulty_label, round_title, write
+    from .journal import (
+        attempt_label,
+        difficulty_label,
+        group_attempts,
+        round_title,
+        series_label,
+        write,
+    )
 
     pid = session["problem"]
     problem = CATALOG[pid]
     title = round_title(folder.name)
     anchor = title.lower().replace(" ", "-")
     links = [f"[返回本轮总览](../README.md#{anchor})"]
-    attempts = list(reversed(session["versions"]))
+    groups = group_attempts(session["versions"])
+    attempts = [attempt for group in groups for attempt in group["attempts"]]
     links.extend(f'[{attempt_label(item)}](#{item["name"]})' for item in attempts)
     lines = [
         f'# LeetCode #{pid} · {problem["title"]} · {title}', "",
         f'**{difficulty_label(problem["difficulty"])}** · {problem["topic"]}', "",
         " · ".join(links), "",
     ]
-    for index, attempt in enumerate(attempts):
+    for group in groups:
         lines.extend(["---", ""])
-        lines.extend(_attempt(folder, attempt, latest=index == 0))
+        lines.extend([f"## {series_label(group['id'], group['title'])}", ""])
+        for attempt in group["attempts"]:
+            lines.extend(
+                _attempt(folder, attempt, latest=attempt["name"] == attempts[0]["name"])
+            )
     content = "\n".join(lines)
     output = folder / "report.md"
     if not output.exists() or output.read_text("utf-8") != content:
