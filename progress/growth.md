@@ -2,19 +2,21 @@
 
 ## 2026-12-21 · #125 Valid Palindrome · Easy · r01
 
-日常练习 · 2 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
+日常练习 · 8 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
 
-复习基准 · 首稿 42 → 当前 62 分
+复习基准 · 首稿 42 → 当前 61 分
 
 - 提示 · 逐个字符用 `ch.isalnum()` 判断。字母和数字返回 `True`，空格和标点返回 `False`。拿 `A-1!` 试试，哪些字符该留下？
 
 - 提示 · 可以用你之前用过的 `in`。先把允许的字符放进一个字符串，包含 `a` 到 `z`、`A` 到 `Z` 和 `0` 到 `9`。检查一个字符时，用 `ch in allowed` 判断它该不该留下。比如 `1` 在里面，`-` 不在。
 
+- 提示 · 先区分两种 list 用法：`ch in allowed` 是查找，换成集合后平均查找更快；而构造 `d1` 再反转各自都是 O(n)，不是数量级上的瓶颈。想一想：要判断回文，是否一定要先把所有有效字符都收集到 `d1` 里？
+
 ### a01 · 2026-12-21
 
-5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 有辅助或反馈 · 2 次提示
+思路系列 s01 · 过滤后反转 / Filter and Reverse · 5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/a01/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/a01/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a01)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a01)
 
 答案 76/100 · 面试 62/100 · 复习基准 42/100
 
@@ -31,9 +33,9 @@
 
 ### a02 → v01 · 2026-12-21
 
-7 分钟 · 提交成功 · 15/15 通过 · 有辅助或反馈 · 2 次提示
+思路系列 s01 · 过滤后反转 / Filter and Reverse · 7 分钟 · 提交成功 · 15/15 通过 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/a02/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/a02/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a02)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a02)
 
 答案 90/100 · 面试 69/100 · 复习基准 62/100
 
@@ -48,6 +50,120 @@
 - **Python 笔记**　for x in s 得到的是长度为 1 的 str，调用 x.lower() 前已经具备正确类型。lower() 返回转换后的字符串。
 - **参考比较**　coach refs 返回 Doocs 链接。本机无法解析 raw.githubusercontent.com，未核对正文。灵茶精选索引未收录。与首稿相比，修复改变的是字符规范化，时空复杂度的量级相同。
 
+### a03 · 2026-12-21
+
+思路系列 s02 · 双指针 / Two Pointers · 10 分钟 · 失败记录 · 4/16 通过 · 12 失败 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a03)
+
+答案 55/100 · 面试 45/100 · 复习基准 12/100
+
+五项评分（满分 4） · 正确 1 · 效率 1 · Python 2 · 表达 2 · 测试 0
+
+- **测试与证据**　使用 .venv/bin/python -m coach test 125 a03 --session r01 运行 16 项，4 项通过、12 项失败。A man, a plan, a canal: Panama 预期 True、实际 False；race a car 超时；AB、标点输入及 200,000 个标点触发 IndexError；A1 预期 False、实际 True；重复字符与数字回文用例超时。测试在隔离子进程中运行，1 秒超时可捕获不前进的循环。提交思路为「从两边开始，设置两个指针，直到重合，扫遍所有字符。一旦发现不一样的就返回。」
+- **时间复杂度**　当前实现没有有限的最坏时间界：遇到两侧相同的有效字符时不移动指针，可能无限循环；跳过右侧无效字符时还可能越界。若每轮均正确推进指针，双指针扫描可为 O(n)，每个指针最多经过字符串一次。
+- **空间复杂度**　O(1) 额外空间。当前只使用两个指针、常数个变量和固定大小的白名单，没有按输入长度构造新列表。
+- **做得好的地方**　从收集字符并反转改为从字符串两端检查，是减少额外空间的正确方向；快照使用常数额外空间。
+- **失误与边界**　当前用例显示核心控制流尚未闭合：右指针跳过无效字符时方向错误，相等分支不推进指针；此外白名单仅含小写字母，使大写字符被错误跳过。
+- **下一次修改**　先列出每轮四种情况及指针动作：左侧无效、右侧无效、两侧有效但不同、两侧有效且相同；确保任何读取前都不会越界，并让继续扫描的分支至少移动一个指针。修改后先跑 A1、AB、Aba、...!?、aa 和 race a car，再跑全套测试。
+- **Python 笔记**　str.isalnum() 可直接判断一个字符是否为字母或数字，避免维护手写白名单；本题输入限定 ASCII，因此可以直接用于字符筛选。
+- **参考比较**　已读取 Doocs 的 Python 参考实现。它与本稿采用相同的双指针方向，区别在于使用字符分类与大小写归一化，并保证每轮跳过或比较后指针都会向中间推进；量级为 O(n) 时间、O(1) 额外空间。来源：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a04 · 2026-12-21
+
+思路系列 s02 · 双指针 / Two Pointers · 11 分钟 · 失败记录 · 5/16 通过 · 11 失败 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a04)
+
+答案 57/100 · 面试 44/100 · 复习基准 12/100
+
+五项评分（满分 4） · 正确 1 · 效率 1 · Python 3 · 表达 1 · 测试 0
+
+- **测试与证据**　使用 .venv/bin/python -m coach test 125 a04 --session r01 运行 16 项，5 项通过、11 项失败。A man, a plan, a canal: Panama 预期 True、实际 False；race a car 超时；全标点输入触发 IndexError；A1 预期 False、实际 True；混合大小写输入失败，数字回文、重复字符和最大长度回文超时。测试在隔离子进程中运行，1 秒超时可捕获不前进的循环。学习者说明「fix了j的方向错误」，本次新增用时 1 分钟。
+- **时间复杂度**　当前没有有限的最坏时间界：两端有效字符相同时指针不推进，可能无限循环；跳过无效字符也可能越界。修复所有分支后，每个指针最多移动 n 次，扫描工作随输入长度线性增长。
+- **空间复杂度**　O(1) 额外空间。只使用两个指针和固定大小的白名单，没有按输入长度构造新列表。
+- **做得好的地方**　已修复右指针跳过无效字符时的移动方向；现在 j 会向字符串中间移动，而不是向外越界。
+- **失误与边界**　本次改动解决了右指针方向错误，但左侧跳过无效字符时仍缺少边界保护；字符相等时仍未移动指针；大写字母仍会被白名单误当成无效字符。
+- **下一次修改**　先用全标点输入、A1、aa 和 race a car 逐项检查：每次读取前指针是否有效、字符相等时循环如何取得进展、大小写是否按题意比较；修完后再跑全套 16 项。
+- **Python 笔记**　Python 字符串支持负索引，s[-1] 会取最后一个字符；因此把右指针减到 0 以下不一定立刻报错，访问可能继续返回字符串尾部字符，边界检查很重要。
+- **参考比较**　已读取 Doocs 的 Python 参考实现。它也使用双指针，但会在每轮跳过或比较后推进指针；本稿修正了 j 的方向后，仍需补齐左侧越界处理、大小写规则和相等时的推进。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a05 · 2026-12-21
+
+思路系列 s02 · 双指针 / Two Pointers · 14 分钟 · 失败记录 · 3/16 通过 · 13 失败 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a05)
+
+答案 55/100 · 面试 43/100 · 复习基准 8/100
+
+五项评分（满分 4） · 正确 1 · 效率 1 · Python 2 · 表达 1 · 测试 0
+
+- **测试与证据**　使用 .venv/bin/python -m coach test 125 a05 --session r01 运行 16 项，3 项通过、13 项失败。A man, a plan, a canal: Panama、race a car、A1、AB、a-A 等普通输入触发 TypeError: unsupported operand type(s) for &amp;: 'list' and 'bool'；全标点输入触发 IndexError；最大长度输入也未通过。测试在隔离子进程运行，避免循环错误阻塞整套测试。学习者说明「修复了边界和大小写问题」，本次新增用时 3 分钟。
+- **时间复杂度**　当前常见输入会在首轮触发 TypeError，全标点输入会越界，因此没有已验证的正确运行复杂度。修复条件与边界后，双指针扫描可随输入长度线性增长，每个指针最多经过字符串一次。
+- **空间复杂度**　O(1) 额外空间。只使用两个指针和固定大小的白名单，没有按输入长度构造新列表。
+- **做得好的地方**　已尝试在字符筛选时使用 lower()，关注到了题目忽略大小写的要求；代码仍保持常数额外空间。
+- **失误与边界**　本次改动没有完整修复边界和大小写：按位 &amp; 不会短路，右侧 not in 表达式因运算符优先级导致 list 与 bool 做 &amp;；左侧先索引后检查边界；比较时未统一大小写；匹配后 j 还向外移动。
+- **下一次修改**　先拆开并逐项检查两个跳过条件：确认下标有效后再读取字符，并用逻辑短路表达组合条件；再让筛选和比较遵循同一大小写规则，确认匹配后两指针都朝中间移动。优先验证 A1、a-A、...!?、aa 和 race a car，再跑全套测试。
+- **Python 笔记**　Python 的 &amp; 是按位运算符，不会像 and 那样短路；布尔条件应注意运算符优先级和求值顺序。这里的 list &amp; bool 会直接抛 TypeError。
+- **参考比较**　已读取 Doocs 的 Python 参考实现。其条件判断采用短路逻辑，先跳过非字母数字字符，再统一大小写比较，并保证匹配后指针向中间推进。当前稿的筛选与比较规则仍不一致。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a06 · 2026-12-21
+
+思路系列 s02 · 双指针 / Two Pointers · 16 分钟 · 失败记录 · 10/16 通过 · 6 失败 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a06)
+
+答案 68/100 · 面试 49/100 · 复习基准 32/100
+
+五项评分（满分 4） · 正确 2 · 效率 3 · Python 3 · 表达 1 · 测试 0
+
+- **测试与证据**　使用 .venv/bin/python -m coach test 125 a06 --session r01 运行 16 项，10 项通过、6 项失败。A man, a plan, a canal: Panama、a-A、Aba 返回 False，预期 True；全标点、z.Z.z 和 200,000 个标点触发 IndexError。空串、单字符、非回文及若干数字/字母组合用例通过。学习者说明「再试一次，fix一些bug」，本次新增用时 2 分钟。
+- **时间复杂度**　每个指针的移动次数最多与输入长度成正比，因此扫描工作量为 O(n)；但当前缓存的 x/y 不随指针变化更新，标点输入可能扫描到边界后抛出 IndexError，不能正确完成全部输入。修复后目标仍是 O(n) 时间。
+- **空间复杂度**　O(1) 额外空间。白名单大小固定，其他状态只有两个指针和常数个局部变量。
+- **做得好的地方**　已修复前版中按位与造成的 TypeError，匹配后两个指针也都向中间移动；测试通过数从 a05 的 3 项提升到 10 项。
+- **失误与边界**　x 和 y 在每轮开始时从当前下标读取，但跳过标点时只移动 i/j，没有同步更新这两个局部值；因此内层循环使用过期字符继续移动，可能越界。比较时也仍使用原始大小写字符。
+- **下一次修改**　检查跳过循环中的字符值是否始终来自当前指针位置；指针移动后再确认循环条件和比较对象，并在比较前验证指针仍处于有效区间。先用 ...!?、z.Z.z 和 Aba 验证，再跑全部 16 项。
+- **Python 笔记**　x 和 y 是赋值时取得的普通字符串值，不会随 i 或 j 改变而自动刷新。若局部变量来自可变索引状态，移动索引后需要重新读取对应值。
+- **参考比较**　已读取 Doocs 的 Python 参考实现。它也使用双指针，但每次判断都基于当前 i/j 对应字符，并在有效字符比较时统一大小写；当前稿在跳过标点后仍使用旧的 x/y。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a07 · 2026-12-21
+
+思路系列 s02 · 双指针 / Two Pointers · 18 分钟 · 失败记录 · 14/16 通过 · 2 失败 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a07)
+
+答案 87/100 · 面试 59/100 · 复习基准 47/100
+
+五项评分（满分 4） · 正确 3 · 效率 4 · Python 3 · 表达 1 · 测试 0
+
+- **测试与证据**　使用 .venv/bin/python -m coach test 125 a07 --session r01 运行 16 项，14 项通过、2 项失败。LeetCode 示例、a-A、Aba、z.Z.z、数字回文、200,000 个有效字符回文和末尾大写不匹配用例均通过；...!? 与 200,000 个标点触发 IndexError。学习者说明「再试一次」，本次新增用时 2 分钟。
+- **时间复杂度**　O(n)。每个指针只向中间移动或跳过字符，最多移动 n 次；固定 36 项白名单成员检查为常数时间。全标点输入目前会在扫描后越界，尚未正确返回结果。
+- **空间复杂度**　O(1) 额外空间。白名单是固定大小，除此之外只保存两个指针和当前字符。
+- **做得好的地方**　现在会在跳过无效字符后重新读取并规范化对应位置，大小写混合的回文和重复字符用例通过；两指针在匹配后也向中间推进。
+- **失误与边界**　全字符串都由无效字符组成时，左指针到达末尾后仍尝试读取 s[i]，造成越界；200,000 个标点用例复现了这个边界问题。
+- **下一次修改**　补充「有效字符被跳过后，指针是否仍在可比较区间」的检查；先用空格以外的全标点短串和 200,000 个标点确认能返回 True，再跑完整 16 项。
+- **Python 笔记**　对 str 做索引会直接得到单字符 str，因此 str(s[i]) 是冗余转换；可以直接对该字符调用 lower()。
+- **参考比较**　已读取 Doocs 的 Python 参考实现。其双指针同样为 O(n) 时间、O(1) 额外空间，并在每次继续访问前处理无效字符；当前稿只剩全无效输入时的越界边界。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a08 → v02 · 2026-12-22
+
+思路系列 s02 · 双指针 / Two Pointers · 23 分钟 · 提交成功 · 19/19 通过 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a08)
+
+答案 99/100 · 面试 69/100 · 复习基准 61/100
+
+五项评分（满分 4） · 正确 4 · 效率 4 · Python 3 · 表达 2 · 测试 0
+
+- **测试与证据**　运行 .venv/bin/python -m coach test 125 a08，19 项全部通过。覆盖两个官方示例、空输入、单字符、全标点、有效字符夹在标点中、大小写、重复字符及 200,000 字符规模。上一版失败的最小反例「...!?」现在预期 True、实际 True；200,000 个标点也预期 True、实际 True。以上用例由教练设计，未将其计作学习者自主测试。
+- **时间复杂度**　O(n)。左右指针只向中间移动，每个字符最多被检查常数次；allowed 固定包含 36 个字符，因此列表成员检查是 O(1)。
+- **空间复杂度**　O(1) 额外空间。allowed 的长度固定为 36，只保存常数个局部变量，不随输入长度增长。
+- **做得好的地方**　左右指针跳过无效字符时加入边界保护，并在越过字符串端点时使用空字符串哨兵；这修复了全标点输入的越界，之前的短串及 200,000 长度边界回归均通过。
+- **失误与边界**　当前测试未发现正确性问题。代码仍对字符串索引结果调用冗余的 str() 转换，可删去以简化字符处理。
+- **下一次修改**　删去 str(s[i]) 和 str(s[j]) 中的冗余 str()，保留大小写及指针行为，然后重跑 a08 的 19 项测试确认结果不变。面试追问：当左右指针跳过标点后相遇或交错时，为什么可以直接判定剩余部分无需比较？
+- **Python 笔记**　Python 字符串索引 s[i] 已经产生长度为 1 的 str，因此可直接写 s[i].lower()；对字符再套 str() 不会增加类型保证。Doocs 参考实现用 str.isalnum() 判断有效字符，适合按题目定义过滤字母和数字。
+- **参考比较**　已读取 Doocs 的 Python 参考实现；其同样使用左右双指针，逐步跳过非字母数字字符并比较小写字符，时间 O(n)、额外空间 O(1)。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。灵茶精选索引未收录此题。
+
 [Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome)
 
 ## 2026-12-17 · #217 Contains Duplicate · Easy · r01
@@ -58,9 +174,9 @@
 
 ### a01 → v01 · 2026-12-18
 
-2 分钟 · 提交成功 · 17/17 通过 · 独立首稿 · 0 次提示
+思路系列 s01 · 集合长度比较 / Set Conversion and Length Check · 2 分钟 · 提交成功 · 17/17 通过 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/a01/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/a01/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a01)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a01)
 
 答案 99/100 · 面试 87/100 · 复习基准 78/100
 
@@ -77,9 +193,9 @@
 
 ### a02 → v02 · 2026-12-18
 
-2 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
+思路系列 s01 · 集合长度比较 / Set Conversion and Length Check · 2 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/a02/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/a02/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a02)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a02)
 
 答案 99/100 · 面试 87/100 · 复习基准 78/100
 
@@ -96,9 +212,9 @@
 
 ### a03 → v03 · 2026-12-18
 
-3 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
+思路系列 s02 · 逐项维护已见集合 / Incremental Seen Set · 3 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/a03/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/a03/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a03)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a03)
 
 答案 100/100 · 面试 91/100 · 复习基准 85/100
 
@@ -127,9 +243,9 @@
 
 ### a01 · 2026-12-13
 
-5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 独立首稿 · 0 次提示
+思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/a01/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/a01/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a01)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a01)
 
 原评分 35/100
 
@@ -146,9 +262,9 @@
 
 ### a02 · 2026-12-14
 
-5 分钟 · 失败记录 · 6/7 通过 · 1 失败 · 有辅助或反馈 · 0 次提示
+思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 失败记录 · 6/7 通过 · 1 失败 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/a02/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/a02/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a02)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a02)
 
 原评分 41/100
 
@@ -165,9 +281,9 @@
 
 ### a03 → v01 · 2026-12-15
 
-5 分钟 · 提交成功 · 18/18 通过 · 有辅助或反馈 · 0 次提示
+思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 提交成功 · 18/18 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/a03/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/a03/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a03)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a03)
 
 原评分 74/100
 
@@ -184,9 +300,9 @@
 
 ### a04 → v02 · 2026-12-16
 
-30 分钟 · 提交成功 · 20/20 通过 · 有辅助或反馈 · 2 次提示
+思路系列 s02 · 哈希表 / Hash Map · 30 分钟 · 提交成功 · 20/20 通过 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/a04/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/a04/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a04)
+[代码快照](../practice/0001-two-sum/r01/attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a04)
 
 答案 99/100 · 面试 76/100 · 复习基准 67/100
 

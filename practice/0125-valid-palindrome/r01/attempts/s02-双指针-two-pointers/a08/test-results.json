@@ -1,0 +1,190 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 125 a08",
+      "exit_code": 0,
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.698,
+      "cases": [
+        {
+          "input": "'A man, a plan, a canal: Panama'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[example-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'race a car'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[example-not-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "''",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[empty]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'Z'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[single-uppercase]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'...!?'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[punctuation-only]",
+          "outcome": "passed",
+          "duration_seconds": 0.032,
+          "detail": ""
+        },
+        {
+          "input": "'!!!a!!!'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[one-valid-character]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'!!!aba!!!'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[punctuated-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'a!!!a'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[matching-characters-around-punctuation]",
+          "outcome": "passed",
+          "duration_seconds": 0.026,
+          "detail": ""
+        },
+        {
+          "input": "'a!!!b'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[mismatching-characters-around-punctuation]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'a-A'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[ignore-case]",
+          "outcome": "passed",
+          "duration_seconds": 0.027,
+          "detail": ""
+        },
+        {
+          "input": "'A1'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[uppercase-and-digit]",
+          "outcome": "passed",
+          "duration_seconds": 0.027,
+          "detail": ""
+        },
+        {
+          "input": "'AB'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[distinct-uppercase]",
+          "outcome": "passed",
+          "duration_seconds": 0.03,
+          "detail": ""
+        },
+        {
+          "input": "'Aba'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[mixed-case-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.03,
+          "detail": ""
+        },
+        {
+          "input": "'12-21'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[numeric-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'0p'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[letter-and-digit]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'z.Z.z'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[repeated-letter]",
+          "outcome": "passed",
+          "duration_seconds": 0.027,
+          "detail": ""
+        },
+        {
+          "input": "'!!!!!!!!'…'!!!!!!!!', length 200000",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[limit-filtered-empty]",
+          "outcome": "passed",
+          "duration_seconds": 0.175,
+          "detail": ""
+        },
+        {
+          "input": "'aaaaaaaa'…'aaaaaaaa', length 200000",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[limit-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.043,
+          "detail": ""
+        },
+        {
+          "input": "'aaaaaaaa'…'aaaaaaaB', length 200000",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[limit-mismatch]",
+          "outcome": "passed",
+          "duration_seconds": 0.029,
+          "detail": ""
+        }
+      ],
+      "output": "...................                                                      [100%]\n19 passed in 0.72s\n",
+      "day": "2026-12-22",
+      "status": "successful",
+      "version": "v02"
+    }
+  ]
+}

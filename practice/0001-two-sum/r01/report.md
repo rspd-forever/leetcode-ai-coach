@@ -6,7 +6,9 @@
 
 ---
 
-## a04
+## 思路系列 s02 · 哈希表 / Hash Map
+
+### a04
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -20,7 +22,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L7](attempts/a04/solution.py#L7)|代码质量|`res` 看起来像最终结果。用 `index_by_value` 能直接看出字典按值保存下标。|**−1**|
+|[L7](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py#L7)|代码质量|`res` 看起来像最终结果。用 `index_by_value` 能直接看出字典按值保存下标。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 75.5 分（四舍五入为 76 分）</summary>
 
@@ -38,7 +40,7 @@
 
 2026-12-16 21:32:25-05:00 · 累计 30 分钟 · 2 次提示
 
-[代码快照](attempts/a04/solution.py) · [提交时的思路](attempts/a04/approach.md) · [test_solution.py](attempts/a04/test_solution.py) · [测试原始记录](attempts/a04/test-results.json)
+[代码快照](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py) · [提交时的思路](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/approach.md) · [test_solution.py](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/test_solution.py) · [测试原始记录](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-16 · 20/20 通过
 
@@ -89,8 +91,7 @@
 
 **🟠 问题与反例**　当前用例未发现正确性错误。res 这个名称没有直接说明字典存储的内容，面试口述也缺少先查后写的理由。
 
-> [!TIP]
-> **下一步**　用 [3,3]、目标 6 口述两轮查找时的字典内容，说明为何不会把下标 0 使用两次，并解释额外空间的来源。
+> **💡 下一步**　用 [3,3]、目标 6 口述两轮查找时的字典内容，说明为何不会把下标 0 使用两次，并解释额外空间的来源。
 
 #### 复杂度与取舍
 
@@ -113,13 +114,15 @@
 
 ---
 
-## a03
+## 思路系列 s01 · 双重循环 / Nested Loops
+
+### a03
 
 <details><summary>✅ 18/18 通过 · 原评分 74/100 · 测试与评审</summary>
 
 2026-12-15 22:52:09-05:00 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/a03/solution.py) · [提交时的思路](attempts/a03/approach.md) · [test_solution.py](attempts/a03/test_solution.py) · [测试原始记录](attempts/a03/test-results.json)
+[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-15 · 18/18 通过
 
@@ -162,8 +165,7 @@
 
 **🟠 问题与反例**　当前用例未发现正确性错误。最坏运行时间仍为平方级，尚未达到题目的进阶要求。
 
-> [!TIP]
-> **下一步**　把 [3,3] 和 [0,3,3] 写成可自动判断对错的回归测试，并口述为什么不会漏掉合法下标对。
+> **💡 下一步**　把 [3,3] 和 [0,3,3] 写成可自动判断对错的回归测试，并口述为什么不会漏掉合法下标对。
 
 #### 复杂度与取舍
 
@@ -184,15 +186,13 @@
 
 </details>
 
----
-
-## a02
+### a02
 
 <details><summary>❌ 6/7 通过 · 1 失败 · 原评分 41/100 · 测试与评审</summary>
 
 2026-12-14 23:06:05-05:00 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/a02/solution.py) · [提交时的思路](attempts/a02/approach.md) · [test_solution.py](attempts/a02/test_solution.py) · [测试原始记录](attempts/a02/test-results.json)
+[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/test-results.json)
 
 ### ❌ 第 2 次测试 · 2026-12-15 · 6/7 通过 · 1 失败
 
@@ -250,8 +250,7 @@
 
 **🟠 问题与反例**　内层从固定下标 1 开始。外层到达 i=1 时，内层也可以从 j=1 开始，于是可能对同一个元素求和两次。
 
-> [!TIP]
-> **下一步**　自己修正候选下标的检查，再提交下一版。验证 [0,3,3]、目标 6 能返回两个不同下标，并解释为什么你的循环始终满足这个条件。
+> **💡 下一步**　自己修正候选下标的检查，再提交下一版。验证 [0,3,3]、目标 6 能返回两个不同下标，并解释为什么你的循环始终满足这个条件。
 
 #### 复杂度与取舍
 
@@ -272,15 +271,13 @@
 
 </details>
 
----
-
-## a01
+### a01
 
 <details><summary>❌ 10/15 通过 · 5 失败 · 原评分 35/100 · 测试与评审</summary>
 
 2026-12-13 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/a01/solution.py) · [提交时的思路](attempts/a01/approach.md) · [test_solution.py](attempts/a01/test_solution.py) · [测试原始记录](attempts/a01/test-results.json)
+[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/test-results.json)
 
 ### ❌ 第 3 次测试 · 2026-12-15 · 10/15 通过 · 5 失败
 
@@ -381,8 +378,7 @@
 
 **🟠 问题与反例**　循环允许 i 和 j 相同。反例 nums=[3,3], target=6 时先返回 [0,0]，重复使用同一个元素，导致答案错误。
 
-> [!TIP]
-> **下一步**　保留这份首稿；请自行修改候选组合的检查方式，保证两个下标不同，再运行五项测试，尤其确认重复值用例通过，并解释该方法是否满足 10^4 约束下的效率要求。
+> **💡 下一步**　保留这份首稿；请自行修改候选组合的检查方式，保证两个下标不同，再运行五项测试，尤其确认重复值用例通过，并解释该方法是否满足 10^4 约束下的效率要求。
 
 #### 复杂度与取舍
 

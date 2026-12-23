@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "active": "s02",
+  "series": [
+    {
+      "id": "s01",
+      "title": "双重循环 / Nested Loops",
+      "starts_at": "a01",
+      "directory": "s01-双重循环-nested-loops"
+    },
+    {
+      "id": "s02",
+      "title": "哈希表 / Hash Map",
+      "starts_at": "a04",
+      "directory": "s02-哈希表-hash-map"
+    }
+  ]
+}

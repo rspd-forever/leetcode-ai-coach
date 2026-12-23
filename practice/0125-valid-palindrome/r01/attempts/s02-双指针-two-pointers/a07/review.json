@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 3,
+    "efficiency": 4,
+    "python": 3,
+    "communication": 1,
+    "testing": 0
+  },
+  "evidence": "使用 .venv/bin/python -m coach test 125 a07 --session r01 运行 16 项，14 项通过、2 项失败。LeetCode 示例、a-A、Aba、z.Z.z、数字回文、200,000 个有效字符回文和末尾大写不匹配用例均通过；...!? 与 200,000 个标点触发 IndexError。学习者说明「再试一次」，本次新增用时 2 分钟。",
+  "time_complexity": "O(n)。每个指针只向中间移动或跳过字符，最多移动 n 次；固定 36 项白名单成员检查为常数时间。全标点输入目前会在扫描后越界，尚未正确返回结果。",
+  "space_complexity": "O(1) 额外空间。白名单是固定大小，除此之外只保存两个指针和当前字符。",
+  "strength": "现在会在跳过无效字符后重新读取并规范化对应位置，大小写混合的回文和重复字符用例通过；两指针在匹配后也向中间推进。",
+  "mistake": "全字符串都由无效字符组成时，左指针到达末尾后仍尝试读取 s[i]，造成越界；200,000 个标点用例复现了这个边界问题。",
+  "next_change": "补充「有效字符被跳过后，指针是否仍在可比较区间」的检查；先用空格以外的全标点短串和 200,000 个标点确认能返回 True，再跑完整 16 项。",
+  "python_lesson": "对 str 做索引会直接得到单字符 str，因此 str(s[i]) 是冗余转换；可以直接对该字符调用 lower()。",
+  "comparison": "已读取 Doocs 的 Python 参考实现。其双指针同样为 O(n) 时间、O(1) 额外空间，并在每次继续访问前处理无效字符；当前稿只剩全无效输入时的越界边界。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 12,
+        "line": 14,
+        "reason": "左指针遇到无效字符时只检查 i < len(s)；当 i 已在最后一个字符时仍会递增并立即读取 s[len(s)]，全标点输入因此触发 IndexError。"
+      },
+      {
+        "category": "style",
+        "points": 1,
+        "line": 12,
+        "reason": "字符串索引 s[i] 本身已经返回 str，外层 str() 转换是多余的。"
+      }
+    ],
+    "communication": {
+      "points": 6,
+      "reason": "说明继续尝试并给出 2 分钟用时，但没有描述本次具体改动、边界不变量或自测结果。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行设计或运行的测试；本次 16 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次新增 2 分钟，累计 18 分钟；测试通过数从 10 项提升到 14 项，剩余失败集中在全无效字符的边界。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 65,
+  "score": 47,
+  "solved": false
+}

@@ -1,0 +1,61 @@
+{
+  "scores": {
+    "correctness": 1,
+    "efficiency": 1,
+    "python": 2,
+    "communication": 1,
+    "testing": 0
+  },
+  "evidence": "使用 .venv/bin/python -m coach test 125 a05 --session r01 运行 16 项，3 项通过、13 项失败。A man, a plan, a canal: Panama、race a car、A1、AB、a-A 等普通输入触发 TypeError: unsupported operand type(s) for &: 'list' and 'bool'；全标点输入触发 IndexError；最大长度输入也未通过。测试在隔离子进程运行，避免循环错误阻塞整套测试。学习者说明「修复了边界和大小写问题」，本次新增用时 3 分钟。",
+  "time_complexity": "当前常见输入会在首轮触发 TypeError，全标点输入会越界，因此没有已验证的正确运行复杂度。修复条件与边界后，双指针扫描可随输入长度线性增长，每个指针最多经过字符串一次。",
+  "space_complexity": "O(1) 额外空间。只使用两个指针和固定大小的白名单，没有按输入长度构造新列表。",
+  "strength": "已尝试在字符筛选时使用 lower()，关注到了题目忽略大小写的要求；代码仍保持常数额外空间。",
+  "mistake": "本次改动没有完整修复边界和大小写：按位 & 不会短路，右侧 not in 表达式因运算符优先级导致 list 与 bool 做 &；左侧先索引后检查边界；比较时未统一大小写；匹配后 j 还向外移动。",
+  "next_change": "先拆开并逐项检查两个跳过条件：确认下标有效后再读取字符，并用逻辑短路表达组合条件；再让筛选和比较遵循同一大小写规则，确认匹配后两指针都朝中间移动。优先验证 A1、a-A、...!?、aa 和 race a car，再跑全套测试。",
+  "python_lesson": "Python 的 & 是按位运算符，不会像 and 那样短路；布尔条件应注意运算符优先级和求值顺序。这里的 list & bool 会直接抛 TypeError。",
+  "comparison": "已读取 Doocs 的 Python 参考实现。其条件判断采用短路逻辑，先跳过非字母数字字符，再统一大小写比较，并保证匹配后指针向中间推进。当前稿的筛选与比较规则仍不一致。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 18,
+        "line": 14,
+        "reason": "not in 的比较优先级使右侧条件解析成 allowed & (j > 0)；list 与 bool 不能做按位与，普通输入首轮就会触发 TypeError。"
+      },
+      {
+        "category": "correctness",
+        "points": 10,
+        "line": 12,
+        "reason": "左侧条件先访问 s[i] 再检查 i < len(s)，而且按位 & 不会短路；全标点输入会越界。"
+      },
+      {
+        "category": "correctness",
+        "points": 7,
+        "line": 16,
+        "reason": "筛选时虽将字符转小写，但比较时仍使用原字符；大小写不同的有效字符仍会被判为不相等。"
+      },
+      {
+        "category": "time",
+        "points": 10,
+        "line": 19,
+        "reason": "匹配后 j += 1 会把右指针向字符串外侧移动，不会收缩搜索区间，后续可能越界。"
+      }
+    ],
+    "communication": {
+      "points": 6,
+      "reason": "说明了本次目标是修复边界和大小写，但没有说明指针不变量、条件的求值顺序或测试验证结果。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行设计或运行的测试；本次 16 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次新增 3 分钟，累计 14 分钟；改动针对前次问题，但回归用例仍暴露多个控制流错误。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 26,
+  "score": 8,
+  "solved": false
+}

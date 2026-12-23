@@ -1,0 +1,162 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 125 a06",
+      "exit_code": 1,
+      "passed": 10,
+      "failed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.664,
+      "cases": [
+        {
+          "input": "'A man, a plan, a canal: Panama'",
+          "expected": "True",
+          "actual": "False",
+          "name": "test_valid_palindrome[example-palindrome]",
+          "outcome": "failed",
+          "duration_seconds": 0.048,
+          "detail": "assert False is True"
+        },
+        {
+          "input": "'race a car'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[example-not-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.03,
+          "detail": ""
+        },
+        {
+          "input": "''",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[empty]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "' '",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[filtered-empty]",
+          "outcome": "passed",
+          "duration_seconds": 0.026,
+          "detail": ""
+        },
+        {
+          "input": "'Z'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[single-uppercase]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'...!?'",
+          "expected": "True",
+          "actual": "'error: IndexError: string index out of range'",
+          "name": "test_valid_palindrome[punctuation-only]",
+          "outcome": "failed",
+          "duration_seconds": 0.042,
+          "detail": "AssertionError: assert 'error: IndexError: string index out of range' is True"
+        },
+        {
+          "input": "'a-A'",
+          "expected": "True",
+          "actual": "False",
+          "name": "test_valid_palindrome[ignore-case]",
+          "outcome": "failed",
+          "duration_seconds": 0.029,
+          "detail": "assert False is True"
+        },
+        {
+          "input": "'A1'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[uppercase-must-count]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'AB'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[distinct-uppercase]",
+          "outcome": "passed",
+          "duration_seconds": 0.033,
+          "detail": ""
+        },
+        {
+          "input": "'Aba'",
+          "expected": "True",
+          "actual": "False",
+          "name": "test_valid_palindrome[mixed-case-palindrome]",
+          "outcome": "failed",
+          "duration_seconds": 0.028,
+          "detail": "assert False is True"
+        },
+        {
+          "input": "'12-21'",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[numeric-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'0p'",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[letter-and-digit]",
+          "outcome": "passed",
+          "duration_seconds": 0.028,
+          "detail": ""
+        },
+        {
+          "input": "'z.Z.z'",
+          "expected": "True",
+          "actual": "'error: IndexError: string index out of range'",
+          "name": "test_valid_palindrome[repeated-letter]",
+          "outcome": "failed",
+          "duration_seconds": 0.041,
+          "detail": "AssertionError: assert 'error: IndexError: string index out of range' is True"
+        },
+        {
+          "input": "'!!!!!!!!'…'!!!!!!!!', length 200000",
+          "expected": "True",
+          "actual": "'error: IndexError: string index out of range'",
+          "name": "test_valid_palindrome[limit-filtered-empty]",
+          "outcome": "failed",
+          "duration_seconds": 0.172,
+          "detail": "AssertionError: assert 'error: IndexError: string index out of range' is True"
+        },
+        {
+          "input": "'aaaaaaaa'…'aaaaaaaa', length 200000",
+          "expected": "True",
+          "actual": "True",
+          "name": "test_valid_palindrome[limit-palindrome]",
+          "outcome": "passed",
+          "duration_seconds": 0.044,
+          "detail": ""
+        },
+        {
+          "input": "'aaaaaaaa'…'aaaaaaaB', length 200000",
+          "expected": "False",
+          "actual": "False",
+          "name": "test_valid_palindrome[limit-uppercase-mismatch]",
+          "outcome": "passed",
+          "duration_seconds": 0.031,
+          "detail": ""
+        }
+      ],
+      "output": "F....FF..F..FF..                                                         [100%]\n=================================== FAILURES ===================================\n__________________ test_valid_palindrome[example-palindrome] ___________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[example-palindrome]>>\ntext = 'A man, a plan, a canal: Panama', expected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       assert False is True\n\ntest_solution.py:60: AssertionError\n___________________ test_valid_palindrome[punctuation-only] ____________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[punctuation-only]>>\ntext = '...!?', expected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       AssertionError: assert 'error: IndexError: string index out of range' is True\n\ntest_solution.py:60: AssertionError\n______________________ test_valid_palindrome[ignore-case] ______________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[ignore-case]>>\ntext = 'a-A', expected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       assert False is True\n\ntest_solution.py:60: AssertionError\n_________________ test_valid_palindrome[mixed-case-palindrome] _________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[mixed-case-palindrome]>>\ntext = 'Aba', expected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       assert False is True\n\ntest_solution.py:60: AssertionError\n____________________ test_valid_palindrome[repeated-letter] ____________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[repeated-letter]>>\ntext = 'z.Z.z', expected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       AssertionError: assert 'error: IndexError: string index out of range' is True\n\ntest_solution.py:60: AssertionError\n_________________ test_valid_palindrome[limit-filtered-empty] __________________\n\nrequest = <FixtureRequest for <Function test_valid_palindrome[limit-filtered-empty]>>\ntext = '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!...!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'\nexpected = True\n\n    @pytest.mark.parametrize(\n        \"text,expected\",\n        [\n            pytest.param(\"A man, a plan, a canal: Panama\", True, id=\"example-palindrome\"),\n            pytest.param(\"race a car\", False, id=\"example-not-palindrome\"),\n            pytest.param(\"\", True, id=\"empty\"),\n            pytest.param(\" \", True, id=\"filtered-empty\"),\n            pytest.param(\"Z\", True, id=\"single-uppercase\"),\n            pytest.param(\"...!?\", True, id=\"punctuation-only\"),\n            pytest.param(\"a-A\", True, id=\"ignore-case\"),\n            pytest.param(\"A1\", False, id=\"uppercase-must-count\"),\n            pytest.param(\"AB\", False, id=\"distinct-uppercase\"),\n            pytest.param(\"Aba\", True, id=\"mixed-case-palindrome\"),\n            pytest.param(\"12-21\", True, id=\"numeric-palindrome\"),\n            pytest.param(\"0p\", False, id=\"letter-and-digit\"),\n            pytest.param(\"z.Z.z\", True, id=\"repeated-letter\"),\n            pytest.param(\"!\" * 200_000, True, id=\"limit-filtered-empty\"),\n            pytest.param(\"a\" * 200_000, True, id=\"limit-palindrome\"),\n            pytest.param(\"a\" * 199_999 + \"B\", False, id=\"limit-uppercase-mismatch\"),\n        ],\n    )\n    def test_valid_palindrome(request, text, expected):\n        program = (\n            \"import json, sys\\n\"\n            \"from solution import Solution\\n\"\n            \"print(json.dumps(Solution().isPalindrome(json.load(sys.stdin))))\\n\"\n        )\n        rendered = repr(text) if len(text) <= 80 else f\"{text[:8]!r}…{text[-8:]!r}, length {len(text)}\"\n        try:\n            completed = subprocess.run(\n                [sys.executable, \"-c\", program],\n                input=json.dumps(text),\n                text=True,\n                capture_output=True,\n                timeout=1,\n                check=False,\n            )\n        except subprocess.TimeoutExpired:\n            actual = \"timeout\"\n        else:\n            if completed.returncode:\n                actual = f\"error: {completed.stderr.strip().splitlines()[-1]}\"\n            else:\n                actual = json.loads(completed.stdout)\n    \n        request.node.user_properties.extend(\n            [\n                (\"input\", rendered),\n                (\"expected\", repr(expected)),\n                (\"actual\", repr(actual)),\n            ]\n        )\n>       assert actual is expected\nE       AssertionError: assert 'error: IndexError: string index out of range' is True\n\ntest_solution.py:60: AssertionError\n=========================== short test summary info ============================\nFAILED test_solution.py::test_valid_palindrome[example-palindrome] - assert F...\nFAILED test_solution.py::test_valid_palindrome[punctuation-only] - AssertionE...\nFAILED test_solution.py::test_valid_palindrome[ignore-case] - assert False is...\nFAILED test_solution.py::test_valid_palindrome[mixed-case-palindrome] - asser...\nFAILED test_solution.py::test_valid_palindrome[repeated-letter] - AssertionEr...\nFAILED test_solution.py::test_valid_palindrome[limit-filtered-empty] - Assert...\n6 failed, 10 passed in 0.71s\n",
+      "day": "2026-12-21",
+      "status": "failed"
+    }
+  ]
+}

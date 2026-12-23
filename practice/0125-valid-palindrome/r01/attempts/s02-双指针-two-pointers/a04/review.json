@@ -1,0 +1,55 @@
+{
+  "scores": {
+    "correctness": 1,
+    "efficiency": 1,
+    "python": 3,
+    "communication": 1,
+    "testing": 0
+  },
+  "evidence": "使用 .venv/bin/python -m coach test 125 a04 --session r01 运行 16 项，5 项通过、11 项失败。A man, a plan, a canal: Panama 预期 True、实际 False；race a car 超时；全标点输入触发 IndexError；A1 预期 False、实际 True；混合大小写输入失败，数字回文、重复字符和最大长度回文超时。测试在隔离子进程中运行，1 秒超时可捕获不前进的循环。学习者说明「fix了j的方向错误」，本次新增用时 1 分钟。",
+  "time_complexity": "当前没有有限的最坏时间界：两端有效字符相同时指针不推进，可能无限循环；跳过无效字符也可能越界。修复所有分支后，每个指针最多移动 n 次，扫描工作随输入长度线性增长。",
+  "space_complexity": "O(1) 额外空间。只使用两个指针和固定大小的白名单，没有按输入长度构造新列表。",
+  "strength": "已修复右指针跳过无效字符时的移动方向；现在 j 会向字符串中间移动，而不是向外越界。",
+  "mistake": "本次改动解决了右指针方向错误，但左侧跳过无效字符时仍缺少边界保护；字符相等时仍未移动指针；大写字母仍会被白名单误当成无效字符。",
+  "next_change": "先用全标点输入、A1、aa 和 race a car 逐项检查：每次读取前指针是否有效、字符相等时循环如何取得进展、大小写是否按题意比较；修完后再跑全套 16 项。",
+  "python_lesson": "Python 字符串支持负索引，s[-1] 会取最后一个字符；因此把右指针减到 0 以下不一定立刻报错，访问可能继续返回字符串尾部字符，边界检查很重要。",
+  "comparison": "已读取 Doocs 的 Python 参考实现。它也使用双指针，但会在每轮跳过或比较后推进指针；本稿修正了 j 的方向后，仍需补齐左侧越界处理、大小写规则和相等时的推进。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 12,
+        "line": 12,
+        "reason": "左指针跳过无效字符时没有检查是否仍在有效范围内；全标点输入会把 i 推到字符串末尾后再访问 s[i]，触发 IndexError。"
+      },
+      {
+        "category": "correctness",
+        "points": 16,
+        "line": 4,
+        "reason": "白名单没有大写字母，也没有在比较前统一大小写；例如 A1 被误判为回文，混合大小写样例也会失败。"
+      },
+      {
+        "category": "time",
+        "points": 15,
+        "line": 16,
+        "reason": "两侧字符相等时没有推进指针，循环无法取得进展；race a car、重复字符和长回文用例会超时。"
+      }
+    ],
+    "communication": {
+      "points": 6,
+      "reason": "清楚说明本次修复的是 j 的方向且只用 1 分钟，但没有说明指针不变量、相等时的处理或复杂度。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行设计或运行的测试；本次 16 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次用 1 分钟修复了已定位的方向错误，累计用时 11 分钟；仍需继续验证剩余分支。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 30,
+  "score": 12,
+  "solved": false
+}

@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 2,
+    "efficiency": 3,
+    "python": 3,
+    "communication": 1,
+    "testing": 0
+  },
+  "evidence": "使用 .venv/bin/python -m coach test 125 a06 --session r01 运行 16 项，10 项通过、6 项失败。A man, a plan, a canal: Panama、a-A、Aba 返回 False，预期 True；全标点、z.Z.z 和 200,000 个标点触发 IndexError。空串、单字符、非回文及若干数字/字母组合用例通过。学习者说明「再试一次，fix一些bug」，本次新增用时 2 分钟。",
+  "time_complexity": "每个指针的移动次数最多与输入长度成正比，因此扫描工作量为 O(n)；但当前缓存的 x/y 不随指针变化更新，标点输入可能扫描到边界后抛出 IndexError，不能正确完成全部输入。修复后目标仍是 O(n) 时间。",
+  "space_complexity": "O(1) 额外空间。白名单大小固定，其他状态只有两个指针和常数个局部变量。",
+  "strength": "已修复前版中按位与造成的 TypeError，匹配后两个指针也都向中间移动；测试通过数从 a05 的 3 项提升到 10 项。",
+  "mistake": "x 和 y 在每轮开始时从当前下标读取，但跳过标点时只移动 i/j，没有同步更新这两个局部值；因此内层循环使用过期字符继续移动，可能越界。比较时也仍使用原始大小写字符。",
+  "next_change": "检查跳过循环中的字符值是否始终来自当前指针位置；指针移动后再确认循环条件和比较对象，并在比较前验证指针仍处于有效区间。先用 ...!?、z.Z.z 和 Aba 验证，再跑全部 16 项。",
+  "python_lesson": "x 和 y 是赋值时取得的普通字符串值，不会随 i 或 j 改变而自动刷新。若局部变量来自可变索引状态，移动索引后需要重新读取对应值。",
+  "comparison": "已读取 Doocs 的 Python 参考实现。它也使用双指针，但每次判断都基于当前 i/j 对应字符，并在有效字符比较时统一大小写；当前稿在跳过标点后仍使用旧的 x/y。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 20,
+        "line": 12,
+        "reason": "x 和 y 在跳过字符前保存；i/j 移动后它们仍是旧字符，内层循环可能一直推进到越界。全标点和带标点重复字符用例触发 IndexError。"
+      },
+      {
+        "category": "correctness",
+        "points": 12,
+        "line": 18,
+        "reason": "筛选时使用小写副本，但比较时仍比较原字符；A 与 a 等大小写不同的有效字符会被误判为不相等。"
+      }
+    ],
+    "communication": {
+      "points": 6,
+      "reason": "说明本次修了一些 bug 并给出 2 分钟用时，但未指出具体修复内容、思路不变量或自测结果。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行设计或运行的测试；本次 16 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次新增 2 分钟，累计 16 分钟；测试通过数从上一版的 3 项增加到 10 项，但仍有 6 项失败。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 50,
+  "score": 32,
+  "solved": false
+}

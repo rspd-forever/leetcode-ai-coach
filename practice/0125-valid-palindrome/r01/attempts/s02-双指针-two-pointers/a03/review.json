@@ -1,0 +1,61 @@
+{
+  "scores": {
+    "correctness": 1,
+    "efficiency": 1,
+    "python": 2,
+    "communication": 2,
+    "testing": 0
+  },
+  "evidence": "使用 .venv/bin/python -m coach test 125 a03 --session r01 运行 16 项，4 项通过、12 项失败。A man, a plan, a canal: Panama 预期 True、实际 False；race a car 超时；AB、标点输入及 200,000 个标点触发 IndexError；A1 预期 False、实际 True；重复字符与数字回文用例超时。测试在隔离子进程中运行，1 秒超时可捕获不前进的循环。提交思路为「从两边开始，设置两个指针，直到重合，扫遍所有字符。一旦发现不一样的就返回。」",
+  "time_complexity": "当前实现没有有限的最坏时间界：遇到两侧相同的有效字符时不移动指针，可能无限循环；跳过右侧无效字符时还可能越界。若每轮均正确推进指针，双指针扫描可为 O(n)，每个指针最多经过字符串一次。",
+  "space_complexity": "O(1) 额外空间。当前只使用两个指针、常数个变量和固定大小的白名单，没有按输入长度构造新列表。",
+  "strength": "从收集字符并反转改为从字符串两端检查，是减少额外空间的正确方向；快照使用常数额外空间。",
+  "mistake": "当前用例显示核心控制流尚未闭合：右指针跳过无效字符时方向错误，相等分支不推进指针；此外白名单仅含小写字母，使大写字符被错误跳过。",
+  "next_change": "先列出每轮四种情况及指针动作：左侧无效、右侧无效、两侧有效但不同、两侧有效且相同；确保任何读取前都不会越界，并让继续扫描的分支至少移动一个指针。修改后先跑 A1、AB、Aba、...!?、aa 和 race a car，再跑全套测试。",
+  "python_lesson": "str.isalnum() 可直接判断一个字符是否为字母或数字，避免维护手写白名单；本题输入限定 ASCII，因此可以直接用于字符筛选。",
+  "comparison": "已读取 Doocs 的 Python 参考实现。它与本稿采用相同的双指针方向，区别在于使用字符分类与大小写归一化，并保证每轮跳过或比较后指针都会向中间推进；量级为 O(n) 时间、O(1) 额外空间。来源：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "correctness",
+        "points": 12,
+        "line": 16,
+        "reason": "跳过右侧无效字符时 j += 1 会让指针离开字符串并触发 IndexError，未能按题意忽略标点。"
+      },
+      {
+        "category": "correctness",
+        "points": 16,
+        "line": 4,
+        "reason": "白名单没有大写字母，也没有在比较前统一大小写；例如混合大小写的有效字符会被当成无效字符，造成误判或越界。"
+      },
+      {
+        "category": "time",
+        "points": 15,
+        "line": 17,
+        "reason": "两侧字符相等时没有移动任何指针，循环无法取得进展；例如重复字符输入会一直运行，时间复杂度因此没有有限上界。"
+      },
+      {
+        "category": "clarity",
+        "points": 2,
+        "line": 10,
+        "reason": "l 和 e 被赋值后从未使用，删除无关计算可让双指针状态更清晰。"
+      }
+    ],
+    "communication": {
+      "points": 8,
+      "reason": "说明了从两端扫描、遇到不相等就返回，但没有说明怎样跳过标点、如何处理大小写，以及相等时如何让指针继续前进。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行设计或运行的测试；本次 16 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "Easy 题累计 10 分钟完成了从额外列表到双指针的思路改进；仍需用针对性用例排查边界和循环进展。"
+    }
+  },
+  "day": "2026-12-21",
+  "quality": 30,
+  "score": 12,
+  "solved": false
+}

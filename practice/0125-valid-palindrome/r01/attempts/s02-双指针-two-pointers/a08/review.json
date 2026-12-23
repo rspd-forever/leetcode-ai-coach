@@ -1,0 +1,43 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 4,
+    "python": 3,
+    "communication": 2,
+    "testing": 0
+  },
+  "evidence": "运行 .venv/bin/python -m coach test 125 a08，19 项全部通过。覆盖两个官方示例、空输入、单字符、全标点、有效字符夹在标点中、大小写、重复字符及 200,000 字符规模。上一版失败的最小反例「...!?」现在预期 True、实际 True；200,000 个标点也预期 True、实际 True。以上用例由教练设计，未将其计作学习者自主测试。",
+  "time_complexity": "O(n)。左右指针只向中间移动，每个字符最多被检查常数次；allowed 固定包含 36 个字符，因此列表成员检查是 O(1)。",
+  "space_complexity": "O(1) 额外空间。allowed 的长度固定为 36，只保存常数个局部变量，不随输入长度增长。",
+  "strength": "左右指针跳过无效字符时加入边界保护，并在越过字符串端点时使用空字符串哨兵；这修复了全标点输入的越界，之前的短串及 200,000 长度边界回归均通过。",
+  "mistake": "当前测试未发现正确性问题。代码仍对字符串索引结果调用冗余的 str() 转换，可删去以简化字符处理。",
+  "next_change": "删去 str(s[i]) 和 str(s[j]) 中的冗余 str()，保留大小写及指针行为，然后重跑 a08 的 19 项测试确认结果不变。面试追问：当左右指针跳过标点后相遇或交错时，为什么可以直接判定剩余部分无需比较？",
+  "python_lesson": "Python 字符串索引 s[i] 已经产生长度为 1 的 str，因此可直接写 s[i].lower()；对字符再套 str() 不会增加类型保证。Doocs 参考实现用 str.isalnum() 判断有效字符，适合按题目定义过滤字母和数字。",
+  "comparison": "已读取 Doocs 的 Python 参考实现；其同样使用左右双指针，逐步跳过非字母数字字符并比较小写字符，时间 O(n)、额外空间 O(1)。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。灵茶精选索引未收录此题。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "style",
+        "points": 1,
+        "line": 12,
+        "reason": "字符串索引已经返回 str，str(s[i]) 和 str(s[j]) 是冗余转换；可直接调用 lower()。"
+      }
+    ],
+    "communication": {
+      "points": 9,
+      "reason": "此前说明「从两边开始，设置两个指针，直到重合」并指出本次修复边界问题；未说明跳过无效字符的不变量或复杂度。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "未记录学习者自行提出或运行的测试；19 项均为教练回归测试。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "本次新增 5 分钟，修复上一版全标点输入的越界后，19 项回归测试全部通过；本轮累计 23 分钟。"
+    }
+  },
+  "day": "2026-12-22",
+  "quality": 79,
+  "score": 61,
+  "solved": true
+}

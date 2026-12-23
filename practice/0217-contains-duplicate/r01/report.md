@@ -6,7 +6,9 @@
 
 ---
 
-## a03
+## 思路系列 s02 · 逐项维护已见集合 / Incremental Seen Set
+
+### a03
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -32,7 +34,7 @@
 
 2026-12-18 22:14:06-05:00 · 累计 3 分钟 · 0 次提示
 
-[代码快照](attempts/a03/solution.py) · [提交时的思路](attempts/a03/approach.md) · [test_solution.py](attempts/a03/test_solution.py) · [测试原始记录](attempts/a03/test-results.json)
+[代码快照](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/solution.py) · [提交时的思路](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/approach.md) · [test_solution.py](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/test_solution.py) · [测试原始记录](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-18 · 17/17 通过
 
@@ -78,8 +80,7 @@
 
 **🟠 问题与反例**　测试未发现正确性错误。可以给独立示例补充预期断言和一个无重复的对照用例。
 
-> [!TIP]
-> **下一步**　用 [1, 2, 3, 1] 和 [1, 2, 3] 写两个断言。面试追问：当重复出现在第二项时，两次提交分别读取了多少项？
+> **💡 下一步**　用 [1, 2, 3, 1] 和 [1, 2, 3] 写两个断言。面试追问：当重复出现在第二项时，两次提交分别读取了多少项？
 
 #### 复杂度与取舍
 
@@ -102,13 +103,15 @@
 
 ---
 
-## a02
+## 思路系列 s01 · 集合长度比较 / Set Conversion and Length Check
+
+### a02
 
 <details><summary>✅ 17/17 通过 · 答案 99/100 · 面试 87/100 · 测试与评审</summary>
 
 2026-12-18 20:40:21-05:00 · 累计 2 分钟 · 0 次提示
 
-[代码快照](attempts/a02/solution.py) · [提交时的思路](attempts/a02/approach.md) · [test_solution.py](attempts/a02/test_solution.py) · [测试原始记录](attempts/a02/test-results.json)
+[代码快照](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py) · [提交时的思路](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/approach.md) · [test_solution.py](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/test_solution.py) · [测试原始记录](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -122,7 +125,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L4](attempts/a02/solution.py#L4)|Python 风格|两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。|**−1**|
+|[L4](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py#L4)|Python 风格|两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 86.5 分（四舍五入为 87 分）</summary>
 
@@ -180,8 +183,7 @@
 
 **🟠 问题与反例**　当前用例未发现错误。第 4 行的 not 与相等比较可以合并为一次不等比较。
 
-> [!TIP]
-> **下一步**　自行构造一组有重复和一组无重复的输入，先预测再验证返回值和类型。追问：如果把 not 换成 ~，没有重复的输入会返回什么？
+> **💡 下一步**　自行构造一组有重复和一组无重复的输入，先预测再验证返回值和类型。追问：如果把 not 换成 ~，没有重复的输入会返回什么？
 
 #### 复杂度与取舍
 
@@ -202,15 +204,13 @@
 
 </details>
 
----
-
-## a01
+### a01
 
 <details><summary>✅ 17/17 通过 · 答案 99/100 · 面试 87/100 · 测试与评审</summary>
 
 2026-12-18 20:31:51-05:00 · 累计 2 分钟 · 0 次提示
 
-[代码快照](attempts/a01/solution.py) · [提交时的思路](attempts/a01/approach.md) · [test_solution.py](attempts/a01/test_solution.py) · [测试原始记录](attempts/a01/test-results.json)
+[代码快照](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py) · [提交时的思路](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/approach.md) · [test_solution.py](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/test_solution.py) · [测试原始记录](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -224,7 +224,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L4](attempts/a01/solution.py#L4)|Python 风格|第 4–7 行用两个分支返回布尔常量，判断本身已经产生布尔值，表达可以更直接。|**−1**|
+|[L4](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py#L4)|Python 风格|第 4–7 行用两个分支返回布尔常量，判断本身已经产生布尔值，表达可以更直接。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 86.5 分（四舍五入为 87 分）</summary>
 
@@ -282,8 +282,7 @@
 
 **🟠 问题与反例**　当前用例未发现正确性错误。提交说明尚未包含自主验证记录，也未解释临时集合的开销。
 
-> [!TIP]
-> **下一步**　自己选一组应返回 True 的输入和一组应返回 False 的输入，先写预期再运行并记录结果。面试追问：如果前两个数相同，你的实现还会读取剩余元素吗？为什么？
+> **💡 下一步**　自己选一组应返回 True 的输入和一组应返回 False 的输入，先写预期再运行并记录结果。面试追问：如果前两个数相同，你的实现还会读取剩余元素吗？为什么？
 
 #### 复杂度与取舍
 

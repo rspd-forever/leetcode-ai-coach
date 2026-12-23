@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "active": "s02",
+  "series": [
+    {
+      "id": "s01",
+      "title": "集合长度比较 / Set Conversion and Length Check",
+      "starts_at": "a01",
+      "directory": "s01-集合长度比较-set-conversion-and-length-check"
+    },
+    {
+      "id": "s02",
+      "title": "逐项维护已见集合 / Incremental Seen Set",
+      "starts_at": "a03",
+      "directory": "s02-逐项维护已见集合-incremental-seen-set"
+    }
+  ]
+}
