@@ -517,7 +517,8 @@ def _update_problem_index(folder, pid):
         legacy_scores = []
         for group in group_attempts(attempts):
             rows.extend([
-                f"#### {series_label(group['id'], group['title'])}", "",
+                f"#### {series_label(group['id'], group['title'])} · "
+                f"{len(group['attempts'])} 次尝试", "",
                 "|尝试|提交日期|累计用时|状态|最近测试|测试日期|时间复杂度|额外空间|🔵 答案质量|🟣 面试表现|",
                 "|---|---|---:|---|---|---|---|---|---:|---:|",
             ])
