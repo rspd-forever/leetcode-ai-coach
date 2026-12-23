@@ -2,9 +2,9 @@
 
 ## 2026-12-21 · #125 Valid Palindrome · Easy · r01
 
-日常练习 · 8 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
+日常练习 · 10 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)
 
-复习基准 · 首稿 42 → 当前 61 分
+复习基准 · 首稿 42 → 当前 60 分
 
 - 提示 · 逐个字符用 `ch.isalnum()` 判断。字母和数字返回 `True`，空格和标点返回 `False`。拿 `A-1!` 试试，哪些字符该留下？
 
@@ -163,6 +163,44 @@
 - **下一次修改**　删去 str(s[i]) 和 str(s[j]) 中的冗余 str()，保留大小写及指针行为，然后重跑 a08 的 19 项测试确认结果不变。面试追问：当左右指针跳过标点后相遇或交错时，为什么可以直接判定剩余部分无需比较？
 - **Python 笔记**　Python 字符串索引 s[i] 已经产生长度为 1 的 str，因此可直接写 s[i].lower()；对字符再套 str() 不会增加类型保证。Doocs 参考实现用 str.isalnum() 判断有效字符，适合按题目定义过滤字母和数字。
 - **参考比较**　已读取 Doocs 的 Python 参考实现；其同样使用左右双指针，逐步跳过非字母数字字符并比较小写字符，时间 O(n)、额外空间 O(1)。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。灵茶精选索引未收录此题。
+
+### a09 → v03 · 2026-12-22
+
+思路系列 s02 · 双指针 / Two Pointers · 33 分钟 · 提交成功 · 19/19 通过 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a09/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a09/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a09)
+
+答案 94/100 · 面试 67/100 · 复习基准 60/100
+
+五项评分（满分 4） · 正确 4 · 效率 3 · Python 3 · 表达 3 · 测试 0
+
+- **测试与证据**　执行 .venv/bin/python -m coach test 125 a09 --session r01，19 项通过，0 项失败、错误或跳过。覆盖官方示例、空串、全标点、单个有效字符、大小写、数字、重复字符及 200,000 字符规模。前版失败的「...!?」现在预期 True、实际 True；最大规模回文预期 True、实际 True。19 项均为教练设计，不计入自主测试。
+- **时间复杂度**　O(n)。列表推导式完整扫描输入一次；双指针最多比较过滤后列表的一半，最坏仍为 O(n)。
+- **空间复杂度**　O(n) 额外空间。ss 保存所有字母数字字符，最坏情况下长度为 n；与直接在原字符串上移动指针的 O(1) 额外空间不同。
+- **做得好的地方**　使用内置 isalnum 判断题目定义的有效字符，并统一转成小写后比较；双指针在不匹配时可提前返回。全标点、大小写混合及 200,000 字符用例均通过。
+- **失误与边界**　当前测试未发现正确性问题。先构造 ss 再比较使额外空间升为 O(n)；此外 str(ch) 是冗余转换，str.isalnum(ch) 也不如 ch.isalnum() 直观。
+- **下一次修改**　删去字符上冗余的 str() 转换，保持判定结果不变，并重跑这 19 项测试。随后对照 a08 解释两版的额外空间差异。
+- **Python 笔记**　遍历字符串时 ch 已经是长度为 1 的 str，可以直接调用 ch.isalnum() 和 ch.lower()；str(ch) 不会提供额外类型保证。列表推导式会为保留下来的字符分配 O(n) 空间。
+- **参考比较**　已读取此前核对过的 Doocs Python 参考实现：它在原字符串上用双指针跳过非字母数字字符，时间 O(n)、额外空间 O(1)。本版先构造过滤列表再用双指针，逻辑直观但额外空间为 O(n)。灵茶精选索引未收录此题。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+### a10 → v04 · 2026-12-22
+
+思路系列 s02 · 双指针 / Two Pointers · 38 分钟 · 提交成功 · 23/23 通过 · 有辅助或反馈 · 3 次提示
+
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a10/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a10/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a10)
+
+答案 99/100 · 面试 69/100 · 复习基准 60/100
+
+五项评分（满分 4） · 正确 4 · 效率 3 · Python 3 · 表达 3 · 测试 0
+
+- **测试与证据**　执行 .venv/bin/python -m coach test 125 a10，23 项通过、0 失败/错误/跳过，包含官方样例、空串、全标点、单个有效字符、大小写、数字、中心标点交叉及 200,000 字符输入。边界例「!!!a!!!」预期 True、实际 True；规模例 200,000 个相同字母预期 True、实际 True，首尾不匹配规模例预期 False、实际 False。测试均为教练补充。提交说明称按需处理以节省空间和时间；空间改进可由代码证明，实际速度改进尚未基准验证。
+- **时间复杂度**　O(n)。i 只递增、j 只递减；两段跳过逻辑与外层比较合计至多扫描输入的线性次数，每个指针最多经过字符串长度数量级的字符。ASCII 输入下每次 isalnum/lower 操作为常数时间。相比 a09，渐进时间仍为 O(n)，不能仅凭本次测试断言实际更快。
+- **空间复杂度**　O(1) 额外空间。只保存 i、j 和当前两侧的单字符临时值，不创建随输入长度增长的过滤列表；与 a09 的 O(n) 字符列表相比，渐进额外空间降低。
+- **做得好的地方**　双指针直接扫描原字符串，按需跳过非字母数字字符，并在比较时统一大小写；避免了 a09 保存所有有效字符的 O(n) 额外列表。23 项回归测试全部通过。
+- **失误与边界**　当前测试未发现正确性问题。时间复杂度仍是 O(n)，因此「节省时间」尚未得到证明；此外，str(s[i]) 和 str(s[j]) 是冗余转换。
+- **下一次修改**　移除索引字符上的冗余 str() 转换，保留现有算法并重跑 23 项测试；若要声称实际更快，再用相同输入对 a09 和 a10 做多轮 timeit 对比。
+- **Python 笔记**　字符串按索引取得的值已经是长度为 1 的 str，因此可直接使用该值的 .lower() 和 .isalnum()；str(value) 不会增加类型保证。
+- **参考比较**　已读取 Doocs 在固定提交 e09a3288d01f3a7b8bbb2f5e89246844d760ce6a 的 Python 实现：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。参考解也在原字符串上使用双指针，跳过非字母数字字符并忽略大小写，时间 O(n)、额外空间 O(1)；a10 达到相同渐进界。灵茶精选索引未收录此题。
 
 [Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome)
 

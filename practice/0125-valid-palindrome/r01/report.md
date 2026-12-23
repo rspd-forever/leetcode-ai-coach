@@ -2,13 +2,230 @@
 
 **🟢 Easy** · 双指针
 
-[返回本轮总览](../README.md#round-1) · [a08 → v02](#a08) · [a07](#a07) · [a06](#a06) · [a05](#a05) · [a04](#a04) · [a03](#a03) · [a02 → v01](#a02) · [a01](#a01)
+[返回本轮总览](../README.md#round-1) · [a10 → v04](#a10) · [a09 → v03](#a09) · [a08 → v02](#a08) · [a07](#a07) · [a06](#a06) · [a05](#a05) · [a04](#a04) · [a03](#a03) · [a02 → v01](#a02) · [a01](#a01)
 
 ---
 
 ## 思路系列 s02 · 双指针 / Two Pointers
 
+### a10
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **99 / 100** | **69 / 100** | ✅ **23/23 通过** |
+
+**算法 80/80**　正确性 40/40 · 时间 25/25 · 空间 15/15
+
+**实现 19/20**　代码质量 10/10 · Python 风格 9/10
+
+#### 🟠 答案扣分明细 · 共 1 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L6](attempts/s02-two-pointers/a10/solution.py#L6)|Python 风格|字符串索引已经返回 str，str(s[i]) 是冗余转换；直接调用字符串方法更清晰。|**−1**|
+
+<details><summary>🟣 面试分怎么算 · 68.5 分（四舍五入为 69 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|49.5/50|答案分 × 50%|
+|独立性|5/20|3 次提示，辅助只在本项计入|
+|表达|10/15|说明了在原字符串上按需跳过无效字符，不再构造过滤列表；但没有说明指针不变量、O(n) 时间和 O(1) 额外空间的推导，并把实际时间节省写成预期。|
+|自主测试|0/10|本次 23 项测试均由教练补充，学习者没有记录自主提出并验证的用例，因此不计自主测试分。|
+|时间管理|4/5|本次新增 5 分钟，累计 38 分钟；测试全部通过。实际运行速度未做同输入基准对比，不据此确认速度提升。|
+
+</details>
+
+<details><summary>✅ 23/23 通过 · 答案 99/100 · 面试 69/100 · 测试与评审</summary>
+
+2026-12-22 22:51:54-05:00 · 累计 38 分钟 · 3 次提示
+
+[代码快照](attempts/s02-two-pointers/a10/solution.py) · [提交时的思路](attempts/s02-two-pointers/a10/approach.md) · [test_solution.py](attempts/s02-two-pointers/a10/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a10/test-results.json)
+
+### ✅ 第 1 次测试 · 2026-12-22 · 23/23 通过
+
+<details><summary>查看全部 23 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|example palindrome|'A man, a plan, a canal: Panama'|True|True|0.029 s|✅ 通过|
+|example not palindr…|'race a car'|False|False|0.027 s|✅ 通过|
+|empty|''|True|True|0.029 s|✅ 通过|
+|single uppercase|'Z'|True|True|0.027 s|✅ 通过|
+|punctuation only|'...!?'|True|True|0.028 s|✅ 通过|
+|one valid character|'!!!a!!!'|True|True|0.029 s|✅ 通过|
+|punctuated palindro…|'!!!aba!!!'|True|True|0.029 s|✅ 通过|
+|matching characters…|'a!!!a'|True|True|0.029 s|✅ 通过|
+|mismatching charact…|'a!!!b'|False|False|0.028 s|✅ 通过|
+|ignore case|'a-A'|True|True|0.029 s|✅ 通过|
+|uppercase and digit|'A1'|False|False|0.029 s|✅ 通过|
+|distinct uppercase|'AB'|False|False|0.028 s|✅ 通过|
+|mixed case palindro…|'Aba'|True|True|0.027 s|✅ 通过|
+|numeric palindrome|'12-21'|True|True|0.027 s|✅ 通过|
+|letter and digit|'0p'|False|False|0.026 s|✅ 通过|
+|repeated letter|'z.Z.z'|True|True|0.027 s|✅ 通过|
+|middle punctuation …|'a!!a'|True|True|0.028 s|✅ 通过|
+|middle punctuation …|'ab!!ba'|True|True|0.027 s|✅ 通过|
+|alternating letters…|'a!b!b!a'|True|True|0.026 s|✅ 通过|
+|punctuation between…|'!a.b!'|False|False|0.028 s|✅ 通过|
+|limit punctuation o…|'!!!!!!!!'…'!!!!!!!!', length 200000|True|True|0.061 s|✅ 通过|
+|limit palindrome|'aaaaaaaa'…'aaaaaaaa', length 200000|True|True|0.042 s|✅ 通过|
+|limit mismatch|'aaaaaaaa'…'aaaaaaaB', length 200000|False|False|0.030 s|✅ 通过|
+
+运行命令　<code>python -m coach test 125 a10</code>
+
+</details>
+
+<details><summary>原评分 · 用于复习安排</summary>
+
+### 📊 原评分 · 60/100 · 2026-12-22
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟢 **4/4**|🔵 **3/4**|🔵 **3/4**|🔵 **3/4**|🔴 **0/4**|
+
+辅助扣分前的质量分为 78/100。
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　双指针直接扫描原字符串，按需跳过非字母数字字符，并在比较时统一大小写；避免了 a09 保存所有有效字符的 O(n) 额外列表。23 项回归测试全部通过。
+
+**🟠 问题与反例**　当前测试未发现正确性问题。时间复杂度仍是 O(n)，因此「节省时间」尚未得到证明；此外，str(s[i]) 和 str(s[j]) 是冗余转换。
+
+> **💡 下一步**　移除索引字符上的冗余 str() 转换，保留现有算法并重跑 23 项测试；若要声称实际更快，再用相同输入对 a09 和 a10 做多轮 timeit 对比。
+
+#### 复杂度与取舍
+
+**时间复杂度**　O(n)。i 只递增、j 只递减；两段跳过逻辑与外层比较合计至多扫描输入的线性次数，每个指针最多经过字符串长度数量级的字符。ASCII 输入下每次 isalnum/lower 操作为常数时间。相比 a09，渐进时间仍为 O(n)，不能仅凭本次测试断言实际更快。
+
+**空间复杂度**　O(1) 额外空间。只保存 i、j 和当前两侧的单字符临时值，不创建随输入长度增长的过滤列表；与 a09 的 O(n) 字符列表相比，渐进额外空间降低。
+
+**参考与取舍**　已读取 Doocs 在固定提交 e09a3288d01f3a7b8bbb2f5e89246844d760ce6a 的 Python 实现：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。参考解也在原字符串上使用双指针，跳过非字母数字字符并忽略大小写，时间 O(n)、额外空间 O(1)；a10 达到相同渐进界。灵茶精选索引未收录此题。
+
+> [!NOTE]
+> **Python 笔记**　字符串按索引取得的值已经是长度为 1 的 str，因此可直接使用该值的 .lower() 和 .isalnum()；str(value) 不会增加类型保证。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+执行 .venv/bin/python -m coach test 125 a10，23 项通过、0 失败/错误/跳过，包含官方样例、空串、全标点、单个有效字符、大小写、数字、中心标点交叉及 200,000 字符输入。边界例「!!!a!!!」预期 True、实际 True；规模例 200,000 个相同字母预期 True、实际 True，首尾不匹配规模例预期 False、实际 False。测试均为教练补充。提交说明称按需处理以节省空间和时间；空间改进可由代码证明，实际速度改进尚未基准验证。
+
+</details>
+
+</details>
+
+### a09
+
+<details><summary>✅ 19/19 通过 · 答案 94/100 · 面试 67/100 · 测试与评审</summary>
+
+2026-12-22 21:56:59-05:00 · 累计 33 分钟 · 3 次提示
+
+[代码快照](attempts/s02-two-pointers/a09/solution.py) · [提交时的思路](attempts/s02-two-pointers/a09/approach.md) · [test_solution.py](attempts/s02-two-pointers/a09/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a09/test-results.json)
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **94 / 100** | **67 / 100** | ✅ **19/19 通过** |
+
+**算法 75/80**　正确性 40/40 · 时间 25/25 · 空间 10/15
+
+**实现 19/20**　代码质量 10/10 · Python 风格 9/10
+
+#### 🟠 答案扣分明细 · 共 6 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L4](attempts/s02-two-pointers/a09/solution.py#L4)|空间效率|过滤列表 ss 在最坏情况下保存 n 个有效字符，额外空间为 O(n)；相比 a08 直接扫描原字符串的 O(1) 空间有所退化。|**−5**|
+|[L4](attempts/s02-two-pointers/a09/solution.py#L4)|Python 风格|字符串迭代得到的已经是单字符 str，str(ch) 是冗余转换；直接使用 ch.isalnum() 也更符合 Python 惯用写法。|**−1**|
+
+<details><summary>🟣 面试分怎么算 · 67 分（四舍五入为 67 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|47/50|答案分 × 50%|
+|独立性|5/20|3 次提示，辅助只在本项计入|
+|表达|11/15|说明了用 isalnum 替代手写白名单并保留两端指针思路，但没有解释先构造过滤列表的原因、额外空间或循环不变量。|
+|自主测试|0/10|19 项测试均由教练补充；没有记录学习者自行提出或运行的测试，因此不计自主测试分。|
+|时间管理|4/5|本次新增用时 10 分钟，本轮累计 33 分钟；改进后 19 项回归测试全部通过。|
+
+</details>
+
+### ✅ 第 1 次测试 · 2026-12-22 · 19/19 通过
+
+<details><summary>查看全部 19 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|example palindrome|'A man, a plan, a canal: Panama'|True|True|0.029 s|✅ 通过|
+|example not palindr…|'race a car'|False|False|0.027 s|✅ 通过|
+|empty|''|True|True|0.027 s|✅ 通过|
+|single uppercase|'Z'|True|True|0.029 s|✅ 通过|
+|punctuation only|'...!?'|True|True|0.027 s|✅ 通过|
+|one valid character|'!!!a!!!'|True|True|0.028 s|✅ 通过|
+|punctuated palindro…|'!!!aba!!!'|True|True|0.028 s|✅ 通过|
+|matching characters…|'a!!!a'|True|True|0.027 s|✅ 通过|
+|mismatching charact…|'a!!!b'|False|False|0.028 s|✅ 通过|
+|ignore case|'a-A'|True|True|0.030 s|✅ 通过|
+|uppercase and digit|'A1'|False|False|0.028 s|✅ 通过|
+|distinct uppercase|'AB'|False|False|0.026 s|✅ 通过|
+|mixed case palindro…|'Aba'|True|True|0.027 s|✅ 通过|
+|numeric palindrome|'12-21'|True|True|0.028 s|✅ 通过|
+|letter and digit|'0p'|False|False|0.029 s|✅ 通过|
+|repeated letter|'z.Z.z'|True|True|0.028 s|✅ 通过|
+|limit filtered empty|'!!!!!!!!'…'!!!!!!!!', length 200000|True|True|0.034 s|✅ 通过|
+|limit palindrome|'aaaaaaaa'…'aaaaaaaa', length 200000|True|True|0.044 s|✅ 通过|
+|limit mismatch|'aaaaaaaa'…'aaaaaaaB', length 200000|False|False|0.041 s|✅ 通过|
+
+运行命令　<code>python -m coach test 125 a09</code>
+
+</details>
+
+<details><summary>原评分 · 用于复习安排</summary>
+
+### 📊 原评分 · 60/100 · 2026-12-22
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟢 **4/4**|🔵 **3/4**|🔵 **3/4**|🔵 **3/4**|🔴 **0/4**|
+
+辅助扣分前的质量分为 78/100。
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　使用内置 isalnum 判断题目定义的有效字符，并统一转成小写后比较；双指针在不匹配时可提前返回。全标点、大小写混合及 200,000 字符用例均通过。
+
+**🟠 问题与反例**　当前测试未发现正确性问题。先构造 ss 再比较使额外空间升为 O(n)；此外 str(ch) 是冗余转换，str.isalnum(ch) 也不如 ch.isalnum() 直观。
+
+> **💡 下一步**　删去字符上冗余的 str() 转换，保持判定结果不变，并重跑这 19 项测试。随后对照 a08 解释两版的额外空间差异。
+
+#### 复杂度与取舍
+
+**时间复杂度**　O(n)。列表推导式完整扫描输入一次；双指针最多比较过滤后列表的一半，最坏仍为 O(n)。
+
+**空间复杂度**　O(n) 额外空间。ss 保存所有字母数字字符，最坏情况下长度为 n；与直接在原字符串上移动指针的 O(1) 额外空间不同。
+
+**参考与取舍**　已读取此前核对过的 Doocs Python 参考实现：它在原字符串上用双指针跳过非字母数字字符，时间 O(n)、额外空间 O(1)。本版先构造过滤列表再用双指针，逻辑直观但额外空间为 O(n)。灵茶精选索引未收录此题。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py
+
+> [!NOTE]
+> **Python 笔记**　遍历字符串时 ch 已经是长度为 1 的 str，可以直接调用 ch.isalnum() 和 ch.lower()；str(ch) 不会提供额外类型保证。列表推导式会为保留下来的字符分配 O(n) 空间。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+执行 .venv/bin/python -m coach test 125 a09 --session r01，19 项通过，0 项失败、错误或跳过。覆盖官方示例、空串、全标点、单个有效字符、大小写、数字、重复字符及 200,000 字符规模。前版失败的「...!?」现在预期 True、实际 True；最大规模回文预期 True、实际 True。19 项均为教练设计，不计入自主测试。
+
+</details>
+
+</details>
+
 ### a08
+
+<details><summary>✅ 19/19 通过 · 答案 99/100 · 面试 69/100 · 测试与评审</summary>
+
+2026-12-22 16:22:32-05:00 · 累计 23 分钟 · 3 次提示
+
+[代码快照](attempts/s02-two-pointers/a08/solution.py) · [提交时的思路](attempts/s02-two-pointers/a08/approach.md) · [test_solution.py](attempts/s02-two-pointers/a08/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a08/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -35,12 +252,6 @@
 |时间管理|5/5|本次新增 5 分钟，修复上一版全标点输入的越界后，19 项回归测试全部通过；本轮累计 23 分钟。|
 
 </details>
-
-<details><summary>✅ 19/19 通过 · 答案 99/100 · 面试 69/100 · 测试与评审</summary>
-
-2026-12-22 16:22:32-05:00 · 累计 23 分钟 · 3 次提示
-
-[代码快照](attempts/s02-two-pointers/a08/solution.py) · [提交时的思路](attempts/s02-two-pointers/a08/approach.md) · [test_solution.py](attempts/s02-two-pointers/a08/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a08/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-22 · 19/19 通过
 

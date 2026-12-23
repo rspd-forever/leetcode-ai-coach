@@ -1,20 +1,29 @@
-# Coach: Round r01, Attempt a02, Version v01; Submitted 2026-12-21 22:00:14-05:00; Active 7 min; Status: successful
+# Coach: Round r01, Attempt a10, Version v04; Submitted 2026-12-22 22:51:54-05:00; Active 38 min; Status: successful
 # Write your approach and Python implementation here.
 class Solution():
     def isPalindrome(self, s: str) -> bool:
-        allowed = [
-            "a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
-            "k", "l", "m", "n", "o", "p", "q", "r", "s", "t",
-            "u", "v", "w", "x", "y", "z",
-            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-        ]
-        d1 = []
-        for x in s:
-            if (str(x).lower()) in allowed:
-                d1.append(str(x).lower())
+        i, j = 0, len(s) - 1
+        while i < j:
+            x = str(s[i]).lower()
+            y = str(s[j]).lower()
+            while not str.isalnum(x) and (i < len(s)):
+                i += 1
+                x = str(s[i]).lower() if i < len(s) else ''
+            while not str.isalnum(y) and (j >= 0):
+                j -= 1
+                y = str(s[j]).lower() if j >= 0 else ''
+            if x != y:
+                return False
+            i += 1
+            j -= 1
+        return True
 
-        d2 = d1[::-1]
-        if d1 == d2:
-            return True
-        else:
-            return False
+
+if __name__ == '__main__':
+    print(Solution().isPalindrome(s='.aba'))
+
+
+
+
+
+        

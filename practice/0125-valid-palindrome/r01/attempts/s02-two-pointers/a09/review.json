@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 3,
+    "python": 3,
+    "communication": 3,
+    "testing": 0
+  },
+  "evidence": "执行 .venv/bin/python -m coach test 125 a09 --session r01，19 项通过，0 项失败、错误或跳过。覆盖官方示例、空串、全标点、单个有效字符、大小写、数字、重复字符及 200,000 字符规模。前版失败的「...!?」现在预期 True、实际 True；最大规模回文预期 True、实际 True。19 项均为教练设计，不计入自主测试。",
+  "time_complexity": "O(n)。列表推导式完整扫描输入一次；双指针最多比较过滤后列表的一半，最坏仍为 O(n)。",
+  "space_complexity": "O(n) 额外空间。ss 保存所有字母数字字符，最坏情况下长度为 n；与直接在原字符串上移动指针的 O(1) 额外空间不同。",
+  "strength": "使用内置 isalnum 判断题目定义的有效字符，并统一转成小写后比较；双指针在不匹配时可提前返回。全标点、大小写混合及 200,000 字符用例均通过。",
+  "mistake": "当前测试未发现正确性问题。先构造 ss 再比较使额外空间升为 O(n)；此外 str(ch) 是冗余转换，str.isalnum(ch) 也不如 ch.isalnum() 直观。",
+  "next_change": "删去字符上冗余的 str() 转换，保持判定结果不变，并重跑这 19 项测试。随后对照 a08 解释两版的额外空间差异。",
+  "python_lesson": "遍历字符串时 ch 已经是长度为 1 的 str，可以直接调用 ch.isalnum() 和 ch.lower()；str(ch) 不会提供额外类型保证。列表推导式会为保留下来的字符分配 O(n) 空间。",
+  "comparison": "已读取此前核对过的 Doocs Python 参考实现：它在原字符串上用双指针跳过非字母数字字符，时间 O(n)、额外空间 O(1)。本版先构造过滤列表再用双指针，逻辑直观但额外空间为 O(n)。灵茶精选索引未收录此题。参考：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "space",
+        "points": 5,
+        "line": 4,
+        "reason": "过滤列表 ss 在最坏情况下保存 n 个有效字符，额外空间为 O(n)；相比 a08 直接扫描原字符串的 O(1) 空间有所退化。"
+      },
+      {
+        "category": "style",
+        "points": 1,
+        "line": 4,
+        "reason": "字符串迭代得到的已经是单字符 str，str(ch) 是冗余转换；直接使用 ch.isalnum() 也更符合 Python 惯用写法。"
+      }
+    ],
+    "communication": {
+      "points": 11,
+      "reason": "说明了用 isalnum 替代手写白名单并保留两端指针思路，但没有解释先构造过滤列表的原因、额外空间或循环不变量。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "19 项测试均由教练补充；没有记录学习者自行提出或运行的测试，因此不计自主测试分。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次新增用时 10 分钟，本轮累计 33 分钟；改进后 19 项回归测试全部通过。"
+    }
+  },
+  "day": "2026-12-22",
+  "quality": 78,
+  "score": 60,
+  "solved": true
+}

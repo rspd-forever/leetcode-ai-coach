@@ -1,0 +1,43 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 3,
+    "python": 3,
+    "communication": 3,
+    "testing": 0
+  },
+  "evidence": "执行 .venv/bin/python -m coach test 125 a10，23 项通过、0 失败/错误/跳过，包含官方样例、空串、全标点、单个有效字符、大小写、数字、中心标点交叉及 200,000 字符输入。边界例「!!!a!!!」预期 True、实际 True；规模例 200,000 个相同字母预期 True、实际 True，首尾不匹配规模例预期 False、实际 False。测试均为教练补充。提交说明称按需处理以节省空间和时间；空间改进可由代码证明，实际速度改进尚未基准验证。",
+  "time_complexity": "O(n)。i 只递增、j 只递减；两段跳过逻辑与外层比较合计至多扫描输入的线性次数，每个指针最多经过字符串长度数量级的字符。ASCII 输入下每次 isalnum/lower 操作为常数时间。相比 a09，渐进时间仍为 O(n)，不能仅凭本次测试断言实际更快。",
+  "space_complexity": "O(1) 额外空间。只保存 i、j 和当前两侧的单字符临时值，不创建随输入长度增长的过滤列表；与 a09 的 O(n) 字符列表相比，渐进额外空间降低。",
+  "strength": "双指针直接扫描原字符串，按需跳过非字母数字字符，并在比较时统一大小写；避免了 a09 保存所有有效字符的 O(n) 额外列表。23 项回归测试全部通过。",
+  "mistake": "当前测试未发现正确性问题。时间复杂度仍是 O(n)，因此「节省时间」尚未得到证明；此外，str(s[i]) 和 str(s[j]) 是冗余转换。",
+  "next_change": "移除索引字符上的冗余 str() 转换，保留现有算法并重跑 23 项测试；若要声称实际更快，再用相同输入对 a09 和 a10 做多轮 timeit 对比。",
+  "python_lesson": "字符串按索引取得的值已经是长度为 1 的 str，因此可直接使用该值的 .lower() 和 .isalnum()；str(value) 不会增加类型保证。",
+  "comparison": "已读取 Doocs 在固定提交 e09a3288d01f3a7b8bbb2f5e89246844d760ce6a 的 Python 实现：https://raw.githubusercontent.com/doocs/leetcode/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0125.Valid%20Palindrome/Solution.py。参考解也在原字符串上使用双指针，跳过非字母数字字符并忽略大小写，时间 O(n)、额外空间 O(1)；a10 达到相同渐进界。灵茶精选索引未收录此题。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "style",
+        "points": 1,
+        "line": 6,
+        "reason": "字符串索引已经返回 str，str(s[i]) 是冗余转换；直接调用字符串方法更清晰。"
+      }
+    ],
+    "communication": {
+      "points": 10,
+      "reason": "说明了在原字符串上按需跳过无效字符，不再构造过滤列表；但没有说明指针不变量、O(n) 时间和 O(1) 额外空间的推导，并把实际时间节省写成预期。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "本次 23 项测试均由教练补充，学习者没有记录自主提出并验证的用例，因此不计自主测试分。"
+    },
+    "timing": {
+      "points": 4,
+      "reason": "本次新增 5 分钟，累计 38 分钟；测试全部通过。实际运行速度未做同输入基准对比，不据此确认速度提升。"
+    }
+  },
+  "day": "2026-12-22",
+  "quality": 78,
+  "score": 60,
+  "solved": true
+}
