@@ -83,6 +83,18 @@ python -m coach report
 
 `test` 会运行指定快照目录里的 `test_*.py`，把结果写进版本记录和答题卡；需先安装开发依赖。评审 JSON 格式见教练手册。用 `start ID --mock` 开始模拟。顶层 `--root PATH` 和 `--date YYYY-MM-DD` 须放在子命令之前，可用于独立示例目录或复现某日推荐。
 
+## 单次函数调用计时
+
+想快速查看某个解法的一次运行时间时，在本地 `work.py` 的演示代码中使用：
+
+```python
+from coach.timing import timer
+
+print(timer(Solution().isPalindrome, s="...!?"))
+```
+
+`timer` 会打印运行时间（毫秒），并返回函数原本的结果，所以外层 `print` 仍会显示答案。它只测这一次函数调用；正式提交到 LeetCode 时不要依赖这个本地辅助模块，也不要把它当作练习用时。
+
 运行 `python -m coach migrate` 可以将旧版日期目录改为轮次编号、把旧的 `archive/` 迁到 `attempts/`、将平铺快照迁入对应思路文件夹、把旧系列目录名迁为 ASCII 英文 slug 或 `sNN`，并将旧轮次索引合并到题目的 `README.md`。迁移只移动快照目录，不改写其中的代码或思路。旧索引中的手写内容保存在该轮的 `notes.md`。缺失的提交日期显示为「提交日期未记录」。
 
 ## 数据和代码在哪里
