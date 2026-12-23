@@ -106,6 +106,56 @@ def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
     assert f'data-started-on="{DAY}" data-submission-dates="{submit_day}"' in page
     assert f'data-started-on="{submit_day}" data-submission-dates=""' in page
     assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
+    assert "失败、错误、跳过和待测记录不会显示" in page
+
+
+def test_dashboard_compares_only_latest_successful_attempts_by_approach(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    work = folder / "work.py"
+    work.write_text("value = 0\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 5) == 0
+    (attempt_folder(folder, "a01") / "test_solution.py").write_text(
+        "from solution import value\n\ndef test_value():\n    assert value == 1\n"
+    )
+    assert call(tmp_path, "test", 1, "a01") == 1
+
+    work.write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 7) == 0
+    (attempt_folder(folder, "a02") / "test_solution.py").write_text(
+        "from solution import value\n\ndef test_value():\n    assert value == 1\n"
+    )
+    assert call(tmp_path, "test", 1, "a02") == 0
+    assert call(tmp_path, "series", 1, "双指针 / Two Pointers") == 0
+
+    work.write_text("value = 2\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 9) == 0
+    (attempt_folder(folder, "a03") / "test_solution.py").write_text(
+        "from solution import value\n\ndef test_value():\n    assert value == 2\n"
+    )
+    assert call(tmp_path, "test", 1, "a03") == 0
+    for attempt, time, space in (
+        ("a01", "O(n)", "O(n)"),
+        ("a02", "O(1)", "O(1)"),
+        ("a03", "O(n)", "O(1)"),
+    ):
+        feedback = {
+            "scores": dict.fromkeys(journal.WEIGHTS, 3),
+            **{field: "已验证" for field in journal.TEXT_FIELDS},
+            "time_complexity": time,
+            "space_complexity": space,
+        }
+        journal.assess(folder, attempt, feedback, DAY)
+
+    assert call(tmp_path, "report") == 0
+    page = (tmp_path / "progress/index.html").read_text()
+    section = page.split('<section class="panel" id="accepted">', 1)[1].split("</section>", 1)[0]
+    assert "a01" not in section
+    assert "a02 → v01" in section and "a03 → v02" in section
+    assert "初始思路" in section and "双指针 / Two Pointers" in section
+    assert "O(1)" in section and "O(n)" in section
+    assert "1/1 通过" in section
+    assert "最近一次本地回归测试全部通过" in section
 
 
 def test_clean_start_and_spoiler_gate(tmp_path, capsys):

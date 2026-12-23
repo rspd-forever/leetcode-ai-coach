@@ -29,6 +29,8 @@ python -m coach today
 
 双击 `progress/index.html` 打开面板，可以查看今天练什么，并按日期查看开题和提交。逐次得分、测试和评审集中在 [成长档案](progress/growth.md)。练习后刷新页面即可看到更新。
 
+面板中的 **已通过解法对比 · Accepted** 按题目和思路系列列出最近一次本地回归测试全部通过的快照，并展示通过数、复杂度、评分和代码入口；失败、错误、跳过及待测尝试不显示。这里的 Accepted 指本地测试状态，不代表 LeetCode 在线判题结果。
+
 ## 一轮练习怎么进行
 
 日常练习先运行 `git switch practice`。首次使用且没有既有记录时，用 `git switch -c practice main` 创建本地练习分支。所有题的草稿、提交、评审和进度都保存在这里。用 `python -m coach today` 选题，用 `python -m coach report` 刷新进度面板。
