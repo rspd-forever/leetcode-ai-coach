@@ -91,6 +91,27 @@ def migrate(root):
     return moved
 
 
+def _safe_session_path(folder, path):
+    root = Path(os.path.abspath(folder))
+    target = Path(os.path.abspath(path))
+    if root.is_symlink():
+        raise ValueError(f"练习目录不能是符号链接：{root}")
+    try:
+        relative = target.relative_to(root)
+    except ValueError as error:
+        raise ValueError(f"路径超出练习目录：{path}") from error
+    current = root
+    for part in relative.parts:
+        current /= part
+        if current.is_symlink():
+            raise ValueError(f"无法操作符号链接：{current}")
+    try:
+        target.resolve().relative_to(root.resolve())
+    except ValueError as error:
+        raise ValueError(f"路径超出练习目录：{path}") from error
+    return target
+
+
 def _validate_legacy_merge(source, target):
     if source.is_symlink() or target.is_symlink():
         raise ValueError(f"无法迁移符号链接：{source} 或 {target}")
@@ -117,6 +138,8 @@ def migrate_attempts(folder):
     moved = []
     legacy = folder / "archive"
     attempts_dir = folder / "attempts"
+    _safe_session_path(folder, legacy)
+    _safe_session_path(folder, attempts_dir)
     if legacy.is_dir():
         if not attempts_dir.exists():
             legacy.rename(attempts_dir)
@@ -137,6 +160,8 @@ def migrate_attempts(folder):
         if old.parent != folder:
             continue
         target = attempts_dir / f"a{old.name[1:]}"
+        old = _safe_session_path(folder, old)
+        target = _safe_session_path(folder, target)
         if target.exists():
             raise ValueError(f"无法迁移 {old.name}：{target.name} 已存在")
         results = old / "test-results.json"
@@ -172,6 +197,8 @@ def migrate_attempts(folder):
             continue
         old = folder / attempt["directory"]
         target = attempts_dir / series["directory"] / attempt["name"]
+        old = _safe_session_path(folder, old)
+        target = _safe_session_path(folder, target)
         if old == target:
             continue
         if target.exists() or target.is_symlink():
@@ -352,6 +379,7 @@ def load_session(folder, through=None):
     ]
     paths.extend(attempts_folder.glob("*/[av][0-9]*/submission.json"))
     paths.extend((folder / "archive").glob("*/[av][0-9]*/submission.json"))
+    paths = [path for path in paths if re.fullmatch(r"[av]\d+", path.parent.name)]
     if len({int(path.parent.name[1:]) for path in paths}) != len(paths):
         raise ValueError(f"{folder} 中有重复的尝试编号")
     for path in sorted(paths, key=lambda p: int(p.parent.name[1:])):
@@ -729,6 +757,7 @@ def _draft_parts(source):
 
 
 def submit(folder, minutes, day, *, submitted_at=None):
+    _safe_session_path(folder, folder)
     migrate_attempts(folder)
     work = folder / "work.py"
     draft = work.read_bytes()
@@ -793,6 +822,7 @@ def submit(folder, minutes, day, *, submitted_at=None):
             item for item in series_data["series"] if item["id"] == series_data["active"]
         )
         target = folder / "attempts" / active_series["directory"] / name
+        target = _safe_session_path(folder, target)
         target.parent.mkdir(parents=True, exist_ok=True)
         staged.rename(target)
     return _finish_submission(folder, work, draft, header, body, metadata)

@@ -287,6 +287,57 @@ def test_approach_series_group_attempts_and_start_new_series(tmp_path):
     }
 
 
+def test_load_session_ignores_non_numeric_attempt_directory_suffix(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 125) == 0
+    folder = tmp_path / "practice/0125-valid-palindrome/r01"
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 125, "--minutes", 5) == 0
+
+    backup = attempt_folder(folder, "a01").parent / "a01-backup"
+    backup.mkdir()
+    (backup / "submission.json").write_text("{}\n")
+
+    assert [attempt["name"] for attempt in journal.load_session(folder)["versions"]] == ["a01"]
+
+
+def test_submit_rejects_symlinked_series_directory(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 125) == 0
+    folder = tmp_path / "practice/0125-valid-palindrome/r01"
+    series = journal.start_series(folder, "双指针 / Two Pointers")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (folder / "attempts").mkdir()
+    (folder / "attempts" / series["directory"]).symlink_to(outside, target_is_directory=True)
+    (folder / "work.py").write_text("value = 1\n")
+
+    with pytest.raises(ValueError, match="符号链接"):
+        journal.submit(folder, 5, DAY)
+
+    assert not list(outside.iterdir())
+
+
+def test_migrate_attempts_rejects_symlinked_attempts_directory(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 125) == 0
+    folder = tmp_path / "practice/0125-valid-palindrome/r01"
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 125, "--minutes", 5) == 0
+
+    attempt = attempt_folder(folder, "a01")
+    legacy = folder / "a01"
+    attempt.rename(legacy)
+    attempt.parent.rmdir()
+    (folder / "attempts").rmdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (folder / "attempts").symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="符号链接"):
+        journal.migrate_attempts(folder)
+
+    assert (legacy / "solution.py").is_file()
+    assert not list(outside.iterdir())
+
+
 def test_legacy_attempts_can_be_grouped_without_changing_snapshots(tmp_path):
     assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
     folder = tmp_path / "practice/0001-two-sum/r01"
