@@ -54,7 +54,7 @@ def test_all_branches_uses_local_history_without_changing_the_checkout(tmp_path,
     assert call(tmp_path, "report", "--all-branches") == 0
     page = Path(capsys.readouterr().out.strip())
     assert page.is_file()
-    snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/archive/s01-初始思路/a01/solution.py"
+    snapshot = page.parent.parent / "practice/0217-contains-duplicate/r01/archive/s01/a01/solution.py"
     assert snapshot.read_text() == "value = 1\n"
     assert "report.md#a01" in (page.parent / "growth.md").read_text()
     assert not previous.exists()
@@ -226,15 +226,15 @@ def test_approach_series_group_attempts_and_start_new_series(tmp_path):
     work_before_migration = (folder / "work.py").read_bytes()
     assert call(tmp_path, "series", 125, "筛选后反转 / Filter and Reverse", "--from", "a01") == 0
     assert (folder / "work.py").read_bytes() == work_before_migration
-    assert (folder / "attempts/s01-筛选后反转-filter-and-reverse/a01").is_dir()
-    assert (folder / "attempts/s01-筛选后反转-filter-and-reverse/a02").is_dir()
+    assert (folder / "attempts/s01-filter-and-reverse/a01").is_dir()
+    assert (folder / "attempts/s01-filter-and-reverse/a02").is_dir()
     assert not (folder / "attempts/a01").exists()
     assert journal.load_session(folder)["series"] == [
         {
             "id": "s01",
             "title": "筛选后反转 / Filter and Reverse",
             "starts_at": "a01",
-            "directory": "s01-筛选后反转-filter-and-reverse",
+            "directory": "s01-filter-and-reverse",
         },
     ]
     (folder / "series.json").unlink()
@@ -245,7 +245,7 @@ def test_approach_series_group_attempts_and_start_new_series(tmp_path):
         journal.write(metadata_path, metadata)
     assert call(tmp_path, "series", 125, "筛选后反转 / Filter and Reverse", "--from", "a01") == 0
     assert call(tmp_path, "series", 125, "双指针 / Two Pointers", "--from", "a03") == 0
-    assert (folder / "attempts/s02-双指针-two-pointers/a03").is_dir()
+    assert (folder / "attempts/s02-two-pointers/a03").is_dir()
 
     session = journal.load_session(folder)
     assert [attempt["series_id"] for attempt in session["versions"]] == [
@@ -283,8 +283,34 @@ def test_approach_series_group_attempts_and_start_new_series(tmp_path):
         "id": "s03",
         "title": "字符分类优化 / Character Optimization",
         "starts_at": "a04",
-        "directory": "s03-字符分类优化-character-optimization",
+        "directory": "s03-character-optimization",
     }
+
+
+def test_series_directories_use_ascii_slugs_and_migrate_old_names(tmp_path):
+    assert journal._series_directory_name("s01", "双指针 / Two Pointers") == "s01-two-pointers"
+    assert journal._series_directory_name("s02", "初始思路") == "s02"
+    assert journal._series_directory_name("s03", "Café / Sliding Window") == "s03-cafe-sliding-window"
+
+    assert call(tmp_path, "init") == call(tmp_path, "start", 125) == 0
+    folder = tmp_path / "practice/0125-valid-palindrome/r01"
+    journal.start_series(folder, "双指针 / Two Pointers")
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 125, "--minutes", 5) == 0
+
+    current = folder / "attempts/s01-two-pointers"
+    legacy = folder / "attempts/s01-双指针-two-pointers"
+    snapshot = (current / "a01/solution.py").read_bytes()
+    current.rename(legacy)
+    metadata = journal.read(folder / "series.json")
+    metadata["series"][0]["directory"] = legacy.name
+    journal.write(folder / "series.json", metadata)
+
+    journal.migrate_attempts(folder)
+
+    assert not legacy.exists()
+    assert (current / "a01/solution.py").read_bytes() == snapshot
+    assert journal.read(folder / "series.json")["series"][0]["directory"] == current.name
 
 
 def test_load_session_ignores_non_numeric_attempt_directory_suffix(tmp_path):
@@ -379,7 +405,7 @@ def test_starting_series_migrates_legacy_version_directories(tmp_path):
     assert (attempt_folder(folder, "a01") / "solution.py").read_text() == "value = 1\n"
     series = journal.read(folder / "series.json")["series"][0]
     assert series["starts_at"] == "a01"
-    assert series["directory"] == "s01-两数之和-hash-lookup"
+    assert series["directory"] == "s01-hash-lookup"
 
 
 def test_migrate_legacy_round_preserves_submission(tmp_path):
