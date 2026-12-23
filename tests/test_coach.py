@@ -285,6 +285,27 @@ def test_legacy_attempts_can_be_grouped_without_changing_snapshots(tmp_path):
     assert (folder / "attempts/a01/solution.py").read_bytes() == snapshot
 
 
+def test_starting_series_migrates_legacy_version_directories(tmp_path):
+    assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
+    folder = tmp_path / "practice/0001-two-sum/r01"
+    (folder / "work.py").write_text("value = 1\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 5) == 0
+
+    legacy = folder / "v01"
+    (folder / "attempts/a01").rename(legacy)
+    metadata_path = legacy / "submission.json"
+    metadata = journal.read(metadata_path)
+    metadata["name"] = "v01"
+    metadata.pop("series_id")
+    journal.write(metadata_path, metadata)
+    (folder / "series.json").unlink()
+
+    assert call(tmp_path, "series", 1, "两数之和 hash lookup", "--from", "a01") == 0
+    assert not legacy.exists()
+    assert (folder / "attempts/a01/solution.py").read_text() == "value = 1\n"
+    assert journal.read(folder / "series.json")["series"][0]["starts_at"] == "a01"
+
+
 def test_migrate_legacy_round_preserves_submission(tmp_path):
     assert call(tmp_path, "init") == call(tmp_path, "start", 1) == 0
     numbered = tmp_path / "practice/0001-two-sum/r01"

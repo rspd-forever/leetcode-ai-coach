@@ -223,6 +223,7 @@ def _add_series(folder, title, start_at):
 
 
 def start_series(folder, title, start_at=None):
+    migrate_attempts(folder)
     session = load_session(folder)
     attempts = session["versions"]
     if start_at is None:
