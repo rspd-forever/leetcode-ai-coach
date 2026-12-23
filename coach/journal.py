@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import unicodedata
 from codecs import BOM_UTF8
 from contextlib import contextmanager
 from pathlib import Path
@@ -90,6 +91,28 @@ def migrate(root):
     return moved
 
 
+def _validate_legacy_merge(source, target):
+    if source.is_symlink() or target.is_symlink():
+        raise ValueError(f"无法迁移符号链接：{source} 或 {target}")
+    if not target.exists():
+        return
+    if source.is_dir() and target.is_dir():
+        for child in source.iterdir():
+            _validate_legacy_merge(child, target / child.name)
+        return
+    raise ValueError(f"无法迁移 {source}：{target} 已存在")
+
+
+def _merge_legacy_tree(source, target):
+    if source.is_dir() and target.is_dir():
+        for child in sorted(source.iterdir()):
+            _merge_legacy_tree(child, target / child.name)
+        source.rmdir()
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    source.rename(target)
+
+
 def migrate_attempts(folder):
     moved = []
     legacy = folder / "archive"
@@ -99,16 +122,16 @@ def migrate_attempts(folder):
             legacy.rename(attempts_dir)
             moved.append((legacy, attempts_dir))
         else:
-            targets = [(old, attempts_dir / old.name) for old in sorted(legacy.iterdir())]
-            if conflict := next((p for _, p in targets if p.exists() or p.is_symlink()), None):
-                raise ValueError(f"无法迁移 {legacy.name}：{conflict} 已存在")
-            for old, target in targets:
-                old.rename(target)
+            children = sorted(legacy.iterdir())
+            for old in children:
+                _validate_legacy_merge(old, attempts_dir / old.name)
+            for old in children:
+                _merge_legacy_tree(old, attempts_dir / old.name)
             legacy.rmdir()
-            moved.extend(targets)
-    relocated = len(moved)
+            moved.append((legacy, attempts_dir))
     attempts = load_session(folder)["versions"]
     next_number = next_version_number(attempts)
+    renamed_legacy_attempts = False
     for attempt in attempts:
         old = folder / attempt["directory"]
         if old.parent != folder:
@@ -132,15 +155,43 @@ def migrate_attempts(folder):
             write(metadata_path, metadata)
         target.parent.mkdir(exist_ok=True)
         old.rename(target)
+        renamed_legacy_attempts = True
         old_report = target / "report.html"
         if old_report.is_file():
             content = old_report.read_text("utf-8")
             if '<h2 id="test-heading">测试结果</h2>' in content and '<h2 id="review-heading">详细评审</h2>' in content:
                 old_report.unlink()
         moved.append((old, target))
-    if moved:
+
+    series_data = _read_series(folder)
+    series_by_id = {item["id"]: item for item in series_data["series"]}
+    move_plan = []
+    for attempt in load_session(folder)["versions"]:
+        series = series_by_id.get(attempt["series_id"])
+        if not series:
+            continue
+        old = folder / attempt["directory"]
+        target = attempts_dir / series["directory"] / attempt["name"]
+        if old == target:
+            continue
+        if target.exists() or target.is_symlink():
+            raise ValueError(f"无法迁移 {attempt['name']}：{target} 已存在")
+        move_plan.append((old, target))
+
+    for old, target in move_plan:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        old.rename(target)
+        if old.parent != attempts_dir and not any(old.parent.iterdir()):
+            old.parent.rmdir()
+        moved.append((old, target))
+
+    series_path = folder / "series.json"
+    series_updated = series_path.is_file() and read(series_path) != series_data
+    if series_updated:
+        write(series_path, series_data)
+    if moved or series_updated:
         update_card(folder)
-    if len(moved) > relocated:
+    if renamed_legacy_attempts:
         last = load_session(folder)["versions"][-1]
         work = folder / "work.py"
         if work.is_file():
@@ -151,20 +202,32 @@ def migrate_attempts(folder):
     return moved
 
 
+def _series_directory_name(series_id, title):
+    normalized = unicodedata.normalize("NFKC", title).casefold()
+    slug = re.sub(r"[^\w-]+", "-", normalized).strip("-_")
+    slug = re.sub(r"-{2,}", "-", slug)[:80].strip("-_")
+    return f"{series_id}-{slug}" if slug else series_id
+
+
 def _read_series(folder):
     path = folder / "series.json"
     if not path.exists():
-        return {"schema": 1, "active": None, "series": []}
+        return {"schema": 2, "active": None, "series": []}
     data = read(path)
     items = data.get("series") if isinstance(data, dict) else None
-    if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(items, list):
+    schema = data.get("schema") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or schema not in (1, 2) or not isinstance(items, list):
         raise ValueError(f"{path} 中的思路系列记录格式无效")
     ids = set()
     last_start = 0
+    normalized_items = []
     for item in items:
+        fields = {"id", "title", "starts_at"}
+        if schema == 2:
+            fields.add("directory")
         if (
             not isinstance(item, dict)
-            or set(item) != {"id", "title", "starts_at"}
+            or set(item) != fields
             or not isinstance(item["id"], str)
             or not re.fullmatch(r"s\d+", item["id"])
             or item["id"] in ids
@@ -179,8 +242,24 @@ def _read_series(folder):
         start = int(item["starts_at"][1:])
         if start <= last_start:
             raise ValueError(f"{path} 中的系列起始尝试必须递增")
+        directory = (
+            item.get("directory")
+            if schema == 2
+            else _series_directory_name(item["id"], item["title"])
+        )
+        if (
+            not isinstance(directory, str)
+            or not directory
+            or directory in (".", "..")
+            or "/" in directory
+            or "\\" in directory
+            or "\0" in directory
+            or not (directory == item["id"] or directory.startswith(f"{item['id']}-"))
+        ):
+            raise ValueError(f"{path} 中的思路系列目录无效")
         ids.add(item["id"])
         last_start = start
+        normalized_items.append({**item, "directory": directory})
     if (
         not isinstance(data.get("active"), str)
         or data["active"] not in ids
@@ -188,7 +267,7 @@ def _read_series(folder):
         or data["active"] != items[-1]["id"]
     ):
         raise ValueError(f"{path} 中的当前思路系列无效")
-    return data
+    return {"schema": 2, "active": data["active"], "series": normalized_items}
 
 
 def _add_series(folder, title, start_at):
@@ -207,7 +286,11 @@ def _add_series(folder, title, start_at):
         last = series_data["series"][-1]
         last_start = int(last["starts_at"][1:])
         if start_number == last_start:
-            item = {**last, "title": title}
+            item = {
+                **last,
+                "title": title,
+                "directory": _series_directory_name(last["id"], title),
+            }
             series_data["series"][-1] = item
             series_data["active"] = item["id"]
             write(folder / "series.json", series_data)
@@ -215,7 +298,13 @@ def _add_series(folder, title, start_at):
         if start_number < last_start:
             raise ValueError("新系列必须从上一个系列开始位置之后的尝试开始")
     number = max((int(item["id"][1:]) for item in series_data["series"]), default=0) + 1
-    item = {"id": f"s{number:02}", "title": title, "starts_at": start_at}
+    series_id = f"s{number:02}"
+    item = {
+        "id": series_id,
+        "title": title,
+        "starts_at": start_at,
+        "directory": _series_directory_name(series_id, title),
+    }
     series_data["series"].append(item)
     series_data["active"] = item["id"]
     write(folder / "series.json", series_data)
@@ -232,6 +321,7 @@ def start_series(folder, title, start_at=None):
     else:
         start_at = find_attempt(attempts, start_at)["name"]
     item = _add_series(folder, title, start_at)
+    migrate_attempts(folder)
     update_card(folder)
     return item
 
@@ -254,17 +344,24 @@ def load_session(folder, through=None):
     versions = []
     series_data = _read_series(folder)
     series_by_id = {item["id"]: item for item in series_data["series"]}
-    paths = (
-        p.parent for parent in (folder, folder / "attempts", folder / "archive")
-        for p in parent.glob("[av][0-9]*/submission.json") if p.parent.name[1:].isdigit()
-    )
-    for path in sorted(paths, key=lambda p: int(p.name[1:])):
-        v = read(path / "submission.json")
-        v["name"] = path.name
-        v["directory"] = path.relative_to(folder)
+    attempts_folder = folder / "attempts"
+    paths = [
+        path
+        for parent in (folder, attempts_folder, folder / "archive")
+        for path in parent.glob("[av][0-9]*/submission.json")
+    ]
+    paths.extend(attempts_folder.glob("*/[av][0-9]*/submission.json"))
+    paths.extend((folder / "archive").glob("*/[av][0-9]*/submission.json"))
+    if len({int(path.parent.name[1:]) for path in paths}) != len(paths):
+        raise ValueError(f"{folder} 中有重复的尝试编号")
+    for path in sorted(paths, key=lambda p: int(p.parent.name[1:])):
+        attempt_folder = path.parent
+        v = read(path)
+        v["name"] = attempt_folder.name
+        v["directory"] = attempt_folder.relative_to(folder)
         if through and v.get("submitted_on", session["day"]) > through:
             continue
-        attempt_number = int(path.name[1:])
+        attempt_number = int(attempt_folder.name[1:])
         assigned = next(
             (
                 item for item in reversed(series_data["series"])
@@ -279,19 +376,20 @@ def load_session(folder, through=None):
             series["title"] if series else
             f"系列 {series_id}" if series_id else "未归类的旧尝试"
         )
-        results = path / "test-results.json"
+        results = attempt_folder / "test-results.json"
         runs = read(results)["runs"] if results.exists() else []
         if through:
             runs = [run for run in runs if run["day"] <= through]
         v["status"] = test_status(runs[-1]) if runs else "pending"
         v["latest_run"] = runs[-1] if runs else None
         v["version"] = next((run["version"] for run in runs if "version" in run), None)
-        v["review"] = read(path / "review.json") if (path / "review.json").exists() else None
+        review_path = attempt_folder / "review.json"
+        v["review"] = read(review_path) if review_path.exists() else None
         if through and v["review"] and v["review"]["day"] > through:
             v["review"] = None
         if v["review"]:
             if "rubric" in v["review"]:
-                snapshot = path / "solution.py"
+                snapshot = attempt_folder / "solution.py"
                 lines = snapshot.read_text("utf-8-sig", errors="replace").splitlines() if snapshot.is_file() else []
                 v["review"]["report_scores"] = report_scores(v["review"]["rubric"], v, lines)
             v["review"]["solved"] = (
@@ -691,8 +789,11 @@ def submit(folder, minutes, day, *, submitted_at=None):
         (staged / "solution.py").write_bytes(code)
         (staged / "approach.md").write_bytes(notes)
         write(staged / "submission.json", metadata)
-        target = folder / "attempts" / name
-        target.parent.mkdir(exist_ok=True)
+        active_series = next(
+            item for item in series_data["series"] if item["id"] == series_data["active"]
+        )
+        target = folder / "attempts" / active_series["directory"] / name
+        target.parent.mkdir(parents=True, exist_ok=True)
         staged.rename(target)
     return _finish_submission(folder, work, draft, header, body, metadata)
 

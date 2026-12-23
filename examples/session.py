@@ -7,7 +7,7 @@ from runpy import run_path
 from tempfile import mkdtemp
 
 from coach.cli import main
-from coach.journal import current_session, history
+from coach.journal import current_session, find_attempt, history, load_session
 
 # A synthetic learner's short submission, kept separate from the real journal.
 FIRST = """def contains_duplicate(values):
@@ -34,13 +34,15 @@ def exercise(root):
         (folder / "work.py").write_text(code, encoding="utf-8")
         (folder / "approach.md").write_text(notes, encoding="utf-8")
         run("submit", pid, "--minutes", minutes)
-        solve = run_path(str(folder / "attempts" / version / "solution.py"))["contains_duplicate"]
+        attempt = find_attempt(load_session(folder)["versions"], version)
+        attempt_folder = folder / attempt["directory"]
+        solve = run_path(str(attempt_folder / "solution.py"))["contains_duplicate"]
         failures = [
             f"{values} 应返回 {expected}，实际返回 {solve(values)!r}"
             for values, expected in CASES
             if solve(values) is not expected
         ]
-        (folder / "attempts" / version / "test_solution.py").write_text(
+        (attempt_folder / "test_solution.py").write_text(
             "from solution import contains_duplicate\n\n"
             + "\n".join(
                 f"def test_case_{index}():\n    assert contains_duplicate({values!r}) is {expected!r}\n"
