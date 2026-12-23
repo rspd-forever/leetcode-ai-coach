@@ -22,7 +22,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L7](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py#L7)|代码质量|`res` 看起来像最终结果。用 `index_by_value` 能直接看出字典按值保存下标。|**−1**|
+|[L7](attempts/s02-hash-map/a04/solution.py#L7)|代码质量|`res` 看起来像最终结果。用 `index_by_value` 能直接看出字典按值保存下标。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 75.5 分（四舍五入为 76 分）</summary>
 
@@ -40,7 +40,7 @@
 
 2026-12-16 21:32:25-05:00 · 累计 30 分钟 · 2 次提示
 
-[代码快照](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py) · [提交时的思路](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/approach.md) · [test_solution.py](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/test_solution.py) · [测试原始记录](attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/test-results.json)
+[代码快照](attempts/s02-hash-map/a04/solution.py) · [提交时的思路](attempts/s02-hash-map/a04/approach.md) · [test_solution.py](attempts/s02-hash-map/a04/test_solution.py) · [测试原始记录](attempts/s02-hash-map/a04/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-16 · 20/20 通过
 
@@ -122,7 +122,7 @@
 
 2026-12-15 22:52:09-05:00 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/test-results.json)
+[代码快照](attempts/s01-nested-loops/a03/solution.py) · [提交时的思路](attempts/s01-nested-loops/a03/approach.md) · [test_solution.py](attempts/s01-nested-loops/a03/test_solution.py) · [测试原始记录](attempts/s01-nested-loops/a03/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-15 · 18/18 通过
 
@@ -192,7 +192,7 @@
 
 2026-12-14 23:06:05-05:00 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/test-results.json)
+[代码快照](attempts/s01-nested-loops/a02/solution.py) · [提交时的思路](attempts/s01-nested-loops/a02/approach.md) · [test_solution.py](attempts/s01-nested-loops/a02/test_solution.py) · [测试原始记录](attempts/s01-nested-loops/a02/test-results.json)
 
 ### ❌ 第 2 次测试 · 2026-12-15 · 6/7 通过 · 1 失败
 
@@ -277,7 +277,7 @@
 
 2026-12-13 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/solution.py) · [提交时的思路](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/approach.md) · [test_solution.py](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/test_solution.py) · [测试原始记录](attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/test-results.json)
+[代码快照](attempts/s01-nested-loops/a01/solution.py) · [提交时的思路](attempts/s01-nested-loops/a01/approach.md) · [test_solution.py](attempts/s01-nested-loops/a01/test_solution.py) · [测试原始记录](attempts/s01-nested-loops/a01/test-results.json)
 
 ### ❌ 第 3 次测试 · 2026-12-15 · 10/15 通过 · 5 失败
 

@@ -6,13 +6,13 @@
       "id": "s01",
       "title": "过滤后反转 / Filter and Reverse",
       "starts_at": "a01",
-      "directory": "s01-过滤后反转-filter-and-reverse"
+      "directory": "s01-filter-and-reverse"
     },
     {
       "id": "s02",
       "title": "双指针 / Two Pointers",
       "starts_at": "a03",
-      "directory": "s02-双指针-two-pointers"
+      "directory": "s02-two-pointers"
     }
   ]
 }

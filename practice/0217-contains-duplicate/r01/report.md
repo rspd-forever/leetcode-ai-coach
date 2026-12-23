@@ -34,7 +34,7 @@
 
 2026-12-18 22:14:06-05:00 · 累计 3 分钟 · 0 次提示
 
-[代码快照](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/solution.py) · [提交时的思路](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/approach.md) · [test_solution.py](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/test_solution.py) · [测试原始记录](attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/test-results.json)
+[代码快照](attempts/s02-incremental-seen-set/a03/solution.py) · [提交时的思路](attempts/s02-incremental-seen-set/a03/approach.md) · [test_solution.py](attempts/s02-incremental-seen-set/a03/test_solution.py) · [测试原始记录](attempts/s02-incremental-seen-set/a03/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-18 · 17/17 通过
 
@@ -111,7 +111,7 @@
 
 2026-12-18 20:40:21-05:00 · 累计 2 分钟 · 0 次提示
 
-[代码快照](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py) · [提交时的思路](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/approach.md) · [test_solution.py](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/test_solution.py) · [测试原始记录](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/test-results.json)
+[代码快照](attempts/s01-set-conversion-and-length-check/a02/solution.py) · [提交时的思路](attempts/s01-set-conversion-and-length-check/a02/approach.md) · [test_solution.py](attempts/s01-set-conversion-and-length-check/a02/test_solution.py) · [测试原始记录](attempts/s01-set-conversion-and-length-check/a02/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -125,7 +125,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L4](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py#L4)|Python 风格|两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。|**−1**|
+|[L4](attempts/s01-set-conversion-and-length-check/a02/solution.py#L4)|Python 风格|两个长度都是整数，直接用 `!=` 比先判断相等再取反更直观。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 86.5 分（四舍五入为 87 分）</summary>
 
@@ -210,7 +210,7 @@
 
 2026-12-18 20:31:51-05:00 · 累计 2 分钟 · 0 次提示
 
-[代码快照](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py) · [提交时的思路](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/approach.md) · [test_solution.py](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/test_solution.py) · [测试原始记录](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/test-results.json)
+[代码快照](attempts/s01-set-conversion-and-length-check/a01/solution.py) · [提交时的思路](attempts/s01-set-conversion-and-length-check/a01/approach.md) · [test_solution.py](attempts/s01-set-conversion-and-length-check/a01/test_solution.py) · [测试原始记录](attempts/s01-set-conversion-and-length-check/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -224,7 +224,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L4](attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py#L4)|Python 风格|第 4–7 行用两个分支返回布尔常量，判断本身已经产生布尔值，表达可以更直接。|**−1**|
+|[L4](attempts/s01-set-conversion-and-length-check/a01/solution.py#L4)|Python 风格|第 4–7 行用两个分支返回布尔常量，判断本身已经产生布尔值，表达可以更直接。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 86.5 分（四舍五入为 87 分）</summary>
 

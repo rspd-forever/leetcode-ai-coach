@@ -22,7 +22,7 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L12](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/solution.py#L12)|Python 风格|字符串索引已经返回 str，str(s[i]) 和 str(s[j]) 是冗余转换；可直接调用 lower()。|**−1**|
+|[L12](attempts/s02-two-pointers/a08/solution.py#L12)|Python 风格|字符串索引已经返回 str，str(s[i]) 和 str(s[j]) 是冗余转换；可直接调用 lower()。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 68.5 分（四舍五入为 69 分）</summary>
 
@@ -40,7 +40,7 @@
 
 2026-12-22 16:22:32-05:00 · 累计 23 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/test-results.json)
+[代码快照](attempts/s02-two-pointers/a08/solution.py) · [提交时的思路](attempts/s02-two-pointers/a08/approach.md) · [test_solution.py](attempts/s02-two-pointers/a08/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a08/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-22 · 19/19 通过
 
@@ -117,7 +117,7 @@
 
 2026-12-21 23:05:10-05:00 · 累计 18 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/test-results.json)
+[代码快照](attempts/s02-two-pointers/a07/solution.py) · [提交时的思路](attempts/s02-two-pointers/a07/approach.md) · [test_solution.py](attempts/s02-two-pointers/a07/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a07/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -131,8 +131,8 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L14](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/solution.py#L14)|正确性|左指针遇到无效字符时只检查 i &lt; len(s)；当 i 已在最后一个字符时仍会递增并立即读取 s[len(s)]，全标点输入因此触发 IndexError。|**−12**|
-|[L12](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/solution.py#L12)|Python 风格|字符串索引 s[i] 本身已经返回 str，外层 str() 转换是多余的。|**−1**|
+|[L14](attempts/s02-two-pointers/a07/solution.py#L14)|正确性|左指针遇到无效字符时只检查 i &lt; len(s)；当 i 已在最后一个字符时仍会递增并立即读取 s[len(s)]，全标点输入因此触发 IndexError。|**−12**|
+|[L12](attempts/s02-two-pointers/a07/solution.py#L12)|Python 风格|字符串索引 s[i] 本身已经返回 str，外层 str() 转换是多余的。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 58.5 分（四舍五入为 59 分）</summary>
 
@@ -224,7 +224,7 @@
 
 2026-12-21 23:02:07-05:00 · 累计 16 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/test-results.json)
+[代码快照](attempts/s02-two-pointers/a06/solution.py) · [提交时的思路](attempts/s02-two-pointers/a06/approach.md) · [test_solution.py](attempts/s02-two-pointers/a06/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a06/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -238,8 +238,8 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L12](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/solution.py#L12)|正确性|x 和 y 在跳过字符前保存；i/j 移动后它们仍是旧字符，内层循环可能一直推进到越界。全标点和带标点重复字符用例触发 IndexError。|**−20**|
-|[L18](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/solution.py#L18)|正确性|筛选时使用小写副本，但比较时仍比较原字符；A 与 a 等大小写不同的有效字符会被误判为不相等。|**−12**|
+|[L12](attempts/s02-two-pointers/a06/solution.py#L12)|正确性|x 和 y 在跳过字符前保存；i/j 移动后它们仍是旧字符，内层循环可能一直推进到越界。全标点和带标点重复字符用例触发 IndexError。|**−20**|
+|[L18](attempts/s02-two-pointers/a06/solution.py#L18)|正确性|筛选时使用小写副本，但比较时仍比较原字符；A 与 a 等大小写不同的有效字符会被误判为不相等。|**−12**|
 
 <details><summary>🟣 面试分怎么算 · 49 分（四舍五入为 49 分）</summary>
 
@@ -335,7 +335,7 @@
 
 2026-12-21 22:58:22-05:00 · 累计 14 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/test-results.json)
+[代码快照](attempts/s02-two-pointers/a05/solution.py) · [提交时的思路](attempts/s02-two-pointers/a05/approach.md) · [test_solution.py](attempts/s02-two-pointers/a05/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a05/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -349,10 +349,10 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L14](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py#L14)|正确性|not in 的比较优先级使右侧条件解析成 allowed &amp; (j &gt; 0)；list 与 bool 不能做按位与，普通输入首轮就会触发 TypeError。|**−18**|
-|[L12](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py#L12)|正确性|左侧条件先访问 s[i] 再检查 i &lt; len(s)，而且按位 &amp; 不会短路；全标点输入会越界。|**−10**|
-|[L16](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py#L16)|正确性|筛选时虽将字符转小写，但比较时仍使用原字符；大小写不同的有效字符仍会被判为不相等。|**−7**|
-|[L19](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py#L19)|时间效率|匹配后 j += 1 会把右指针向字符串外侧移动，不会收缩搜索区间，后续可能越界。|**−10**|
+|[L14](attempts/s02-two-pointers/a05/solution.py#L14)|正确性|not in 的比较优先级使右侧条件解析成 allowed &amp; (j &gt; 0)；list 与 bool 不能做按位与，普通输入首轮就会触发 TypeError。|**−18**|
+|[L12](attempts/s02-two-pointers/a05/solution.py#L12)|正确性|左侧条件先访问 s[i] 再检查 i &lt; len(s)，而且按位 &amp; 不会短路；全标点输入会越界。|**−10**|
+|[L16](attempts/s02-two-pointers/a05/solution.py#L16)|正确性|筛选时虽将字符转小写，但比较时仍使用原字符；大小写不同的有效字符仍会被判为不相等。|**−7**|
+|[L19](attempts/s02-two-pointers/a05/solution.py#L19)|时间效率|匹配后 j += 1 会把右指针向字符串外侧移动，不会收缩搜索区间，后续可能越界。|**−10**|
 
 <details><summary>🟣 面试分怎么算 · 42.5 分（四舍五入为 43 分）</summary>
 
@@ -455,7 +455,7 @@
 
 2026-12-21 22:48:59-05:00 · 累计 11 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/test-results.json)
+[代码快照](attempts/s02-two-pointers/a04/solution.py) · [提交时的思路](attempts/s02-two-pointers/a04/approach.md) · [test_solution.py](attempts/s02-two-pointers/a04/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a04/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -469,9 +469,9 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L12](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py#L12)|正确性|左指针跳过无效字符时没有检查是否仍在有效范围内；全标点输入会把 i 推到字符串末尾后再访问 s[i]，触发 IndexError。|**−12**|
-|[L4](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py#L4)|正确性|白名单没有大写字母，也没有在比较前统一大小写；例如 A1 被误判为回文，混合大小写样例也会失败。|**−16**|
-|[L16](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py#L16)|时间效率|两侧字符相等时没有推进指针，循环无法取得进展；race a car、重复字符和长回文用例会超时。|**−15**|
+|[L12](attempts/s02-two-pointers/a04/solution.py#L12)|正确性|左指针跳过无效字符时没有检查是否仍在有效范围内；全标点输入会把 i 推到字符串末尾后再访问 s[i]，触发 IndexError。|**−12**|
+|[L4](attempts/s02-two-pointers/a04/solution.py#L4)|正确性|白名单没有大写字母，也没有在比较前统一大小写；例如 A1 被误判为回文，混合大小写样例也会失败。|**−16**|
+|[L16](attempts/s02-two-pointers/a04/solution.py#L16)|时间效率|两侧字符相等时没有推进指针，循环无法取得进展；race a car、重复字符和长回文用例会超时。|**−15**|
 
 <details><summary>🟣 面试分怎么算 · 43.5 分（四舍五入为 44 分）</summary>
 
@@ -572,7 +572,7 @@
 
 2026-12-21 22:43:57-05:00 · 累计 10 分钟 · 3 次提示
 
-[代码快照](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py) · [提交时的思路](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/approach.md) · [test_solution.py](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/test_solution.py) · [测试原始记录](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/test-results.json)
+[代码快照](attempts/s02-two-pointers/a03/solution.py) · [提交时的思路](attempts/s02-two-pointers/a03/approach.md) · [test_solution.py](attempts/s02-two-pointers/a03/test_solution.py) · [测试原始记录](attempts/s02-two-pointers/a03/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -586,10 +586,10 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L16](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py#L16)|正确性|跳过右侧无效字符时 j += 1 会让指针离开字符串并触发 IndexError，未能按题意忽略标点。|**−12**|
-|[L4](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py#L4)|正确性|白名单没有大写字母，也没有在比较前统一大小写；例如混合大小写的有效字符会被当成无效字符，造成误判或越界。|**−16**|
-|[L17](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py#L17)|时间效率|两侧字符相等时没有移动任何指针，循环无法取得进展；例如重复字符输入会一直运行，时间复杂度因此没有有限上界。|**−15**|
-|[L10](attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py#L10)|代码质量|l 和 e 被赋值后从未使用，删除无关计算可让双指针状态更清晰。|**−2**|
+|[L16](attempts/s02-two-pointers/a03/solution.py#L16)|正确性|跳过右侧无效字符时 j += 1 会让指针离开字符串并触发 IndexError，未能按题意忽略标点。|**−12**|
+|[L4](attempts/s02-two-pointers/a03/solution.py#L4)|正确性|白名单没有大写字母，也没有在比较前统一大小写；例如混合大小写的有效字符会被当成无效字符，造成误判或越界。|**−16**|
+|[L17](attempts/s02-two-pointers/a03/solution.py#L17)|时间效率|两侧字符相等时没有移动任何指针，循环无法取得进展；例如重复字符输入会一直运行，时间复杂度因此没有有限上界。|**−15**|
+|[L10](attempts/s02-two-pointers/a03/solution.py#L10)|代码质量|l 和 e 被赋值后从未使用，删除无关计算可让双指针状态更清晰。|**−2**|
 
 <details><summary>🟣 面试分怎么算 · 44.5 分（四舍五入为 45 分）</summary>
 
@@ -695,7 +695,7 @@
 
 2026-12-21 22:00:14-05:00 · 累计 7 分钟 · 2 次提示
 
-[代码快照](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py) · [提交时的思路](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/approach.md) · [test_solution.py](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/test_solution.py) · [测试原始记录](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/test-results.json)
+[代码快照](attempts/s01-filter-and-reverse/a02/solution.py) · [提交时的思路](attempts/s01-filter-and-reverse/a02/approach.md) · [test_solution.py](attempts/s01-filter-and-reverse/a02/test_solution.py) · [测试原始记录](attempts/s01-filter-and-reverse/a02/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -709,10 +709,10 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L12](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py#L12)|时间效率|匹配成功时对同一个字符再次调用 lower()，并且两处 str() 都多余，因为迭代字符串时 x 已经是 str。|**−2**|
-|[L15](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py#L15)|空间效率|反向切片分配第二份等长列表，最坏会同时保留两份线性长度的列表。|**−5**|
-|[L10](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py#L10)|代码质量|d1 和 d2 未区分过滤结果与反转副本的职责。|**−2**|
-|[L16](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py#L16)|Python 风格|相等比较已经生成布尔值，两个返回分支可以简化为直接返回比较结果。|**−1**|
+|[L12](attempts/s01-filter-and-reverse/a02/solution.py#L12)|时间效率|匹配成功时对同一个字符再次调用 lower()，并且两处 str() 都多余，因为迭代字符串时 x 已经是 str。|**−2**|
+|[L15](attempts/s01-filter-and-reverse/a02/solution.py#L15)|空间效率|反向切片分配第二份等长列表，最坏会同时保留两份线性长度的列表。|**−5**|
+|[L10](attempts/s01-filter-and-reverse/a02/solution.py#L10)|代码质量|d1 和 d2 未区分过滤结果与反转副本的职责。|**−2**|
+|[L16](attempts/s01-filter-and-reverse/a02/solution.py#L16)|Python 风格|相等比较已经生成布尔值，两个返回分支可以简化为直接返回比较结果。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 69 分（四舍五入为 69 分）</summary>
 
@@ -797,7 +797,7 @@
 
 2026-12-21 21:54:22-05:00 · 累计 5 分钟 · 2 次提示
 
-[代码快照](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py) · [提交时的思路](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/approach.md) · [test_solution.py](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/test_solution.py) · [测试原始记录](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/test-results.json)
+[代码快照](attempts/s01-filter-and-reverse/a01/solution.py) · [提交时的思路](attempts/s01-filter-and-reverse/a01/approach.md) · [test_solution.py](attempts/s01-filter-and-reverse/a01/test_solution.py) · [测试原始记录](attempts/s01-filter-and-reverse/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -811,10 +811,10 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L12](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py#L12)|正确性|白名单只包含小写字母和数字，大写字母在参与比较前被丢弃。对题意允许的混合大小写输入，会把回文误判为非回文，也会把非回文误判为回文。|**−16**|
-|[L15](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py#L15)|空间效率|反向切片另外分配了与过滤列表等长的副本，最坏同时保留两份线性长度的列表。|**−5**|
-|[L10](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py#L10)|代码质量|d1 和 d2 未区分过滤结果与反转副本的用途，明确角色能让意图更容易读出。|**−2**|
-|[L16](attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py#L16)|Python 风格|比较表达式本身已经产生布尔值，这里的两个返回分支可以直接表达成一次布尔返回。|**−1**|
+|[L12](attempts/s01-filter-and-reverse/a01/solution.py#L12)|正确性|白名单只包含小写字母和数字，大写字母在参与比较前被丢弃。对题意允许的混合大小写输入，会把回文误判为非回文，也会把非回文误判为回文。|**−16**|
+|[L15](attempts/s01-filter-and-reverse/a01/solution.py#L15)|空间效率|反向切片另外分配了与过滤列表等长的副本，最坏同时保留两份线性长度的列表。|**−5**|
+|[L10](attempts/s01-filter-and-reverse/a01/solution.py#L10)|代码质量|d1 和 d2 未区分过滤结果与反转副本的用途，明确角色能让意图更容易读出。|**−2**|
+|[L16](attempts/s01-filter-and-reverse/a01/solution.py#L16)|Python 风格|比较表达式本身已经产生布尔值，这里的两个返回分支可以直接表达成一次布尔返回。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 62 分（四舍五入为 62 分）</summary>
 

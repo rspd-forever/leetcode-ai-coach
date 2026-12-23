@@ -16,7 +16,7 @@
 
 思路系列 s01 · 过滤后反转 / Filter and Reverse · 5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a01/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a01)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-filter-and-reverse/a01/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-filter-and-reverse/a01/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a01)
 
 答案 76/100 · 面试 62/100 · 复习基准 42/100
 
@@ -35,7 +35,7 @@
 
 思路系列 s01 · 过滤后反转 / Filter and Reverse · 7 分钟 · 提交成功 · 15/15 通过 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-%E8%BF%87%E6%BB%A4%E5%90%8E%E5%8F%8D%E8%BD%AC-filter-and-reverse/a02/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a02)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s01-filter-and-reverse/a02/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s01-filter-and-reverse/a02/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a02)
 
 答案 90/100 · 面试 69/100 · 复习基准 62/100
 
@@ -54,7 +54,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 10 分钟 · 失败记录 · 4/16 通过 · 12 失败 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a03/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a03)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a03/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a03/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a03)
 
 答案 55/100 · 面试 45/100 · 复习基准 12/100
 
@@ -73,7 +73,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 11 分钟 · 失败记录 · 5/16 通过 · 11 失败 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a04/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a04)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a04/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a04/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a04)
 
 答案 57/100 · 面试 44/100 · 复习基准 12/100
 
@@ -92,7 +92,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 14 分钟 · 失败记录 · 3/16 通过 · 13 失败 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a05/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a05)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a05/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a05/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a05)
 
 答案 55/100 · 面试 43/100 · 复习基准 8/100
 
@@ -111,7 +111,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 16 分钟 · 失败记录 · 10/16 通过 · 6 失败 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a06/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a06)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a06/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a06/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a06)
 
 答案 68/100 · 面试 49/100 · 复习基准 32/100
 
@@ -130,7 +130,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 18 分钟 · 失败记录 · 14/16 通过 · 2 失败 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a07/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a07)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a07/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a07/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a07)
 
 答案 87/100 · 面试 59/100 · 复习基准 47/100
 
@@ -149,7 +149,7 @@
 
 思路系列 s02 · 双指针 / Two Pointers · 23 分钟 · 提交成功 · 19/19 通过 · 有辅助或反馈 · 3 次提示
 
-[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-%E5%8F%8C%E6%8C%87%E9%92%88-two-pointers/a08/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a08)
+[代码快照](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a08/solution.py) · [原始思路](../practice/0125-valid-palindrome/r01/attempts/s02-two-pointers/a08/approach.md) · [测试与评审](../practice/0125-valid-palindrome/r01/report.md#a08)
 
 答案 99/100 · 面试 69/100 · 复习基准 61/100
 
@@ -176,7 +176,7 @@
 
 思路系列 s01 · 集合长度比较 / Set Conversion and Length Check · 2 分钟 · 提交成功 · 17/17 通过 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a01/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a01)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-set-conversion-and-length-check/a01/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-set-conversion-and-length-check/a01/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a01)
 
 答案 99/100 · 面试 87/100 · 复习基准 78/100
 
@@ -195,7 +195,7 @@
 
 思路系列 s01 · 集合长度比较 / Set Conversion and Length Check · 2 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-%E9%9B%86%E5%90%88%E9%95%BF%E5%BA%A6%E6%AF%94%E8%BE%83-set-conversion-and-length-check/a02/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a02)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s01-set-conversion-and-length-check/a02/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s01-set-conversion-and-length-check/a02/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a02)
 
 答案 99/100 · 面试 87/100 · 复习基准 78/100
 
@@ -214,7 +214,7 @@
 
 思路系列 s02 · 逐项维护已见集合 / Incremental Seen Set · 3 分钟 · 提交成功 · 17/17 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0217-contains-duplicate/r01/attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s02-%E9%80%90%E9%A1%B9%E7%BB%B4%E6%8A%A4%E5%B7%B2%E8%A7%81%E9%9B%86%E5%90%88-incremental-seen-set/a03/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a03)
+[代码快照](../practice/0217-contains-duplicate/r01/attempts/s02-incremental-seen-set/a03/solution.py) · [原始思路](../practice/0217-contains-duplicate/r01/attempts/s02-incremental-seen-set/a03/approach.md) · [测试与评审](../practice/0217-contains-duplicate/r01/report.md#a03)
 
 答案 100/100 · 面试 91/100 · 复习基准 85/100
 
@@ -245,7 +245,7 @@
 
 思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 失败记录 · 10/15 通过 · 5 失败 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a01/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a01)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a01/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a01/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a01)
 
 原评分 35/100
 
@@ -264,7 +264,7 @@
 
 思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 失败记录 · 6/7 通过 · 1 失败 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a02/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a02)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a02/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a02/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a02)
 
 原评分 41/100
 
@@ -283,7 +283,7 @@
 
 思路系列 s01 · 双重循环 / Nested Loops · 5 分钟 · 提交成功 · 18/18 通过 · 有辅助或反馈 · 0 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-%E5%8F%8C%E9%87%8D%E5%BE%AA%E7%8E%AF-nested-loops/a03/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a03)
+[代码快照](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a03/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s01-nested-loops/a03/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a03)
 
 原评分 74/100
 
@@ -302,7 +302,7 @@
 
 思路系列 s02 · 哈希表 / Hash Map · 30 分钟 · 提交成功 · 20/20 通过 · 有辅助或反馈 · 2 次提示
 
-[代码快照](../practice/0001-two-sum/r01/attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s02-%E5%93%88%E5%B8%8C%E8%A1%A8-hash-map/a04/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a04)
+[代码快照](../practice/0001-two-sum/r01/attempts/s02-hash-map/a04/solution.py) · [原始思路](../practice/0001-two-sum/r01/attempts/s02-hash-map/a04/approach.md) · [测试与评审](../practice/0001-two-sum/r01/report.md#a04)
 
 答案 99/100 · 面试 76/100 · 复习基准 67/100
 
