@@ -269,7 +269,7 @@
             (!query || row.dataset.search.toLocaleLowerCase().includes(query)) &&
             (!selectedTopic || row.dataset.topic === selectedTopic) &&
             (!selectedDifficulty || row.dataset.difficulty === selectedDifficulty) &&
-            (!selectedStatus || row.dataset.status === selectedStatus) &&
+            (!selectedStatus || row.dataset.status === selectedStatus || row.dataset.queueState === selectedStatus) &&
             (!dueOnly.checked || row.dataset.due === "true");
           row.hidden = !matches;
           if (matches && row.closest("#roadmap")) visibleProblems += 1;

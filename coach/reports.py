@@ -28,12 +28,11 @@ LABELS = {
     "python_lesson": "Python 笔记",
     "comparison": "参考比较",
 }
-REPOSITORY = "rspd-forever/leetcode-ai-coach"
 
 
 def practice_url(relative_path, fragment=""):
     path = quote(Path(relative_path).as_posix(), safe="/")
-    return f"https://github.com/{REPOSITORY}/blob/practice/{path}{fragment}"
+    return f"../{path}{fragment}"
 
 
 def problem_label(pid):
@@ -268,11 +267,32 @@ def roadmap_view(sessions, root, profiles, day, stats):
             and (latest_attempt is None or latest_attempt["review"] is None)
         )
         if not rounds:
+            queue_state = "not-started"
+        elif latest_attempt is None:
+            queue_state = "in-progress"
+        elif latest_attempt["review"]:
+            queue_state = (
+                "solved" if latest_attempt["review"]["solved"] else "reviewed-unresolved"
+            )
+        elif latest_attempt["status"] == "successful":
+            queue_state = "awaiting-review"
+        elif latest_attempt["status"] == "failed":
+            queue_state = "needs-revision"
+        else:
+            queue_state = "awaiting-test"
+        if not rounds:
             state, state_label = "not-started", "未开始"
         elif solved:
             state, state_label = "solved", "已解"
-            if active:
-                state_label += " · 当前轮进行中"
+            queue_label = {
+                "in-progress": "新轮进行中",
+                "awaiting-test": "本轮待测试",
+                "awaiting-review": "本轮待评审",
+                "needs-revision": "本轮待修正",
+                "reviewed-unresolved": "本轮待巩固",
+            }.get(queue_state)
+            if queue_label:
+                state_label += f" · {queue_label}"
         elif latest_attempt is None:
             state, state_label = "in-progress", "进行中"
         elif latest_attempt["review"]:
@@ -331,6 +351,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
             "title_zh": problem["title_zh"],
             "href": href,
             "state": state,
+            "queue_state": queue_state,
             "state_label": state_label,
             "solved": solved,
             "started": bool(rounds),
@@ -354,6 +375,16 @@ def roadmap_view(sessions, root, profiles, day, stats):
         solved = sum(item["solved"] for item in items)
         started = sum(item["started"] for item in items)
         active = sum(item["active"] for item in items)
+        work_count = sum(
+            item["queue_state"] in {
+                "in-progress",
+                "awaiting-test",
+                "awaiting-review",
+                "needs-revision",
+                "reviewed-unresolved",
+            }
+            for item in items
+        )
         due = sum(item["due"] for item in items)
         evidence = stats[topic]
         if evidence["count"] == 0:
@@ -383,7 +414,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
             "<summary>"
             f'<span class="topic-name">{escape(topic)}</span>'
             f'<span class="topic-count">{solved}/{len(items)} 已解 · {started} 已开始'
-            f' · {active} 进行中 · {due} 到期</span>'
+            f' · {work_count} 待完成 · {due} 到期</span>'
             f'<progress value="{solved}" max="{len(items)}" '
             f'aria-label="{escape(topic, quote=True)} 已解 {solved}/{len(items)}"></progress>'
             "</summary>"
@@ -419,6 +450,11 @@ def roadmap_view(sessions, root, profiles, day, stats):
         for items in problems_by_topic.values()
         for item in items
     )
+    in_progress = sum(
+        item["queue_state"] == "in-progress"
+        for items in problems_by_topic.values()
+        for item in items
+    )
     tested = sum(attempt["latest_run"] is not None for _, _, attempt in all_attempts)
     passed = sum(attempt["status"] == "successful" for _, _, attempt in all_attempts)
     due = sum(
@@ -430,7 +466,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
         f'<article class="metric"><h3>第一轮完成</h3><strong>{first_round_solved}/{total}</strong>'
         f'<progress value="{first_round_solved}" max="{total}" aria-label="第一轮完成 {first_round_solved}/{total}"></progress>'
         '<span>本地测试全通过并完成评审</span></article>'
-        f'<article class="metric"><h3>当前在做</h3><strong>{active}</strong>'
+        f'<article class="metric"><h3>当前在做</h3><strong>{in_progress}</strong>'
         f'<span>共有 {started} 题已开始</span></article>'
         f'<article class="metric"><h3>待复习</h3><strong>{due}</strong>'
         '<span>按复习间隔到期</span></article>'
@@ -481,7 +517,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
     )
     state_counts = {
         state: sum(
-            item["state"] == state
+            item["queue_state"] == state
             for items in problems_by_topic.values()
             for item in items
         )
@@ -498,7 +534,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
         + "".join(
             f'<div><strong>{count}</strong><span>{label}</span></div>'
             for count, label in (
-                (active, "进行中"),
+                (in_progress, "进行中"),
                 (state_counts["awaiting-test"], "待测试"),
                 (state_counts["awaiting-review"], "待评审"),
                 (state_counts["needs-revision"], "待修正"),
@@ -546,7 +582,8 @@ def _roadmap_row(item):
     return (
         f'<tr id="problem-{item["id"]}" data-filter-row data-topic="{escape(item["topic"], quote=True)}"'
         f' data-difficulty="{escape(item["difficulty"], quote=True)}"'
-        f' data-status="{item["state"]}" data-due="{str(item["due"]).lower()}"'
+        f' data-status="{item["state"]}" data-queue-state="{item["queue_state"]}"'
+        f' data-due="{str(item["due"]).lower()}"'
         f' data-search="{escape(search, quote=True)}">'
         f'<td><a href="{escape(item["href"], quote=True)}">#{item["id"]} '
         f'{escape(item["title"])}</a><span class="muted">{escape(item["title_zh"])}</span></td>'
@@ -860,10 +897,17 @@ def render(root: Path, day):
         primary_title = escape(problem_label(primary_id))
         if primary_reason == "到期复习 · 从空白重做":
             acceptance = "从空白开始，独立重做；通过本地测试并完成评审。"
-        elif primary["active"]:
-            acceptance = "继续当前草稿，提交后完成本地测试与评审。"
+        elif primary_reason == "今日已评审":
+            acceptance = "查看最新评审和下一步；如果已完成，继续可选题或结束今天练习。"
         else:
-            acceptance = "先独立说明思路，再作答、测试并完成评审。"
+            acceptance = {
+                "in-progress": "继续当前草稿，说明不变量和测试思路，再保存提交。",
+                "awaiting-test": "运行当前快照的本地测试；失败时先修正再提交。",
+                "awaiting-review": "当前快照已通过本地测试，下一步完成评审。",
+                "needs-revision": "查看失败用例，修正边界后重新测试。",
+                "reviewed-unresolved": "按最近评审的下一步修改，再验证相关边界。",
+                "solved": "独立完成新题，保存提交并通过本地测试与评审。",
+            }.get(primary["queue_state"], "先独立说明思路，再作答、测试并完成评审。")
         if len(picks) > 1:
             optional_id, optional_reason = picks[1]
             optional_problem = progress["problems"][optional_id]
