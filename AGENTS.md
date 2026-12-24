@@ -3,6 +3,7 @@
 在本仓库进行学习任务时，先读 [教练手册](docs/coaching.md)。Codex 与 Claude 共用这份流程和评分标准。默认用中文交流，保留 Python 名称和英文题名。
 
 - “Start today's practice / 开始今天的练习” → 切到本地 `practice`，在仓库根目录运行 `python -m coach today --all-branches`。按手册开始或续做一个真实的练习回合。
+- “出题 / 安排下一题” → 在 `practice` 分支选择题目并预建完整轮次目录。创建后把 `work.py` 的占位内容替换为 LeetCode 风格的空白 Python 框架：准确的 `Solution` 方法名、参数和返回类型，方法体只写 `pass`；使用 Python 3.12 内置泛型（如 `list[str]`），不导入 `typing.List`。不得在框架里加入算法提示或实现。
 - “Give me a hint / 给个提示” → 按当前轮次逐级给一个提示，执行 `hint` 保存。
 - “submit / 提交 / Review my solution / 写好了 / 看看我的代码” → 保存当时的代码、解释和用时；为快照设计常规、边界、重复和规模用例，运行并记录测试；评审并落盘。题目目录的 README 汇总测试结果、时间与空间复杂度和评分，本轮的成绩单显示详情。保留原稿，让学习者亲自修改。
 - “Compare approaches / 比较解法” → 已提交后读取两处逐题来源；比较时写明可核验的复杂度与取舍。
