@@ -417,21 +417,21 @@ def roadmap_view(sessions, root, profiles, day):
         '<p class="muted">每题按 catalog 的主分类只计一次；“已解”需本地测试全通过并完成评审。'
         "测试通过不代表 LeetCode 在线 AC。</p>"
         '<div class="roadmap-filters">'
-        '<label for="scope-search">搜索题目</label>'
-        '<input id="scope-search" type="search" placeholder="编号、英文或中文题名">'
-        '<label for="topic-filter">Topic</label><select id="topic-filter">'
+        '<div class="filter-field filter-search"><label for="scope-search">搜索题目</label>'
+        '<input id="scope-search" type="search" placeholder="编号、英文或中文题名"></div>'
+        '<div class="filter-field"><label for="topic-filter">Topic</label><select id="topic-filter">'
         '<option value="">全部 Topic</option>'
         + "".join(f'<option value="{escape(topic, quote=True)}">{escape(topic)}</option>' for topic in TOPICS)
-        + "</select>"
-        '<label for="difficulty-filter">难度</label><select id="difficulty-filter">'
+        + "</select></div>"
+        '<div class="filter-field"><label for="difficulty-filter">难度</label><select id="difficulty-filter">'
         '<option value="">全部难度</option><option>Easy</option><option>Medium</option><option>Hard</option>'
-        "</select>"
-        '<label for="status-filter">状态</label><select id="status-filter">'
+        "</select></div>"
+        '<div class="filter-field"><label for="status-filter">状态</label><select id="status-filter">'
         '<option value="">全部状态</option>'
         '<option value="not-started">未开始</option><option value="in-progress">进行中</option>'
         '<option value="awaiting-test">待测试</option><option value="awaiting-review">待评审</option>'
         '<option value="needs-revision">测试未通过</option><option value="reviewed-unresolved">已评审待巩固</option>'
-        '<option value="solved">已解</option></select>'
+        '<option value="solved">已解</option></select></div>'
         '<label class="due-filter"><input id="due-only" type="checkbox">仅看待复习</label>'
         '<button type="button" id="scope-reset">重置筛选</button>'
         "</div>"
