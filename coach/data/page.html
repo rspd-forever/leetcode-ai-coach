@@ -124,6 +124,30 @@
       .attempt-details { margin-top: 1rem; }
       .attempt-details > summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; }
       .calendar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+      .calendar-title { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+      .calendar-title p { margin: 0; }
+      .calendar-month-controls { display: flex; align-items: center; justify-content: center; gap: .7rem; margin: 1rem 0 .65rem; }
+      .calendar-month-controls h3 { min-width: 8rem; text-align: center; }
+      .calendar-month-grid, .calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+      .calendar-weekdays { color: var(--ink-muted); font-size: .82rem; text-align: center; }
+      .calendar-day {
+        min-height: 4rem; display: grid; align-content: start; justify-items: start; gap: .35rem;
+        padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; text-align: left;
+      }
+      .calendar-day:hover, .calendar-day[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .calendar-day.has-events { box-shadow: inset 0 -3px 0 var(--accent); }
+      .calendar-day.has-due { box-shadow: inset 0 -3px 0 #b17a18; }
+      .calendar-day.outside-month { visibility: hidden; }
+      .calendar-day-count { color: var(--ink-muted); font-size: .72rem; }
+      .calendar-heatmap-wrap { margin-top: 1.2rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, minmax(7px, 1fr)); grid-template-rows: repeat(7, 12px); gap: 3px; overflow-x: auto; }
+      .calendar-heat-day { min-width: 7px; padding: 0; border: 0; border-radius: 2px; background: #e8eee9; }
+      .calendar-heat-day[data-level="1"] { background: #b8d9c4; }
+      .calendar-heat-day[data-level="2"] { background: #77b58d; }
+      .calendar-heat-day[data-level="3"] { background: #3c8a5d; }
+      .calendar-heat-day[data-level="4"] { background: #155c43; }
+      .calendar-day-detail { min-height: 3rem; margin-top: 1rem; padding: .8rem; border-radius: .5rem; background: #f7faf7; }
+      .calendar-day-detail ul { margin: .4rem 0 0; padding-left: 1.25rem; }
       .calendar-controls[hidden] { display: none; }
       .entries li { padding: .6rem 0; border-top: 1px solid #e5ebe6; }
       .entries li:last-child { padding-bottom: 0; }
@@ -219,6 +243,136 @@
       const entries = document.querySelectorAll("#practice-entries li");
       const empty = document.querySelector("#practice-empty");
 
+      const calendar = document.querySelector("#calendar");
+      const calendarEvents = JSON.parse(document.querySelector("#calendar-data").textContent);
+      const currentDate = calendar.dataset.currentDate;
+      let monthCursor = new Date(currentDate + "T00:00:00");
+      let yearCursor = monthCursor.getFullYear();
+      let selectedCalendarDate = currentDate;
+
+      function dateKey(year, month, day) {
+        return [year, String(month + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+      }
+
+      function showCalendarDate(date) {
+        selectedCalendarDate = date;
+        monthCursor = new Date(date + "T00:00:00");
+        yearCursor = monthCursor.getFullYear();
+        const detail = document.querySelector("#calendar-day-detail");
+        detail.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = date;
+        detail.append(heading);
+        const items = calendarEvents[date] || [];
+        if (!items.length) {
+          const message = document.createElement("p");
+          message.textContent = "这一天没有练习或复习安排。";
+          detail.append(message);
+        } else {
+          const list = document.createElement("ul");
+          for (const item of items) {
+            const entry = document.createElement("li");
+            const attempt = item.attempt ? " · " + item.attempt : "";
+            const link = document.createElement("a");
+            link.href = "#problem-" + item.id;
+            link.textContent = item.label + " · #" + item.id + " " + item.title + attempt;
+            entry.append(link);
+            list.append(entry);
+          }
+          detail.append(list);
+        }
+        dateField.value = date;
+        filterPractice();
+        renderMonth();
+        renderHeatmap();
+      }
+
+      function renderMonth() {
+        const year = monthCursor.getFullYear();
+        const month = monthCursor.getMonth();
+        document.querySelector("#calendar-month").textContent =
+          monthCursor.toLocaleDateString("zh-CN", { year: "numeric", month: "long" });
+        const grid = document.querySelector("#calendar-month-grid");
+        grid.replaceChildren();
+        const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+        const days = new Date(year, month + 1, 0).getDate();
+        for (let index = 0; index < offset; index += 1) {
+          const blank = document.createElement("span");
+          blank.className = "calendar-day outside-month";
+          blank.setAttribute("aria-hidden", "true");
+          grid.append(blank);
+        }
+        for (let day = 1; day <= days; day += 1) {
+          const key = dateKey(year, month, day);
+          const items = calendarEvents[key] || [];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "calendar-day";
+          button.textContent = String(day);
+          button.setAttribute("aria-label", key + "，" + items.length + " 项活动或安排");
+          button.setAttribute("aria-pressed", String(key === selectedCalendarDate));
+          if (items.length) button.classList.add("has-events");
+          if (items.some(item => item.type === "due")) button.classList.add("has-due");
+          if (items.length) {
+            const count = document.createElement("span");
+            count.className = "calendar-day-count";
+            count.textContent = items.length + " 项";
+            button.append(count);
+          }
+          button.addEventListener("click", () => showCalendarDate(key));
+          grid.append(button);
+        }
+      }
+
+      function renderHeatmap() {
+        document.querySelector("#calendar-year").textContent = String(yearCursor);
+        const grid = document.querySelector("#calendar-heatmap");
+        grid.replaceChildren();
+        const start = new Date(yearCursor, 0, 1);
+        const leapYear = new Date(yearCursor, 1, 29).getMonth() === 1;
+        const days = leapYear ? 366 : 365;
+        const weekdayOffset = (start.getDay() + 6) % 7;
+        for (let day = 0; day < days; day += 1) {
+          const date = new Date(yearCursor, 0, day + 1);
+          const key = dateKey(yearCursor, date.getMonth(), date.getDate());
+          const items = calendarEvents[key] || [];
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "calendar-heat-day";
+          cell.style.gridColumn = String(Math.floor((weekdayOffset + day) / 7) + 1);
+          cell.style.gridRow = String((weekdayOffset + day) % 7 + 1);
+          cell.dataset.level = String(Math.min(4, items.length));
+          cell.title = key + " · " + items.length + " 项活动或安排";
+          cell.setAttribute("aria-label", cell.title);
+          cell.addEventListener("click", () => showCalendarDate(key));
+          grid.append(cell);
+        }
+      }
+
+      document.querySelector("#calendar-prev").addEventListener("click", () => {
+        monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1);
+        renderMonth();
+      });
+      document.querySelector("#calendar-next").addEventListener("click", () => {
+        monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1);
+        renderMonth();
+      });
+      document.querySelector("#calendar-today").addEventListener("click", () => {
+        monthCursor = new Date(currentDate + "T00:00:00");
+        showCalendarDate(currentDate);
+      });
+      document.querySelector("#calendar-year-prev").addEventListener("click", () => {
+        yearCursor -= 1;
+        renderHeatmap();
+      });
+      document.querySelector("#calendar-year-next").addEventListener("click", () => {
+        yearCursor += 1;
+        renderHeatmap();
+      });
+      renderMonth();
+      renderHeatmap();
+      showCalendarDate(currentDate);
+
       function filterPractice() {
         const selected = dateField.value;
         let hasActivity = false;
@@ -240,13 +394,14 @@
           String(now.getMonth() + 1).padStart(2, "0"),
           String(now.getDate()).padStart(2, "0"),
         ].join("-");
-        filterPractice();
+        showCalendarDate(dateField.value);
       }
 
       dateField.addEventListener("input", () => dateField.value ? filterPractice() : showToday());
       document.querySelector("#practice-today").addEventListener("click", showToday);
       if (dateField) document.querySelector(".calendar-controls").hidden = false;
-      showToday();
+      dateField.value = currentDate;
+      filterPractice();
     </script>
   </body>
 </html>

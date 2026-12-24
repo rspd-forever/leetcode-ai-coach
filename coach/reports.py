@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 from html import escape
 from pathlib import Path
@@ -465,7 +466,7 @@ def _roadmap_row(item):
         (str(item["id"]), item["title"], item["title_zh"], item["topic"])
     )
     return (
-        f'<tr data-filter-row data-topic="{escape(item["topic"], quote=True)}"'
+        f'<tr id="problem-{item["id"]}" data-filter-row data-topic="{escape(item["topic"], quote=True)}"'
         f' data-difficulty="{escape(item["difficulty"], quote=True)}"'
         f' data-status="{item["state"]}" data-due="{str(item["due"]).lower()}"'
         f' data-search="{escape(search, quote=True)}">'
@@ -679,6 +680,74 @@ def activity_view(dates, totals, failed_totals):
     )
 
 
+def calendar_view(sessions, profiles, day):
+    labels = {
+        "started": "开题",
+        "submitted": "提交",
+        "tested": "测试",
+        "reviewed": "评审",
+        "due": "到期复习",
+    }
+    events = {}
+
+    def add(day, pid, kind, attempt=None):
+        if not day:
+            return
+        records = events.setdefault(day, [])
+        item = {
+            "id": pid,
+            "title": CATALOG[pid]["title"],
+            "type": kind,
+            "label": labels[kind],
+            "attempt": attempt,
+        }
+        if item not in records:
+            records.append(item)
+
+    for session in sessions:
+        pid = session["problem"]
+        add(session["day"], pid, "started")
+        for attempt in session["versions"]:
+            name = attempt["name"]
+            add(attempt.get("submitted_on"), pid, "submitted", name)
+            run = attempt.get("latest_run")
+            add(run.get("day") if run else None, pid, "tested", name)
+            review = attempt.get("review")
+            add(review.get("day") if review else None, pid, "reviewed", name)
+
+    for pid, profile in profiles.items():
+        add(profile["due"].isoformat(), pid, "due")
+
+    for records in events.values():
+        records.sort(key=lambda item: (item["type"], item["id"]))
+    payload = json.dumps(events, ensure_ascii=False).replace("<", "\\u003c")
+    return f"""<section class="panel" id="calendar" data-current-date="{day.isoformat()}">
+  <div class="calendar-title"><h2>Calendar · 练习日历</h2>
+    <p class="muted">练习事件与到期复习按日期显示。点日期查看详情，题目明细保留在各自的练习目录。</p>
+  </div>
+  <div class="calendar-month-controls">
+    <button type="button" id="calendar-prev">上月</button>
+    <h3 id="calendar-month" aria-live="polite"></h3>
+    <button type="button" id="calendar-next">下月</button>
+    <button type="button" id="calendar-today">今天</button>
+  </div>
+  <div class="calendar-weekdays" aria-hidden="true">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+  </div>
+  <div id="calendar-month-grid" class="calendar-month-grid" role="grid" aria-label="月度练习日历"></div>
+  <div class="calendar-heatmap-wrap">
+    <div class="calendar-month-controls">
+      <button type="button" id="calendar-year-prev">上一年</button>
+      <h3 id="calendar-year" aria-live="polite"></h3>
+      <button type="button" id="calendar-year-next">下一年</button>
+    </div>
+    <div id="calendar-heatmap" class="calendar-heatmap" role="grid" aria-label="年度练习活动热力图"></div>
+  </div>
+  <div id="calendar-day-detail" class="calendar-day-detail" aria-live="polite"></div>
+  <script id="calendar-data" type="application/json">{payload}</script>
+</section>"""
+
+
 def render(root: Path, day):
     from .journal import history
 
@@ -731,12 +800,13 @@ def render(root: Path, day):
     )
     performance = performance_view(sessions, root, progress["problems"])
     activity = activity_view(dates, totals, failed_totals)
+    calendar = calendar_view(sessions, profiles, day)
     body = f"""<section class="panel" id="today">
   <h2>今天练什么</h2>
   {today}
 </section>
 <nav class="section-nav" aria-label="进度总览导航">
-  <a href="#overview">总览</a><a href="#roadmap">第一轮路线图</a>
+  <a href="#overview">总览</a><a href="#calendar">Calendar</a><a href="#roadmap">第一轮路线图</a>
   <a href="#performance">表现追踪</a><a href="#accepted">已通过解法</a>
   <a href="#activity">练习节奏</a><a href="#log">练习记录</a>
 </nav>
@@ -748,6 +818,7 @@ def render(root: Path, day):
   {due_section}
 </section>
 {progress["roadmap"]}
+{calendar}
 {performance}
 <section class="panel" id="accepted">
   <h2>已通过解法对比 · Accepted</h2>

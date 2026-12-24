@@ -106,6 +106,11 @@ def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
     assert '<input id="practice-date" type="date">' in page
     assert f'data-started-on="{DAY}" data-submission-dates="{submit_day}"' in page
     assert f'data-started-on="{submit_day}" data-submission-dates=""' in page
+    assert 'id="calendar-month-grid"' in page
+    assert 'id="calendar-heatmap"' in page
+    assert f'"{DAY}": [{{"id": 1, "title": "Two Sum", "type": "started"' in page
+    assert f'"{submit_day}"' in page
+    assert '"type": "submitted", "label": "提交", "attempt": "a01"' in page
     assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
     assert "失败、错误、跳过和待测记录不会显示" in page
 
