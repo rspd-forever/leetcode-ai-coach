@@ -233,6 +233,15 @@ def _review_dimensions(review):
     )
 
 
+def _benchmark_summary(attempt):
+    benchmark = attempt.get("benchmark")
+    if not benchmark or not benchmark.get("cases"):
+        return ""
+    medians = [case["time_ms"]["median"] for case in benchmark["cases"]]
+    peak = max(case["memory_mb"]["peak"] for case in benchmark["cases"])
+    return f"本地基准中位数 {max(medians):.3f} ms · 峰值 {peak:.3f} MB"
+
+
 def roadmap_view(sessions, root, profiles, day, stats):
     sessions_by_problem = {}
     for session in sessions:
@@ -657,6 +666,7 @@ def performance_view(sessions, root, problem_data):
                 )
             run = attempt["latest_run"]
             test_text = test_summary(attempt) if run else "待测试"
+            benchmark_text = _benchmark_summary(attempt)
             state_label = SUBMISSION_LABELS[attempt["status"]]
             if review:
                 state_label = "已解" if review["solved"] else "已评审"
@@ -677,6 +687,10 @@ def performance_view(sessions, root, problem_data):
                 if report_score_text
                 else ""
             )
+            benchmark_html = (
+                f'<span class="muted">{escape(benchmark_text)}</span>'
+                if benchmark_text else ""
+            )
             date = attempt.get("submitted_on") or session["day"]
             search = " ".join(
                 (str(pid), problem["title"], problem["title_zh"], problem["topic"])
@@ -693,7 +707,8 @@ def performance_view(sessions, root, problem_data):
                 f'<td>{escape(series_label(attempt.get("series_id"), attempt["series_title"]))}'
                 f'<span class="muted">{escape(attempt_label(attempt))}</span></td>'
                 f'<td>{attempt["minutes"]} 分</td>'
-                f'<td>{escape(test_text)}<span class="muted">{escape(state_label)}</span></td>'
+                f'<td>{escape(test_text)}<span class="muted">{escape(state_label)}</span>'
+                f'{benchmark_html}</td>'
                 f'<td>{escape(review_score)}<span class="muted">'
                 f'{escape(_review_dimensions(review))}</span>'
                 f'{report_scores_html}</td>'
