@@ -1,6 +1,7 @@
 """Repeat snapshot benchmarks and record local runtime and memory evidence."""
 
 import importlib.util
+import copy
 import statistics
 import time
 import tracemalloc
@@ -24,7 +25,6 @@ def run(version_folder: Path, repeats: int = 7, warmups: int = 2):
         raise ValueError(f"{version_folder} 中没有 solution.py")
     solution_module = importlib.util.module_from_spec(solution_spec)
     solution_spec.loader.exec_module(solution_module)
-    solution = solution_module.Solution()
     function_name = getattr(module, "FUNCTION", "twoSum")
     try:
         function = getattr(solution, function_name)
@@ -33,13 +33,23 @@ def run(version_folder: Path, repeats: int = 7, warmups: int = 2):
     results = []
     for case in cases:
         name = case["name"]
-        args = case.get("args", ())
-        kwargs = case.get("kwargs", {})
+        factory = case.get("args_factory")
+
+        def inputs():
+            if factory is not None:
+                value = factory()
+                return value if isinstance(value, tuple) and len(value) == 2 and isinstance(value[1], dict) else (value, {})
+            return copy.deepcopy(case.get("args", ())), copy.deepcopy(case.get("kwargs", {}))
+
         for _ in range(warmups):
+            args, kwargs = inputs()
+            function = getattr(solution_module.Solution(), function_name)
             function(*args, **kwargs)
         timings = []
         peaks = []
         for _ in range(repeats):
+            args, kwargs = inputs()
+            function = getattr(solution_module.Solution(), function_name)
             tracemalloc.start()
             started = time.perf_counter_ns()
             function(*args, **kwargs)

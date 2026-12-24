@@ -163,6 +163,7 @@ def execute(a):
                     attempt_folder = folder / attempt["directory"]
                     result = run_benchmark(attempt_folder, repeats=a.repeats)
                     journal.write(attempt_folder / "benchmark.json", result)
+                    journal.update_card(folder)
                     print(
                         f'{a.version} benchmark · {len(result["cases"])} 个规模 · '
                         f'{result["repeats"]} 次重复'
