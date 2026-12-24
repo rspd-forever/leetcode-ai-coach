@@ -4,7 +4,7 @@
 
 **[互动面板](progress/index.html) · [GitHub 可读的进度摘要](progress/dashboard.md) · [成长档案](progress/growth.md)**
 
-公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。现有 workflow 发布 `main` 中保存的面板和练习目录。个人 Tracker 的功能范围与授权发布方案见 [Dashboard 与 GitHub Pages](docs/dashboard.md)。
+公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。GitHub Actions 从 `practice` 生成 Tracker，只部署一个 `index.html`。题目记录保留在对应的 `practice/` 目录。Tracker 结构与分支同步规则见 [Dashboard 与 GitHub Pages](docs/dashboard.md)。
 
 ## 开始第一天
 

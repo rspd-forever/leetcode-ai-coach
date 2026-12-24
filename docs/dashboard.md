@@ -21,6 +21,6 @@
 
 ## 分支与发布
 
-- 通用功能和 Pages 工作流经 `main` 的 PR 更新。合入后同步到 `practice` 并重建首页。分支之间只保留个人记录和生成产物的差异，具体步骤见 [AGENTS.md](../AGENTS.md)。
-- Pages 使用相同的页面模板，发布输入为用户明确批准的 `practice` 摘要。公开内容可以包括题单、进度、复习状态和选定反馈。选定的逐题详情可作为链接。个人草稿、快照和完整记录需单独授权公开。
-- 本地随记录更新。线上在已批准的数据或模板发布后更新，并可从页面区分发布所依据的数据日期。现有 workflow 从 `main` 复制旧首页，切换到基于授权摘要的生成与部署仍需实现。
+- 通用功能和 Pages 工作流经 `main` 的 PR 更新。`main` 每次更新时，GitHub Actions 将其合入 `practice`，再生成和部署 Tracker。`practice` 每次推送也会触发页面重建。工作流只从 `main` 合并到 `practice`，不会把个人记录带回 `main`。两条分支的同步规则见 [AGENTS.md](../AGENTS.md)。
+- Pages artifact 只包含 `index.html`。逐题入口链接到 `practice` 分支的 GitHub 文件，成长档案、作答文件和其他页面不会作为 Pages 文件发布。
+- 本地记录保存或评审后运行 `python -m coach report` 可立即刷新本地页面。推送到 GitHub 后，Actions 自动同步并更新线上单页。若仓库规则禁止 Actions 写入 `practice`，同步步骤会失败，需允许仓库 `GITHUB_TOKEN` 写入该分支。若 `main` 和 `practice` 有无法自动合并的重叠改动，workflow 停止并要求人工解决后重跑。
