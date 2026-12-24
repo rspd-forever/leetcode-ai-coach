@@ -4,9 +4,9 @@
   "series": [
     {
       "id": "s01",
-      "title": "初始思路",
+      "title": "hash table",
       "starts_at": "a01",
-      "directory": "s01"
+      "directory": "s01-hash-table"
     },
     {
       "id": "s02",

@@ -10,9 +10,9 @@
 
 ### a01 → v01 · 2026-12-23
 
-思路系列 s01 · 初始思路 · 3 分钟 · 提交成功 · 7/7 通过 · 独立首稿 · 0 次提示
+思路系列 s01 · hash table · 3 分钟 · 提交成功 · 7/7 通过 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01/a01/solution.py) · [原始思路](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01/a01/approach.md) · [测试与评审](../practice/0167-two-sum-ii-input-array-is-sorted/r01/report.md#a01)
+[代码快照](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01-hash-table/a01/solution.py) · [原始思路](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01-hash-table/a01/approach.md) · [测试与评审](../practice/0167-two-sum-ii-input-array-is-sorted/r01/report.md#a01)
 
 答案 94/100 · 面试 80/100 · 复习基准 74/100
 

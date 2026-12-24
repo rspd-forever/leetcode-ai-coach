@@ -95,7 +95,7 @@
 
 ---
 
-## 思路系列 s01 · 初始思路
+## 思路系列 s01 · hash table
 
 ### a01
 
@@ -103,7 +103,7 @@
 
 2026-12-23 21:56:39-05:00 · 累计 3 分钟 · 0 次提示
 
-[代码快照](attempts/s01/a01/solution.py) · [提交时的思路](attempts/s01/a01/approach.md) · [test_solution.py](attempts/s01/a01/test_solution.py) · [测试原始记录](attempts/s01/a01/test-results.json)
+[代码快照](attempts/s01-hash-table/a01/solution.py) · [提交时的思路](attempts/s01-hash-table/a01/approach.md) · [test_solution.py](attempts/s01-hash-table/a01/test_solution.py) · [测试原始记录](attempts/s01-hash-table/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -117,9 +117,9 @@
 
 |位置|维度|原因与建议|扣分|
 |---|---|---|---:|
-|[L4](attempts/s01/a01/solution.py#L4)|空间效率|seen 随已扫描元素增长，额外空间为 O(n)；当前实现没有利用输入升序这一约束减少存储。|**−4**|
-|[L2](attempts/s01/a01/solution.py#L2)|Python 风格|Solution 不继承其他类，定义时可省略空括号。|**−1**|
-|[L8](attempts/s01/a01/solution.py#L8)|Python 风格|return 后应留空格，便于快速辨认返回表达式。|**−1**|
+|[L4](attempts/s01-hash-table/a01/solution.py#L4)|空间效率|seen 随已扫描元素增长，额外空间为 O(n)；当前实现没有利用输入升序这一约束减少存储。|**−4**|
+|[L2](attempts/s01-hash-table/a01/solution.py#L2)|Python 风格|Solution 不继承其他类，定义时可省略空括号。|**−1**|
+|[L8](attempts/s01-hash-table/a01/solution.py#L8)|Python 风格|return 后应留空格，便于快速辨认返回表达式。|**−1**|
 
 <details><summary>🟣 面试分怎么算 · 80 分（四舍五入为 80 分）</summary>
 
