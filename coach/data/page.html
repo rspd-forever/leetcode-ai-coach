@@ -41,15 +41,17 @@
       .picks, .entries { padding: 0; margin: .65rem 0 0; list-style: none; }
       .picks li { margin-top: .35rem; }
       .section-nav {
-        display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.25rem 0;
-        padding: .65rem; border: 1px solid var(--line); border-radius: .7rem;
-        background: var(--surface);
+        position: sticky; top: .5rem; z-index: 30; display: flex; flex-wrap: wrap; gap: .45rem;
+        margin: 1.25rem 0; padding: .65rem; border: 1px solid var(--line); border-radius: .7rem;
+        background: rgb(255 255 255 / 96%); box-shadow: 0 4px 16px rgb(18 46 32 / 8%);
+        backdrop-filter: blur(12px);
       }
       .section-nav a {
         min-height: 2.5rem; display: inline-flex; align-items: center;
         padding: .4rem .7rem; border-radius: .45rem; font-weight: 600;
       }
       .section-nav a:hover { background: var(--accent-soft); }
+      .panel[id] { scroll-margin-top: 6rem; }
       .metric-grid, .dimension-grid {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
         gap: .7rem; margin-top: 1rem;
@@ -124,29 +126,29 @@
       .attempt-details { margin-top: 1rem; }
       .attempt-details > summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; }
       .calendar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
-      .calendar-title { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
-      .calendar-title p { margin: 0; }
-      .calendar-month-controls { display: flex; align-items: center; justify-content: center; gap: .7rem; margin: 1rem 0 .65rem; }
-      .calendar-month-controls h3 { min-width: 8rem; text-align: center; }
-      .calendar-month-grid, .calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
-      .calendar-weekdays { color: var(--ink-muted); font-size: .82rem; text-align: center; }
-      .calendar-day {
-        min-height: 4rem; display: grid; align-content: start; justify-items: start; gap: .35rem;
-        padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; text-align: left;
-      }
-      .calendar-day:hover, .calendar-day[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-      .calendar-day.has-events { box-shadow: inset 0 -3px 0 var(--accent); }
-      .calendar-day.has-due { box-shadow: inset 0 -3px 0 #b17a18; }
-      .calendar-day.outside-month { visibility: hidden; }
-      .calendar-day-count { color: var(--ink-muted); font-size: .72rem; }
-      .calendar-heatmap-wrap { margin-top: 1.2rem; padding-top: .5rem; border-top: 1px solid var(--line); }
-      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, minmax(7px, 1fr)); grid-template-rows: repeat(7, 12px); gap: 3px; overflow-x: auto; }
-      .calendar-heat-day { min-width: 7px; padding: 0; border: 0; border-radius: 2px; background: #e8eee9; }
-      .calendar-heat-day[data-level="1"] { background: #b8d9c4; }
-      .calendar-heat-day[data-level="2"] { background: #77b58d; }
-      .calendar-heat-day[data-level="3"] { background: #3c8a5d; }
-      .calendar-heat-day[data-level="4"] { background: #155c43; }
-      .calendar-day-detail { min-height: 3rem; margin-top: 1rem; padding: .8rem; border-radius: .5rem; background: #f7faf7; }
+      .calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .calendar-heading .muted { margin-top: .2rem; }
+      .calendar-year-controls { display: flex; align-items: center; gap: .6rem; }
+      .calendar-year-controls button { width: 2.2rem; min-height: 2.2rem; padding: 0; border-color: var(--line); font-size: 1.25rem; }
+      .calendar-year-controls h3 { min-width: 3rem; text-align: center; }
+      .calendar-year-summary { color: var(--ink-muted); font-size: .9rem; }
+      .calendar-chart-scroll { margin-top: .8rem; overflow-x: auto; padding: .2rem 0 .6rem; }
+      .calendar-chart { display: grid; grid-template-columns: 2rem max-content; grid-template-rows: 1.1rem 4.4rem; gap: .35rem .5rem; width: max-content; }
+      .calendar-months { display: grid; grid-template-columns: repeat(53, 12px); gap: 3px; grid-column: 2; grid-row: 1; color: var(--ink-muted); font-size: .7rem; }
+      .calendar-months span { white-space: nowrap; }
+      .calendar-week-labels { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; color: var(--ink-muted); font-size: .63rem; line-height: 12px; }
+      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, 12px); grid-template-rows: repeat(7, 12px); gap: 3px; grid-column: 2; grid-row: 2; }
+      .calendar-heat-cell { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 3px; background: #e9eee9; }
+      .calendar-heat-cell[data-level="1"] { background: #c8e5d0; }
+      .calendar-heat-cell[data-level="2"] { background: #91c9a0; }
+      .calendar-heat-cell[data-level="3"] { background: #4e9b68; }
+      .calendar-heat-cell[data-level="4"] { background: #17633f; }
+      button.calendar-heat-cell { cursor: pointer; }
+      button.calendar-heat-cell:hover, button.calendar-heat-cell[aria-pressed="true"] { outline: 2px solid #123f2d; outline-offset: 1px; }
+      .calendar-footer { display: flex; align-items: center; justify-content: end; gap: .25rem; color: var(--ink-muted); font-size: .72rem; }
+      .calendar-footer .calendar-heat-cell { margin: 0 .1rem; }
+      .calendar-day-detail { min-height: 2.8rem; margin-top: .75rem; padding: .7rem .8rem; border-radius: .5rem; background: #f7faf7; }
+      .calendar-day-detail p { margin: .2rem 0 0; }
       .calendar-day-detail ul { margin: .4rem 0 0; padding-left: 1.25rem; }
       .calendar-controls[hidden] { display: none; }
       .entries li { padding: .6rem 0; border-top: 1px solid #e5ebe6; }
@@ -163,6 +165,9 @@
       @media (max-width: 600px) {
         main { padding: 1rem .8rem; }
         .panel { padding: .9rem; }
+        .section-nav { top: .25rem; }
+        .calendar-heading { align-items: start; }
+        .calendar-chart { grid-template-rows: 1rem 4.2rem; }
         .roadmap-filters { grid-template-columns: 1fr; }
         .roadmap-filters label:first-child { grid-column: auto; }
         .topic-group > summary { grid-template-columns: 1fr auto; gap: .25rem .6rem; }
@@ -244,133 +249,118 @@
       const empty = document.querySelector("#practice-empty");
 
       const calendar = document.querySelector("#calendar");
-      const calendarEvents = JSON.parse(document.querySelector("#calendar-data").textContent);
+      const calendarEntries = JSON.parse(document.querySelector("#calendar-data").textContent);
       const currentDate = calendar.dataset.currentDate;
-      let monthCursor = new Date(currentDate + "T00:00:00");
-      let yearCursor = monthCursor.getFullYear();
-      let selectedCalendarDate = currentDate;
+      let calendarYear = Number(currentDate.slice(0, 4));
 
       function dateKey(year, month, day) {
         return [year, String(month + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
       }
 
       function showCalendarDate(date) {
-        selectedCalendarDate = date;
-        monthCursor = new Date(date + "T00:00:00");
-        yearCursor = monthCursor.getFullYear();
+        if (Number(date.slice(0, 4)) !== calendarYear) {
+          calendarYear = Number(date.slice(0, 4));
+          renderHeatmap(date);
+          return;
+        }
         const detail = document.querySelector("#calendar-day-detail");
         detail.replaceChildren();
         const heading = document.createElement("strong");
         heading.textContent = date;
         detail.append(heading);
-        const items = calendarEvents[date] || [];
-        if (!items.length) {
+        const record = calendarEntries[date];
+        if (!record) {
           const message = document.createElement("p");
-          message.textContent = "这一天没有练习或复习安排。";
+          message.textContent = "休息日";
           detail.append(message);
         } else {
+          const summary = document.createElement("p");
+          summary.textContent =
+            record.questions + " 道题 · " + record.minutes + " 分钟 · " + record.submissions + " 次 submission";
+          detail.append(summary);
           const list = document.createElement("ul");
-          for (const item of items) {
+          for (const item of record.problems) {
             const entry = document.createElement("li");
-            const attempt = item.attempt ? " · " + item.attempt : "";
             const link = document.createElement("a");
             link.href = "#problem-" + item.id;
-            link.textContent = item.label + " · #" + item.id + " " + item.title + attempt;
+            link.textContent = "#" + item.id + " " + item.title;
             entry.append(link);
             list.append(entry);
           }
           detail.append(list);
         }
+        const previous = document.querySelector("#calendar-heatmap [aria-pressed=true]");
+        if (previous) previous.setAttribute("aria-pressed", "false");
+        const selected = document.querySelector('#calendar-heatmap [data-date="' + date + '"]');
+        if (selected) selected.setAttribute("aria-pressed", "true");
         dateField.value = date;
         filterPractice();
-        renderMonth();
-        renderHeatmap();
       }
 
-      function renderMonth() {
-        const year = monthCursor.getFullYear();
-        const month = monthCursor.getMonth();
-        document.querySelector("#calendar-month").textContent =
-          monthCursor.toLocaleDateString("zh-CN", { year: "numeric", month: "long" });
-        const grid = document.querySelector("#calendar-month-grid");
-        grid.replaceChildren();
-        const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-        const days = new Date(year, month + 1, 0).getDate();
-        for (let index = 0; index < offset; index += 1) {
-          const blank = document.createElement("span");
-          blank.className = "calendar-day outside-month";
-          blank.setAttribute("aria-hidden", "true");
-          grid.append(blank);
-        }
-        for (let day = 1; day <= days; day += 1) {
-          const key = dateKey(year, month, day);
-          const items = calendarEvents[key] || [];
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "calendar-day";
-          button.textContent = String(day);
-          button.setAttribute("aria-label", key + "，" + items.length + " 项活动或安排");
-          button.setAttribute("aria-pressed", String(key === selectedCalendarDate));
-          if (items.length) button.classList.add("has-events");
-          if (items.some(item => item.type === "due")) button.classList.add("has-due");
-          if (items.length) {
-            const count = document.createElement("span");
-            count.className = "calendar-day-count";
-            count.textContent = items.length + " 项";
-            button.append(count);
-          }
-          button.addEventListener("click", () => showCalendarDate(key));
-          grid.append(button);
-        }
-      }
-
-      function renderHeatmap() {
-        document.querySelector("#calendar-year").textContent = String(yearCursor);
+      function renderHeatmap(selectedDate) {
+        document.querySelector("#calendar-year").textContent = String(calendarYear);
         const grid = document.querySelector("#calendar-heatmap");
         grid.replaceChildren();
-        const start = new Date(yearCursor, 0, 1);
-        const leapYear = new Date(yearCursor, 1, 29).getMonth() === 1;
+        const months = document.querySelector("#calendar-months");
+        months.replaceChildren();
+        const start = new Date(calendarYear, 0, 1);
+        const leapYear = new Date(calendarYear, 1, 29).getMonth() === 1;
         const days = leapYear ? 366 : 365;
         const weekdayOffset = (start.getDay() + 6) % 7;
+        let activeDays = 0;
+        let questionTotal = 0;
+        let minutesTotal = 0;
+        let submissionTotal = 0;
         for (let day = 0; day < days; day += 1) {
-          const date = new Date(yearCursor, 0, day + 1);
-          const key = dateKey(yearCursor, date.getMonth(), date.getDate());
-          const items = calendarEvents[key] || [];
+          const date = new Date(calendarYear, 0, day + 1);
+          const key = dateKey(calendarYear, date.getMonth(), date.getDate());
+          const record = calendarEntries[key];
           const cell = document.createElement("button");
           cell.type = "button";
           cell.className = "calendar-heat-day";
           cell.style.gridColumn = String(Math.floor((weekdayOffset + day) / 7) + 1);
           cell.style.gridRow = String((weekdayOffset + day) % 7 + 1);
-          cell.dataset.level = String(Math.min(4, items.length));
-          cell.title = key + " · " + items.length + " 项活动或安排";
+          cell.dataset.date = key;
+          cell.dataset.level = record ? String(Math.min(4, record.questions)) : "0";
+          cell.setAttribute("aria-pressed", "false");
+          cell.title = record
+            ? key + " · " + record.questions + " 道题 · " + record.minutes + " 分钟 · " + record.submissions + " 次 submission"
+            : key + " · 休息日";
           cell.setAttribute("aria-label", cell.title);
           cell.addEventListener("click", () => showCalendarDate(key));
           grid.append(cell);
+          if (record) {
+            activeDays += 1;
+            questionTotal += record.questions;
+            minutesTotal += record.minutes;
+            submissionTotal += record.submissions;
+          }
         }
+        document.querySelector("#calendar-year-summary").textContent =
+          activeDays + " 天打卡 · " + questionTotal + " 道题 · " + minutesTotal + " 分钟 · " + submissionTotal + " 次 submission";
+        for (let month = 0; month < 12; month += 1) {
+          const dayOfYear = Math.floor((new Date(calendarYear, month, 1) - start) / 86400000);
+          const column = Math.floor((weekdayOffset + dayOfYear) / 7) + 1;
+          const label = document.createElement("span");
+          label.textContent = new Date(calendarYear, month, 1).toLocaleDateString("zh-CN", { month: "short" });
+          label.style.gridColumn = String(column);
+          months.append(label);
+        }
+        showCalendarDate(
+          selectedDate ||
+          (calendarYear === Number(currentDate.slice(0, 4)) ? currentDate : calendarYear + "-01-01"),
+        );
       }
 
-      document.querySelector("#calendar-prev").addEventListener("click", () => {
-        monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() - 1, 1);
-        renderMonth();
-      });
-      document.querySelector("#calendar-next").addEventListener("click", () => {
-        monthCursor = new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1);
-        renderMonth();
-      });
-      document.querySelector("#calendar-today").addEventListener("click", () => {
-        showToday();
-      });
       document.querySelector("#calendar-year-prev").addEventListener("click", () => {
-        yearCursor -= 1;
+        calendarYear -= 1;
         renderHeatmap();
       });
       document.querySelector("#calendar-year-next").addEventListener("click", () => {
-        yearCursor += 1;
+        calendarYear += 1;
         renderHeatmap();
       });
-      renderMonth();
       renderHeatmap();
-      showCalendarDate(currentDate);
 
       function filterPractice() {
         const selected = dateField.value;
