@@ -358,8 +358,7 @@
         renderMonth();
       });
       document.querySelector("#calendar-today").addEventListener("click", () => {
-        monthCursor = new Date(currentDate + "T00:00:00");
-        showCalendarDate(currentDate);
+        showToday();
       });
       document.querySelector("#calendar-year-prev").addEventListener("click", () => {
         yearCursor -= 1;
