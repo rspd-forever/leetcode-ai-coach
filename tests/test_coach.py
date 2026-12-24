@@ -10,6 +10,7 @@ import pytest
 from coach import journal
 from coach.catalog import CATALOG, TOPICS
 from coach.cli import main
+from coach.reports import performance_view
 from coach.scheduler import due_ids, readiness, recommend, summarize
 from examples.session import exercise
 
@@ -105,6 +106,11 @@ def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
     assert '<input id="practice-date" type="date">' in page
     assert f'data-started-on="{DAY}" data-submission-dates="{submit_day}"' in page
     assert f'data-started-on="{submit_day}" data-submission-dates=""' in page
+    assert 'id="calendar-month-grid"' in page
+    assert 'id="calendar-heatmap"' in page
+    assert f'"{DAY}": [{{"id": 1, "title": "Two Sum", "type": "started"' in page
+    assert f'"{submit_day}"' in page
+    assert '"type": "submitted", "label": "提交", "attempt": "a01"' in page
     assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
     assert "失败、错误、跳过和待测记录不会显示" in page
 
@@ -156,6 +162,71 @@ def test_dashboard_compares_only_latest_successful_attempts_by_approach(tmp_path
     assert "O(1)" in section and "O(n)" in section
     assert "1/1 通过" in section
     assert "最近一次本地回归测试全部通过" in section
+
+
+def test_unified_index_tracks_catalog_scope_and_problem_performance(tmp_path):
+    page_path = exercise(tmp_path)
+    assert call(tmp_path, "start", 1, day=DAY + timedelta(days=1)) == 0
+    page = page_path.read_text()
+
+    assert f'data-scope-total="{len(CATALOG)}" data-solved="1"' in page
+    assert "第一轮 Roadmap · 全题库 Scope" in page
+    assert "数组与哈希" in page and "1/6 已解 · 2 已开始 · 1 进行中" in page
+    assert "#42 Trapping Rain Water" in page
+    assert "全部提交快照 · 3 次" in page
+    assert "分项趋势需要至少 4 次新格式评审" in page
+    assert 'id="scope-search"' in page and 'id="due-only"' in page
+    assert 'data-status="in-progress"' in page
+    assert 'data-status="reviewed-unresolved"' in page
+    assert page.count('data-filter-row data-topic=') >= len(CATALOG)
+    assert "最近 7 天 · 练习节奏" in page
+
+
+def test_performance_tracker_adds_accessible_score_trend_after_four_reviews(tmp_path):
+    sessions = []
+    for index in range(4):
+        review = {
+            "day": f"2026-01-0{index + 1}",
+            "report_scores": {"solution": 70 + index, "interview": 60 + index},
+            "scores": dict.fromkeys(
+                ("correctness", "efficiency", "python", "communication", "testing"),
+                3,
+            ),
+            "solved": True,
+            "time_complexity": "O(n)",
+            "space_complexity": "O(1)",
+        }
+        attempt = {
+            "name": f"a{index + 1:02}",
+            "version": f"v{index + 1:02}",
+            "directory": Path(f"attempts/s01/a{index + 1:02}"),
+            "series_id": "s01",
+            "series_title": "Test",
+            "minutes": 5 + index,
+            "hints": 0,
+            "status": "successful",
+            "latest_run": None,
+            "review": review,
+        }
+        sessions.append(
+            {
+                "problem": 1,
+                "day": review["day"],
+                "folder": tmp_path / "practice/0001-two-sum/r01",
+                "versions": [attempt],
+            }
+        )
+
+    page = performance_view(
+        sessions,
+        tmp_path,
+        {1: {"state": "solved", "due": False, "href": "https://example.invalid"}},
+    )
+
+    assert 'role="img" aria-labelledby="score-chart-title score-chart-description"' in page
+    assert "答案 70/100 · 面试 60/100" in page
+    assert "答案分（实线）" in page and "面试分（虚线）" in page
+    assert "<h3>正确性</h3><strong>3.0/4</strong>" in page
 
 
 def test_clean_start_and_spoiler_gate(tmp_path, capsys):
@@ -718,7 +789,8 @@ def test_snapshot_tests_are_recorded_and_rendered_in_answer_card(tmp_path):
     assert f"report.md#{version}" in growth
     assert "失败记录 · 1/2 通过 · 1 失败" in growth
     assert 'href="growth.md">查看详细记录' in dashboard
-    assert "1/2 通过 · 1 失败" not in dashboard
+    assert "1/2 通过 · 1 失败" in dashboard
+    assert "test_repeated_values_use_distinct_indices" not in dashboard
     assert (
         f"r01/report.md#{version})|{DAY}|12 分钟|❌ 失败记录|1/2 通过 · 1 失败|{DAY}|O(n)|O(n)|—|—|"
         in card
