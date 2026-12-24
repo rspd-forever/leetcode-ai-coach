@@ -112,6 +112,23 @@
       .status-solved { border-color: #a7cdb6; background: var(--accent-soft); color: #124b35; }
       .status-in-progress, .status-awaiting-test, .status-awaiting-review { border-color: #e3c785; background: var(--warning-soft); color: #60420e; }
       .status-needs-revision, .status-reviewed-unresolved { border-color: #e0b4ad; background: var(--danger-soft); color: #76291f; }
+      .difficulty-badge {
+        display: inline-flex; align-items: center; gap: .38rem; padding: .2rem .58rem;
+        border: 1px solid transparent; border-radius: 999px; font-size: .78rem;
+        font-weight: 750; letter-spacing: .015em; line-height: 1.35; white-space: nowrap;
+        transition: transform .16s ease, box-shadow .16s ease;
+      }
+      .difficulty-badge::before {
+        width: .42rem; height: .42rem; border-radius: 50%; background: currentColor;
+        content: ""; box-shadow: 0 0 0 .15rem rgb(255 255 255 / 65%);
+      }
+      .difficulty-badge:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgb(25 40 34 / 12%); }
+      .difficulty-easy { border-color: #a9d9bc; background: linear-gradient(135deg, #eafff1, #d8f5e3); color: #17633f; }
+      .difficulty-medium { border-color: #edcf8b; background: linear-gradient(135deg, #fff9e8, #ffedc3); color: #80550a; }
+      .difficulty-hard { border-color: #eab4ae; background: linear-gradient(135deg, #fff1ef, #ffded9); color: #9a3028; }
+      @media (prefers-reduced-motion: reduce) {
+        .difficulty-badge { transition: none; }
+      }
       .due-date.due { color: var(--warning); font-weight: 700; }
       .dimension-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
       .score-chart { display: block; width: 100%; max-height: 17rem; margin-top: 1rem; }

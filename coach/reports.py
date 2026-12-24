@@ -35,6 +35,14 @@ def problem_label(pid):
     return f"#{pid} {problem['title']} · {problem['difficulty']}"
 
 
+def difficulty_badge(difficulty):
+    level = difficulty.lower()
+    return (
+        f'<span class="difficulty-badge difficulty-{escape(level, quote=True)}">'
+        f'{escape(difficulty)}</span>'
+    )
+
+
 def journal_view(sessions, root, profiles):
     entries = []
     growth = ["# 成长档案", ""]
@@ -472,7 +480,7 @@ def _roadmap_row(item):
         f' data-search="{escape(search, quote=True)}">'
         f'<td><a href="{escape(item["href"], quote=True)}">#{item["id"]} '
         f'{escape(item["title"])}</a><span class="muted">{escape(item["title_zh"])}</span></td>'
-        f'<td>{escape(item["difficulty"])}</td>'
+        f'<td>{difficulty_badge(item["difficulty"])}</td>'
         f'<td><span class="status status-{item["state"]}">{escape(item["state_label"])}</span></td>'
         f'<td>{item["attempt_count"]} 次 · {item["passed"]}/{item["tested"]} 通过</td>'
         f'<td>{item["first_minutes"] if item["first_minutes"] is not None else "—"} 分钟'
@@ -572,7 +580,8 @@ def performance_view(sessions, root, problem_data):
                 f' data-search="{escape(search, quote=True)}">'
                 f'<td>{escape(date)}</td>'
                 f'<td><a href="{escape(state["href"], quote=True)}">#{pid} '
-                f'{escape(problem["title"])}</a><span class="muted">{escape(problem["topic"])}</span></td>'
+                f'{escape(problem["title"])}</a><span class="muted">{escape(problem["topic"])} · '
+                f'{difficulty_badge(problem["difficulty"])}</span></td>'
                 f'<td>{escape(series_label(attempt.get("series_id"), attempt["series_title"]))}'
                 f'<span class="muted">{escape(attempt_label(attempt))}</span></td>'
                 f'<td>{attempt["minutes"]} 分</td>'
