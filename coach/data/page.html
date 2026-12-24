@@ -292,6 +292,25 @@
           else if (!filtering) group.open = group.dataset.active === "true";
         }
 
+        for (const card of document.querySelectorAll(".mastery-card")) {
+          const rows = card.querySelectorAll(".mastery-problem[data-filter-row]");
+          let visible = 0;
+          for (const row of rows) {
+            const matches =
+              (!query || row.dataset.search.toLocaleLowerCase().includes(query)) &&
+              (!selectedTopic || row.dataset.topic === selectedTopic) &&
+              (!selectedDifficulty || row.dataset.difficulty === selectedDifficulty) &&
+              (!selectedStatus || row.dataset.status === selectedStatus || row.dataset.queueState === selectedStatus) &&
+              (!dueOnly.checked || row.dataset.due === "true");
+            row.hidden = !matches;
+            if (matches) visible += 1;
+          }
+          card.querySelector(".mastery-problems > summary").textContent =
+            filtering ? "显示 " + visible + "/" + rows.length + " 道题" : "查看 " + rows.length + " 道题";
+          if (filtering && visible) card.querySelector(".mastery-problems").open = true;
+          else if (!filtering) card.querySelector(".mastery-problems").open = false;
+        }
+
         resultCount.textContent = "显示 " + visibleProblems + "/" + scopeRows.length + " 题";
         scopeEmpty.hidden = visibleProblems > 0;
       }
@@ -320,24 +339,6 @@
             topicFilter.value = link.dataset.openTopic;
             filterProgress();
           });
-        }
-        for (const card of document.querySelectorAll(".mastery-card")) {
-          const rows = card.querySelectorAll(".mastery-problem[data-filter-row]");
-          let visible = 0;
-          for (const row of rows) {
-            const matches =
-              (!query || row.dataset.search.toLocaleLowerCase().includes(query)) &&
-              (!selectedTopic || row.dataset.topic === selectedTopic) &&
-              (!selectedDifficulty || row.dataset.difficulty === selectedDifficulty) &&
-              (!selectedStatus || row.dataset.status === selectedStatus) &&
-              (!dueOnly.checked || row.dataset.due === "true");
-            row.hidden = !matches;
-            if (matches) visible += 1;
-          }
-          card.querySelector(".mastery-problems > summary").textContent =
-            filtering ? "显示 " + visible + "/" + rows.length + " 道题" : "查看 " + rows.length + " 道题";
-          if (filtering && visible) card.querySelector(".mastery-problems").open = true;
-          else if (!filtering) card.querySelector(".mastery-problems").open = false;
         }
       }
 

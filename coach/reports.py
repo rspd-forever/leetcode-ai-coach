@@ -408,6 +408,7 @@ def roadmap_view(sessions, root, profiles, day, stats):
                 f'data-topic="{escape(item["topic"], quote=True)}" '
                 f'data-difficulty="{escape(item["difficulty"], quote=True)}" '
                 f'data-status="{escape(item["state"], quote=True)}" '
+                f'data-queue-state="{escape(item["queue_state"], quote=True)}" '
                 f'data-due="{str(item["due"]).lower()}" '
                 f'data-search="{escape(str(item["id"]) + " " + item["title"] + " " + item["title_zh"], quote=True)}">'
                 f'<a href="{escape(url(CATALOG[item["id"]]), quote=True)}">'
