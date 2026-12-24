@@ -2,9 +2,30 @@
 
 ## 2026-12-24 · #49 Group Anagrams · Medium · r01
 
-日常练习 · 0 次提交 · [作答](../practice/0049-group-anagrams/r01/work.py)
+日常练习 · 1 次提交 · [作答](../practice/0049-group-anagrams/r01/work.py)
 
-尚未提交。
+复习基准 · 首稿 86 → 当前 86 分
+
+### a01 → v01 · 2026-12-24
+
+思路系列 s01 · 初始思路 · 5 分钟 · 提交成功 · 6/6 通过 · 独立首稿 · 0 次提示
+
+[代码快照](../practice/0049-group-anagrams/r01/attempts/s01/a01/solution.py) · [原始思路](../practice/0049-group-anagrams/r01/attempts/s01/a01/approach.md) · [测试与评审](../practice/0049-group-anagrams/r01/report.md#a01)
+
+答案 100/100 · 面试 86/100 · 复习基准 86/100
+
+五项评分（满分 4） · 正确 4 · 效率 4 · Python 4 · 表达 3 · 测试 0
+
+- **测试与证据**　运行 ./.venv/bin/python -m coach test 49 a01：6/6 通过，覆盖题目示例、空字符串、单词、重复项、最大长度 100，以及 10,000 个输入。运行 benchmark.py：Python 3.15.2、Darwin arm64；完整 6 项输入先预热 1 轮，再测 11 轮，函数调用耗时总和中位数 1.5900 ms。该数字只代表这台机器和这组输入。代码与测试均未发现错误。
+- **时间复杂度**　设 n 为字符串数量，k 为最长字符串长度。每个字符串排序需要 O(k log k)，总时间 O(n k log k)；更精确地说是 O(Σ |sᵢ| log |sᵢ|)。本题 k ≤ 100，因此按题目固定上限看可视为关于 n 的线性时间，但一般表达应保留 k 与排序因子。
+- **空间复杂度**　额外空间 O(n + gk)，g 是异位词组数：字典保存 g 个排序后的 key（最多 O(gk) 字符），分组列表保存 n 个原字符串引用；sorted(s) 还会短暂创建 O(k) 字符列表。返回的新外层 list 需要 O(g) 个引用。由于 k ≥ 1 时可简写为 O(nk) 上界；空字符串边界由 O(n) 引用项覆盖。
+- **做得好的地方**　用排序后的字符序列作为分组 key，能让字母相同但顺序不同的字符串落入同一组；defaultdict(list) 省去了首次遇到 key 时的初始化分支，最后转换成题目要求的 list[list[str]]。
+- **失误与边界**　实现没有发现错误。需要修正的是复杂度表达：每个字符串都要排序，所以一般不是只写 O(n)；空间不能只看临时排序列表，defaultdict 中的 key 和分组引用也占额外空间。
+- **下一次修改**　请用自己的话补全 n、k、g 的定义，并分别推导总排序时间与字典的额外空间。再解释 list(grouped.values()) 新建了什么、是否复制了每个字符串。格式细节只作提醒，不计分。
+- **Python 笔记**　defaultdict(list) 在首次访问缺失 key 时自动创建空 list；''.join(sorted(s)) 则把排序得到的字符列表重新组合成可哈希的字符串 key。
+- **参考比较**　题库登记了 Doocs #49 的 Python 题解链接；本次没有独立读取链接内容，因此不把它当作已核验比较来源。当前代码采用常见的排序字符串 key 分组方式。
+
+[Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0000-0099/0049.Group%20Anagrams)
 
 ## 2026-12-22 · #167 Two Sum II - Input Array Is Sorted · Medium · r01
 
