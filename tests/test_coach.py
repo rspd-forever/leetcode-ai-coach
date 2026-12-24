@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
@@ -100,17 +101,36 @@ def test_dashboard_calendar_keeps_opening_and_submission_dates(tmp_path):
     assert call(tmp_path, "start", 1) == 0
     (tmp_path / "practice/0001-two-sum/r01/work.py").write_text("value = 1\n")
     assert call(tmp_path, "submit", 1, "--minutes", 3, day=submit_day) == 0
+    (tmp_path / "practice/0001-two-sum/r01/work.py").write_text("value = 2\n")
+    assert call(tmp_path, "submit", 1, "--minutes", 7, day=submit_day) == 0
     assert call(tmp_path, "start", 125, day=submit_day) == 0
 
     page = (tmp_path / "progress/index.html").read_text()
     assert '<input id="practice-date" type="date">' in page
-    assert f'data-started-on="{DAY}" data-submission-dates="{submit_day}"' in page
+    assert f'data-started-on="{DAY}" data-submission-dates="{submit_day} {submit_day}"' in page
     assert f'data-started-on="{submit_day}" data-submission-dates=""' in page
-    assert 'id="calendar-month-grid"' in page
+    assert 'class="calendar-chart-scroll"' in page
     assert 'id="calendar-heatmap"' in page
-    assert f'"{DAY}": [{{"id": 1, "title": "Two Sum", "type": "started"' in page
-    assert f'"{submit_day}"' in page
-    assert '"type": "submitted", "label": "提交", "attempt": "a01"' in page
+    calendar_json = re.search(
+        r'<script id="calendar-data" type="application/json">(.*?)</script>', page
+    )
+    calendar = json.loads(calendar_json.group(1))
+    assert calendar[DAY.isoformat()] == {
+        "questions": 1,
+        "minutes": 0,
+        "submissions": 0,
+        "problems": [{"id": 1, "title": "Two Sum"}],
+    }
+    assert calendar[submit_day.isoformat()] == {
+        "questions": 2,
+        "minutes": 7,
+        "submissions": 2,
+        "problems": [
+            {"id": 1, "title": "Two Sum"},
+            {"id": 125, "title": "Valid Palindrome"},
+        ],
+    }
+    assert "position: sticky" in page and "top: .5rem" in page
     assert 'href="../practice/0125-valid-palindrome/r01/work.py"' in page
     assert "失败、错误、跳过和待测记录不会显示" in page
 
