@@ -233,6 +233,15 @@ def _review_dimensions(review):
     )
 
 
+def _benchmark_summary(attempt):
+    benchmark = attempt.get("benchmark")
+    if not benchmark or not benchmark.get("cases"):
+        return ""
+    medians = [case["time_ms"]["median"] for case in benchmark["cases"]]
+    peak = max(case["memory_mb"]["peak"] for case in benchmark["cases"])
+    return f"本地基准中位数 {max(medians):.3f} ms · 峰值 {peak:.3f} MB"
+
+
 def roadmap_view(sessions, root, profiles, day, stats):
     sessions_by_problem = {}
     for session in sessions:
@@ -398,6 +407,25 @@ def roadmap_view(sessions, root, profiles, day, stats):
             if evidence["score"] is not None
             else "暂无评审分数"
         )
+        inline_items = []
+        for item in items:
+            review = item["latest_review"]
+            score = score_label(review) if review else "待评审"
+            next_review = item["due_label"]
+            inline_items.append(
+                f'<li class="mastery-problem" data-filter-row '
+                f'data-topic="{escape(item["topic"], quote=True)}" '
+                f'data-difficulty="{escape(item["difficulty"], quote=True)}" '
+                f'data-status="{escape(item["state"], quote=True)}" '
+                f'data-queue-state="{escape(item["queue_state"], quote=True)}" '
+                f'data-due="{str(item["due"]).lower()}" '
+                f'data-search="{escape(str(item["id"]) + " " + item["title"] + " " + item["title_zh"], quote=True)}">'
+                f'<a href="{escape(url(CATALOG[item["id"]]), quote=True)}">'
+                f'#{item["id"]} {escape(item["title"])}</a>'
+                f'{difficulty_badge(item["difficulty"])}'
+                f'<span>{escape(item["state_label"])} · {item["attempt_count"]} 次尝试 · {escape(score)}</span>'
+                f'<span class="muted">下次复习：{escape(next_review)}</span></li>'
+            )
         mastery_cards.append(
             f'<article class="mastery-card"><div class="mastery-card-heading">'
             f'<h3>{escape(topic)}</h3><span>{solved}/{len(items)} 已解</span></div>'
@@ -405,7 +433,8 @@ def roadmap_view(sessions, root, profiles, day, stats):
             f'aria-label="{escape(topic, quote=True)} 已解 {solved}/{len(items)}"></progress>'
             f'<p>{escape(evidence_label)}</p>'
             f'<span class="muted">{escape(score_text)} · {due} 题到期</span>'
-            f'<a class="mastery-link" href="#roadmap" data-open-topic="{escape(topic, quote=True)}">查看题目</a></article>'
+            f'<details class="mastery-problems"><summary>查看 {len(items)} 道题</summary>'
+            f'<ul>{"".join(inline_items)}</ul></details></article>'
         )
         expanded = " open" if active else ""
         topic_sections.append(
@@ -657,6 +686,7 @@ def performance_view(sessions, root, problem_data):
                 )
             run = attempt["latest_run"]
             test_text = test_summary(attempt) if run else "待测试"
+            benchmark_text = _benchmark_summary(attempt)
             state_label = SUBMISSION_LABELS[attempt["status"]]
             if review:
                 state_label = "已解" if review["solved"] else "已评审"
@@ -677,6 +707,10 @@ def performance_view(sessions, root, problem_data):
                 if report_score_text
                 else ""
             )
+            benchmark_html = (
+                f'<span class="muted">{escape(benchmark_text)}</span>'
+                if benchmark_text else ""
+            )
             date = attempt.get("submitted_on") or session["day"]
             search = " ".join(
                 (str(pid), problem["title"], problem["title_zh"], problem["topic"])
@@ -693,7 +727,8 @@ def performance_view(sessions, root, problem_data):
                 f'<td>{escape(series_label(attempt.get("series_id"), attempt["series_title"]))}'
                 f'<span class="muted">{escape(attempt_label(attempt))}</span></td>'
                 f'<td>{attempt["minutes"]} 分</td>'
-                f'<td>{escape(test_text)}<span class="muted">{escape(state_label)}</span></td>'
+                f'<td>{escape(test_text)}<span class="muted">{escape(state_label)}</span>'
+                f'{benchmark_html}</td>'
                 f'<td>{escape(review_score)}<span class="muted">'
                 f'{escape(_review_dimensions(review))}</span>'
                 f'{report_scores_html}</td>'

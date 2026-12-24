@@ -179,11 +179,14 @@ def _attempt(folder, attempt, *, latest):
     path = folder / attempt["directory"]
     results = path / "test-results.json"
     data = read(results) if results.is_file() else {}
+    benchmark = read(path / "benchmark.json") if (path / "benchmark.json").is_file() else None
     runs = data.get("runs", [])
     files = [("solution.py", "代码快照"), ("approach.md", "提交时的思路")]
     files.extend((item.name, item.name) for item in sorted(path.glob("test_*.py")))
     if runs:
         files.append(("test-results.json", "测试原始记录"))
+    if benchmark:
+        files.append(("benchmark.json", "基准原始记录"))
     links = " · ".join(
         f'[{label}]({quote((attempt["directory"] / name).as_posix())})'
         for name, label in files if (path / name).is_file()
@@ -199,9 +202,26 @@ def _attempt(folder, attempt, *, latest):
         f'{submitted.replace("T", " ", 1)} · 累计 {attempt["minutes"]} 分钟 · {attempt["hints"]} 次提示', "",
         links, "",
         *([] if latest else panel),
-        *_tests(runs, data.get("case_labels", {})), *_review(attempt["review"]),
+        *_tests(runs, data.get("case_labels", {})),
+        *(_benchmark_section(benchmark) if benchmark else []),
+        *_review(attempt["review"]),
         "</details>", "",
     ]
+
+
+def _benchmark_section(benchmark):
+    lines = ["#### 本地性能基准", "", "> 仅用于同一机器上的提交对比，不代表 LeetCode 全站分布。", "",
+             "|规模|重复|中位数 ms|平均 ms|标准差 ms|峰值内存 MB|", "|---:|---:|---:|---:|---:|---:|"]
+    for case in benchmark.get("cases", []):
+        timing = case.get("time_ms", {})
+        memory = case.get("memory_mb", {})
+        lines.append(
+            f'|{_cell(str(case.get("size", "—")))}|{case.get("repeats", "—")}|'
+            f'{timing.get("median", "—")}|{timing.get("mean", "—")}|'
+            f'{timing.get("stdev", "—")}|{memory.get("peak", "—")}|'
+        )
+    lines.append("")
+    return lines
 
 
 def render_round(folder, session):
