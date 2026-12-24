@@ -416,6 +416,8 @@ def load_session(folder, through=None):
             runs = [run for run in runs if run["day"] <= through]
         v["status"] = test_status(runs[-1]) if runs else "pending"
         v["latest_run"] = runs[-1] if runs else None
+        benchmark_path = attempt_folder / "benchmark.json"
+        v["benchmark"] = read(benchmark_path) if benchmark_path.exists() else None
         v["version"] = next((run["version"] for run in runs if "version" in run), None)
         review_path = attempt_folder / "review.json"
         v["review"] = read(review_path) if review_path.exists() else None
