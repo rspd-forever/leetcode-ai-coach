@@ -1,5 +1,32 @@
 # 成长档案
 
+## 2026-12-22 · #167 Two Sum II - Input Array Is Sorted · Medium · r01
+
+日常练习 · 1 次提交 · [作答](../practice/0167-two-sum-ii-input-array-is-sorted/r01/work.py)
+
+复习基准 · 首稿 74 → 当前 74 分
+
+### a01 → v01 · 2026-12-23
+
+思路系列 s01 · 初始思路 · 3 分钟 · 提交成功 · 7/7 通过 · 独立首稿 · 0 次提示
+
+[代码快照](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01/a01/solution.py) · [原始思路](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s01/a01/approach.md) · [测试与评审](../practice/0167-two-sum-ii-input-array-is-sorted/r01/report.md#a01)
+
+答案 94/100 · 面试 80/100 · 复习基准 74/100
+
+五项评分（满分 4） · 正确 4 · 效率 3 · Python 3 · 表达 2 · 测试 0
+
+- **测试与证据**　运行 ./.venv/bin/python -m coach test 167 a01，7 项通过，0 失败、错误或跳过。覆盖官方样例、最小长度、首尾配对、相等数值、无关重复值、负数和 30,000 项规模；最大规模例预期与实际均为 [29999, 30000]。这些用例均由教练设计；当前快照没有发现错误。
+- **时间复杂度**　O(n) 平均时间。单次遍历 numbers，每步进行平均 O(1) 的 dict 查询和写入。题目保证有唯一解，因此找到配对后返回。
+- **空间复杂度**　O(n) 额外空间。seen 最多保存此前遍历过的数值及其 1-based 下标；排序属性没有被当前实现使用。
+- **做得好的地方**　按 target - x 查询已见数值，并在插入当前数值前先查补数，因此不会把同一个元素用两次。返回下标按题意从 1 开始，七个教练用例全部通过。
+- **失误与边界**　当前测试未发现正确性错误。主要取舍是未使用升序约束，保留了 O(n) 的哈希表空间；另有两处轻微 Python 格式问题。
+- **下一次修改**　保留 a01 不动。若继续改进，先独立写出升序条件能排除哪些候选的理由，再另存一版；用同一组边界、重复值和规模用例验证正确性，并比较额外空间。
+- **Python 笔记**　定义没有父类的类时写 class Solution: 即可，不必加空括号；return 与返回表达式之间留一个空格。
+- **参考比较**　coach refs 指向 Doocs 在固定提交 e09a3288d01f3a7b8bbb2f5e89246844d760ce6a 的题解；本环境无法解析 raw.githubusercontent.com，未能核对具体实现。灵茶精选索引明确未收录此题。
+
+[Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0167.Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted)
+
 ## 2026-12-21 · #125 Valid Palindrome · Easy · r01
 
 日常练习 · 10 次提交 · [作答](../practice/0125-valid-palindrome/r01/work.py)

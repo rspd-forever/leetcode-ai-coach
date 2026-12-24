@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "active": "s01",
+  "series": [
+    {
+      "id": "s01",
+      "title": "初始思路",
+      "starts_at": "a01",
+      "directory": "s01"
+    }
+  ]
+}
