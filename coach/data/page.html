@@ -88,7 +88,14 @@
       .mastery-card progress { margin-top: .55rem; }
       .mastery-card p { margin-top: .45rem; font-size: .84rem; }
       .mastery-card .muted { margin-top: .15rem; font-size: .76rem; }
-      .mastery-link { display: inline-block; margin-top: .5rem; font-size: .78rem; font-weight: 650; }
+      .mastery-problems { margin-top: .55rem; }
+      .mastery-problems > summary { color: var(--accent); cursor: pointer; font-size: .8rem; font-weight: 700; }
+      .mastery-problems ul { display: grid; gap: .45rem; padding: .55rem 0 0; margin: 0; list-style: none; }
+      .mastery-problem { display: grid; grid-template-columns: 1fr auto; gap: .15rem .45rem; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; }
+      .mastery-problem > a { min-width: 0; font-size: .8rem; font-weight: 700; }
+      .mastery-problem > .difficulty-badge { align-self: start; }
+      .mastery-problem > span:not(.difficulty-badge) { grid-column: 1 / -1; font-size: .73rem; }
+      .mastery-problem[hidden] { display: none; }
       .dashboard-detail > summary { display: flex; align-items: center; justify-content: space-between; gap: .7rem; cursor: pointer; list-style: none; }
       .dashboard-detail > summary::-webkit-details-marker { display: none; }
       .dashboard-detail > summary::after { content: "+"; color: var(--accent); font-size: 1.2rem; font-weight: 700; }
@@ -313,6 +320,24 @@
             topicFilter.value = link.dataset.openTopic;
             filterProgress();
           });
+        }
+        for (const card of document.querySelectorAll(".mastery-card")) {
+          const rows = card.querySelectorAll(".mastery-problem[data-filter-row]");
+          let visible = 0;
+          for (const row of rows) {
+            const matches =
+              (!query || row.dataset.search.toLocaleLowerCase().includes(query)) &&
+              (!selectedTopic || row.dataset.topic === selectedTopic) &&
+              (!selectedDifficulty || row.dataset.difficulty === selectedDifficulty) &&
+              (!selectedStatus || row.dataset.status === selectedStatus) &&
+              (!dueOnly.checked || row.dataset.due === "true");
+            row.hidden = !matches;
+            if (matches) visible += 1;
+          }
+          card.querySelector(".mastery-problems > summary").textContent =
+            filtering ? "显示 " + visible + "/" + rows.length + " 道题" : "查看 " + rows.length + " 道题";
+          if (filtering && visible) card.querySelector(".mastery-problems").open = true;
+          else if (!filtering) card.querySelector(".mastery-problems").open = false;
         }
       }
 
