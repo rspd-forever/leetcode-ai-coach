@@ -1,12 +1,18 @@
 {
   "schema": 2,
-  "active": "s01",
+  "active": "s02",
   "series": [
     {
       "id": "s01",
       "title": "初始思路",
       "starts_at": "a01",
       "directory": "s01"
+    },
+    {
+      "id": "s02",
+      "title": "two pointers",
+      "starts_at": "a02",
+      "directory": "s02-two-pointers"
     }
   ]
 }

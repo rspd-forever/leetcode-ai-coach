@@ -1,0 +1,36 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 4,
+    "python": 4,
+    "communication": 3,
+    "testing": 0
+  },
+  "evidence": "运行 ./.venv/bin/python -m coach test 167 a02 --session r01，7 项通过，0 失败、错误或跳过。覆盖官方样例、最小长度、首尾配对、相等数值、无关重复值、负数和 30,000 项规模；最大规模例预期与实际均为 [29999, 30000]。这些用例均由教练补充。",
+  "time_complexity": "O(n)。left 只递增、right 只递减；每轮至少移动一个指针，因此循环最多进行 n-1 次。不能写成 O(0.5n) 作为新的渐进复杂度；常数级扫描次数可能更小，但大 O 仍是 O(n)。",
+  "space_complexity": "O(1) 额外空间。只保存 left、right、total 等固定数量的变量，没有随输入长度增长的哈希表或数组。",
+  "strength": "正确使用升序条件：和小于 target 时左值必须增大，和大于 target 时右值必须减小；每次移动都排除一整批不可能的配对。相比 a01，额外空间从 O(n) 降为 O(1)，并且避免了字典操作。",
+  "mistake": "当前测试未发现正确性问题。需要修正复杂度表达：左右指针同时存在不代表 O(0.5n)，复杂度应按总移动次数写 O(n)；实际常数差异需要基准测试才能声称更快。",
+  "next_change": "保留 a02 作为双指针版本。请用自己的话写出两个不变量：左侧被排除的配对为什么不可能，右侧被排除的配对为什么不可能；再考虑是否需要处理找不到答案的分支（本题约束保证唯一答案）。",
+  "python_lesson": "多个变量可以用 tuple unpacking 同时初始化，例如 left, right = 0, len(numbers) - 1；循环中只更新两个整数指针即可保持 O(1) 额外空间。",
+  "comparison": "与 a01 的 hash table 版本相比，a02 使用排序条件换取 O(1) 额外空间；两者渐进时间都为 O(n)，不能仅凭循环形式断言 a02 实际更快。coach refs 指向 Doocs 固定提交，但当前环境无法解析 raw.githubusercontent.com；灵茶精选索引未收录此题。",
+  "rubric": {
+    "deductions": [],
+    "communication": {
+      "points": 10,
+      "reason": "这次明确说明使用 two pointers，并指出 sorted 条件是关键；对双指针为何安全和复杂度中 0.5n 的说法仍需更严谨。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "本次七个回归用例沿用教练补充的测试；没有记录学习者自己提出并验证的用例。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "Medium 题本次单独用时 3 分钟，保存的实现通过全部本地测试。"
+    }
+  },
+  "day": "2026-12-23",
+  "quality": 86,
+  "score": 80,
+  "solved": true
+}

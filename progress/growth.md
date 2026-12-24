@@ -2,9 +2,11 @@
 
 ## 2026-12-22 · #167 Two Sum II - Input Array Is Sorted · Medium · r01
 
-日常练习 · 1 次提交 · [作答](../practice/0167-two-sum-ii-input-array-is-sorted/r01/work.py)
+日常练习 · 2 次提交 · [作答](../practice/0167-two-sum-ii-input-array-is-sorted/r01/work.py)
 
-复习基准 · 首稿 74 → 当前 74 分
+复习基准 · 首稿 74 → 当前 80 分
+
+- 提示 · 先不要想数据结构：把左右两个候选放在数组两端，观察它们的和与 target 的关系。如果当前和偏小，升序性质允许你排除哪一整段候选？如果当前和偏大，又能排除哪一整段？请先写出这个不变量和每次移动的理由。
 
 ### a01 → v01 · 2026-12-23
 
@@ -24,6 +26,25 @@
 - **下一次修改**　保留 a01 不动。若继续改进，先独立写出升序条件能排除哪些候选的理由，再另存一版；用同一组边界、重复值和规模用例验证正确性，并比较额外空间。
 - **Python 笔记**　定义没有父类的类时写 class Solution: 即可，不必加空括号；return 与返回表达式之间留一个空格。
 - **参考比较**　coach refs 指向 Doocs 在固定提交 e09a3288d01f3a7b8bbb2f5e89246844d760ce6a 的题解；本环境无法解析 raw.githubusercontent.com，未能核对具体实现。灵茶精选索引明确未收录此题。
+
+### a02 → v02 · 2026-12-23
+
+思路系列 s02 · two pointers · 3 分钟 · 提交成功 · 7/7 通过 · 有辅助或反馈 · 1 次提示
+
+[代码快照](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s02-two-pointers/a02/solution.py) · [原始思路](../practice/0167-two-sum-ii-input-array-is-sorted/r01/attempts/s02-two-pointers/a02/approach.md) · [测试与评审](../practice/0167-two-sum-ii-input-array-is-sorted/r01/report.md#a02)
+
+答案 100/100 · 面试 81/100 · 复习基准 80/100
+
+五项评分（满分 4） · 正确 4 · 效率 4 · Python 4 · 表达 3 · 测试 0
+
+- **测试与证据**　运行 ./.venv/bin/python -m coach test 167 a02 --session r01，7 项通过，0 失败、错误或跳过。覆盖官方样例、最小长度、首尾配对、相等数值、无关重复值、负数和 30,000 项规模；最大规模例预期与实际均为 [29999, 30000]。这些用例均由教练补充。
+- **时间复杂度**　O(n)。left 只递增、right 只递减；每轮至少移动一个指针，因此循环最多进行 n-1 次。不能写成 O(0.5n) 作为新的渐进复杂度；常数级扫描次数可能更小，但大 O 仍是 O(n)。
+- **空间复杂度**　O(1) 额外空间。只保存 left、right、total 等固定数量的变量，没有随输入长度增长的哈希表或数组。
+- **做得好的地方**　正确使用升序条件：和小于 target 时左值必须增大，和大于 target 时右值必须减小；每次移动都排除一整批不可能的配对。相比 a01，额外空间从 O(n) 降为 O(1)，并且避免了字典操作。
+- **失误与边界**　当前测试未发现正确性问题。需要修正复杂度表达：左右指针同时存在不代表 O(0.5n)，复杂度应按总移动次数写 O(n)；实际常数差异需要基准测试才能声称更快。
+- **下一次修改**　保留 a02 作为双指针版本。请用自己的话写出两个不变量：左侧被排除的配对为什么不可能，右侧被排除的配对为什么不可能；再考虑是否需要处理找不到答案的分支（本题约束保证唯一答案）。
+- **Python 笔记**　多个变量可以用 tuple unpacking 同时初始化，例如 left, right = 0, len(numbers) - 1；循环中只更新两个整数指针即可保持 O(1) 额外空间。
+- **参考比较**　与 a01 的 hash table 版本相比，a02 使用排序条件换取 O(1) 额外空间；两者渐进时间都为 O(n)，不能仅凭循环形式断言 a02 实际更快。coach refs 指向 Doocs 固定提交，但当前环境无法解析 raw.githubusercontent.com；灵茶精选索引未收录此题。
 
 [Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0100-0199/0167.Two%20Sum%20II%20-%20Input%20Array%20Is%20Sorted)
 
