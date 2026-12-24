@@ -30,9 +30,22 @@ LABELS = {
 }
 
 
+def practice_url(relative_path, fragment=""):
+    path = quote(Path(relative_path).as_posix(), safe="/")
+    return f"../{path}{fragment}"
+
+
 def problem_label(pid):
     problem = CATALOG[pid]
     return f"#{pid} {problem['title']} · {problem['difficulty']}"
+
+
+def difficulty_badge(difficulty):
+    level = difficulty.lower()
+    return (
+        f'<span class="difficulty-badge difficulty-{escape(level, quote=True)}">'
+        f'{escape(difficulty)}</span>'
+    )
 
 
 def journal_view(sessions, root, profiles):
@@ -44,11 +57,11 @@ def journal_view(sessions, root, profiles):
         attempts = session["versions"]
         started = session["day"]
         title = problem_label(pid)
-        draft = quote((folder / "work.py").relative_to(root).as_posix())
+        draft = practice_url((folder / "work.py").relative_to(root))
         dates = " ".join(v["submitted_on"] for v in attempts if v.get("submitted_on"))
         entries.append(
             f'<li data-started-on="{started}" data-submission-dates="{escape(dates)}">'
-            f'<a href="../{draft}">{escape(title)}</a>'
+            f'<a href="{escape(draft, quote=True)}">{escape(title)}</a>'
             f'<span>{folder.name} <span class="day-result"></span></span></li>'
         )
 
@@ -56,7 +69,7 @@ def journal_view(sessions, root, profiles):
         growth.extend([
             f"## {started} · {title} · {folder.name}",
             "",
-            f"{mode} · {len(attempts)} 次提交 · [作答](../{draft})",
+            f"{mode} · {len(attempts)} 次提交 · [作答]({draft})",
             "",
         ])
         reviewed_attempts = reviewed(session)
@@ -82,14 +95,16 @@ def journal_view(sessions, root, profiles):
             if attempt["latest_run"]:
                 status += f" · {test_summary(attempt)}"
             directory = folder / attempt["directory"]
-            snapshot = quote((directory / "solution.py").relative_to(root).as_posix())
-            links = [f"[代码快照](../{snapshot})"]
+            links = [
+                f"[代码快照]({practice_url((directory / 'solution.py').relative_to(root))})"
+            ]
             approach = directory / "approach.md"
             if approach.is_file():
-                links.append(f"[原始思路](../{quote(approach.relative_to(root).as_posix())})")
+                links.append(f"[原始思路]({practice_url(approach.relative_to(root))})")
             if report.is_file():
-                href = quote(report.relative_to(root).as_posix())
-                links.append(f"[测试与评审](../{href}#{attempt['name']})")
+                links.append(
+                    f"[测试与评审]({practice_url(report.relative_to(root), '#' + attempt['name'])})"
+                )
             independence = "独立首稿" if attempt["independent"] else "有辅助或反馈"
             growth.extend([
                 f"### {attempt_label(attempt)} · {submitted}",
@@ -154,12 +169,13 @@ def accepted_attempts_view(sessions, root, problem_data=None):
         problem = CATALOG[pid]
         progress = (problem_data or {}).get(pid, {})
         folder = session["folder"] / attempt["directory"]
-        snapshot = quote((folder / "solution.py").relative_to(root).as_posix())
         report = session["folder"] / "report.md"
         report_link = ""
         if report.is_file():
-            href = quote(report.relative_to(root).as_posix())
-            report_link = f' · <a href="../{href}#{attempt["name"]}">评审</a>'
+            report_link = (
+                f' · <a href="{escape(practice_url(report.relative_to(root), "#" + attempt["name"]), quote=True)}">'
+                "评审</a>"
+            )
         review = attempt["review"]
         time_complexity = review["time_complexity"] if review else "待评审"
         space_complexity = review["space_complexity"] if review else "待评审"
@@ -185,7 +201,7 @@ def accepted_attempts_view(sessions, root, problem_data=None):
             f'<td>{escape(time_complexity)}</td>'
             f'<td>{escape(space_complexity)}</td>'
             f'<td>{escape(rating)}</td>'
-            f'<td><a href="../{snapshot}">代码</a>{report_link}</td>'
+            f'<td><a href="{escape(practice_url((folder / "solution.py").relative_to(root)), quote=True)}">代码</a>{report_link}</td>'
             "</tr>"
         )
     return (
@@ -217,7 +233,7 @@ def _review_dimensions(review):
     )
 
 
-def roadmap_view(sessions, root, profiles, day):
+def roadmap_view(sessions, root, profiles, day, stats):
     sessions_by_problem = {}
     for session in sessions:
         sessions_by_problem.setdefault(session["problem"], []).append(session)
@@ -225,7 +241,6 @@ def roadmap_view(sessions, root, profiles, day):
     problems_by_topic = {topic: [] for topic in TOPICS}
     reviewed_attempts = []
     all_attempts = []
-    first_submission_minutes = []
     total_minutes = 0
 
     for pid, problem in CATALOG.items():
@@ -252,11 +267,32 @@ def roadmap_view(sessions, root, profiles, day):
             and (latest_attempt is None or latest_attempt["review"] is None)
         )
         if not rounds:
+            queue_state = "not-started"
+        elif latest_attempt is None:
+            queue_state = "in-progress"
+        elif latest_attempt["review"]:
+            queue_state = (
+                "solved" if latest_attempt["review"]["solved"] else "reviewed-unresolved"
+            )
+        elif latest_attempt["status"] == "successful":
+            queue_state = "awaiting-review"
+        elif latest_attempt["status"] == "failed":
+            queue_state = "needs-revision"
+        else:
+            queue_state = "awaiting-test"
+        if not rounds:
             state, state_label = "not-started", "未开始"
         elif solved:
             state, state_label = "solved", "已解"
-            if active:
-                state_label += " · 当前轮进行中"
+            queue_label = {
+                "in-progress": "新轮进行中",
+                "awaiting-test": "本轮待测试",
+                "awaiting-review": "本轮待评审",
+                "needs-revision": "本轮待修正",
+                "reviewed-unresolved": "本轮待巩固",
+            }.get(queue_state)
+            if queue_label:
+                state_label += f" · {queue_label}"
         elif latest_attempt is None:
             state, state_label = "in-progress", "进行中"
         elif latest_attempt["review"]:
@@ -276,8 +312,6 @@ def roadmap_view(sessions, root, profiles, day):
             for event in assistance(session["folder"])
         )
         first_minutes = attempts[0][1]["minutes"] if attempts else None
-        if first_minutes is not None:
-            first_submission_minutes.append(first_minutes)
         total_minutes += sum(
             session["versions"][-1]["minutes"]
             for session in rounds
@@ -305,7 +339,7 @@ def roadmap_view(sessions, root, profiles, day):
         else:
             target = root / "practice" / f"{pid:04}-{problem['slug']}" / "README.md"
         href = (
-            f"../{quote(target.relative_to(root).as_posix())}"
+            practice_url(target.relative_to(root))
             if target.is_file()
             else url(problem)
         )
@@ -317,6 +351,7 @@ def roadmap_view(sessions, root, profiles, day):
             "title_zh": problem["title_zh"],
             "href": href,
             "state": state,
+            "queue_state": queue_state,
             "state_label": state_label,
             "solved": solved,
             "started": bool(rounds),
@@ -334,12 +369,44 @@ def roadmap_view(sessions, root, profiles, day):
         problems_by_topic[problem["topic"]].append(row)
 
     topic_sections = []
+    mastery_cards = []
     for topic in TOPICS:
         items = problems_by_topic[topic]
         solved = sum(item["solved"] for item in items)
         started = sum(item["started"] for item in items)
         active = sum(item["active"] for item in items)
+        work_count = sum(
+            item["queue_state"] in {
+                "in-progress",
+                "awaiting-test",
+                "awaiting-review",
+                "needs-revision",
+                "reviewed-unresolved",
+            }
+            for item in items
+        )
         due = sum(item["due"] for item in items)
+        evidence = stats[topic]
+        if evidence["count"] == 0:
+            evidence_label = "待建立评审样本"
+        elif evidence["mastered"]:
+            evidence_label = f'间隔复习保持 {evidence["mastered"]} 题'
+        else:
+            evidence_label = "已有评审 · 待间隔复习验证"
+        score_text = (
+            f'{evidence["score"]}/100 最近首稿均分 · {evidence["count"]} 题样本'
+            if evidence["score"] is not None
+            else "暂无评审分数"
+        )
+        mastery_cards.append(
+            f'<article class="mastery-card"><div class="mastery-card-heading">'
+            f'<h3>{escape(topic)}</h3><span>{solved}/{len(items)} 已解</span></div>'
+            f'<progress value="{solved}" max="{len(items)}" '
+            f'aria-label="{escape(topic, quote=True)} 已解 {solved}/{len(items)}"></progress>'
+            f'<p>{escape(evidence_label)}</p>'
+            f'<span class="muted">{escape(score_text)} · {due} 题到期</span>'
+            f'<a class="mastery-link" href="#roadmap" data-open-topic="{escape(topic, quote=True)}">查看题目</a></article>'
+        )
         expanded = " open" if active else ""
         topic_sections.append(
             f'<details class="topic-group" data-topic-group="{escape(topic, quote=True)}"'
@@ -347,7 +414,7 @@ def roadmap_view(sessions, root, profiles, day):
             "<summary>"
             f'<span class="topic-name">{escape(topic)}</span>'
             f'<span class="topic-count">{solved}/{len(items)} 已解 · {started} 已开始'
-            f' · {active} 进行中 · {due} 到期</span>'
+            f' · {work_count} 待完成 · {due} 到期</span>'
             f'<progress value="{solved}" max="{len(items)}" '
             f'aria-label="{escape(topic, quote=True)} 已解 {solved}/{len(items)}"></progress>'
             "</summary>"
@@ -369,9 +436,22 @@ def roadmap_view(sessions, root, profiles, day):
         profile["ever_solved"]
         for profile in profiles.values()
     )
+    first_round_solved = sum(
+        any(
+            session["folder"].name == "r01"
+            and any(attempt["review"] and attempt["review"]["solved"] for attempt in session["versions"])
+            for session in rounds
+        )
+        for rounds in sessions_by_problem.values()
+    )
     started = sum(bool(items) for items in sessions_by_problem.values())
     active = sum(
         item["active"]
+        for items in problems_by_topic.values()
+        for item in items
+    )
+    in_progress = sum(
+        item["queue_state"] == "in-progress"
         for items in problems_by_topic.values()
         for item in items
     )
@@ -381,49 +461,44 @@ def roadmap_view(sessions, root, profiles, day):
         profile["due"] <= day
         for profile in profiles.values()
     )
-    average_first = (
-        f"{mean(first_submission_minutes):.0f} 分钟 · n={len(first_submission_minutes)}"
-        if first_submission_minutes
-        else "暂无"
-    )
     summary = (
         '<div class="metric-grid">'
-        f'<article class="metric"><h3>第一轮题目</h3><strong>{solved}/{total}</strong>'
-        '<span>已解 / catalog scope</span></article>'
-        f'<article class="metric"><h3>已开始</h3><strong>{started}</strong>'
-        f'<span>其中 {active} 题当前进行中</span></article>'
-        f'<article class="metric"><h3>本地全通过快照</h3><strong>{passed}/{tested}</strong>'
-        '<span>通过数 / 已测试快照</span></article>'
+        f'<article class="metric"><h3>第一轮完成</h3><strong>{first_round_solved}/{total}</strong>'
+        f'<progress value="{first_round_solved}" max="{total}" aria-label="第一轮完成 {first_round_solved}/{total}"></progress>'
+        '<span>本地测试全通过并完成评审</span></article>'
+        f'<article class="metric"><h3>当前在做</h3><strong>{in_progress}</strong>'
+        f'<span>共有 {started} 题已开始</span></article>'
         f'<article class="metric"><h3>待复习</h3><strong>{due}</strong>'
-        '<span>按复习计划计算</span></article>'
-        f'<article class="metric"><h3>记录用时</h3><strong>{total_minutes} 分钟</strong>'
-        '<span>每轮只取最后一次累计用时</span></article>'
-        f'<article class="metric"><h3>首稿用时</h3><strong>{average_first}</strong>'
-        '<span>按已提交题目计算</span></article>'
+        '<span>按复习间隔到期</span></article>'
+        f'<article class="metric"><h3>评审记录</h3><strong>{len(reviewed_attempts)}</strong>'
+        '<span>用于查看答题质量与掌握证据</span></article>'
+        f'<article class="metric"><h3>累计记录用时</h3><strong>{total_minutes} 分钟</strong>'
+        '<span>每个练习回合只计最后累计用时</span></article>'
         "</div>"
     )
     roadmap = (
-        '<section class="panel" id="roadmap" data-scope-total="'
+        '<details class="panel dashboard-detail" id="roadmap" data-scope-total="'
         f'{total}" data-solved="{solved}">'
-        "<h2>第一轮 Roadmap · 全题库 Scope</h2>"
-        '<p class="muted">每题按 catalog 的主分类只计一次；“已解”需本地测试全通过并完成评审。'
-        "测试通过不代表 LeetCode 在线 AC。</p>"
+        f'<summary><h2>完整题库与路线图</h2><span>{solved}/{total} 已解 · '
+        f'{started} 已开始 · {due} 题待复习</span></summary>'
+        '<p class="muted">搜索题号或中英文题名，按模块、难度、状态筛选。'
+        '“已解”需本地测试全通过并完成评审，不代表 LeetCode 在线 AC。</p>'
         '<div class="roadmap-filters">'
-        '<label for="scope-search">搜索题目</label>'
-        '<input id="scope-search" type="search" placeholder="编号、英文或中文题名">'
-        '<label for="topic-filter">Topic</label><select id="topic-filter">'
+        '<div class="filter-field filter-search"><label for="scope-search">搜索题目</label>'
+        '<input id="scope-search" type="search" placeholder="编号、英文或中文题名"></div>'
+        '<div class="filter-field"><label for="topic-filter">Topic</label><select id="topic-filter">'
         '<option value="">全部 Topic</option>'
         + "".join(f'<option value="{escape(topic, quote=True)}">{escape(topic)}</option>' for topic in TOPICS)
-        + "</select>"
-        '<label for="difficulty-filter">难度</label><select id="difficulty-filter">'
+        + "</select></div>"
+        '<div class="filter-field"><label for="difficulty-filter">难度</label><select id="difficulty-filter">'
         '<option value="">全部难度</option><option>Easy</option><option>Medium</option><option>Hard</option>'
-        "</select>"
-        '<label for="status-filter">状态</label><select id="status-filter">'
+        "</select></div>"
+        '<div class="filter-field"><label for="status-filter">状态</label><select id="status-filter">'
         '<option value="">全部状态</option>'
         '<option value="not-started">未开始</option><option value="in-progress">进行中</option>'
         '<option value="awaiting-test">待测试</option><option value="awaiting-review">待评审</option>'
         '<option value="needs-revision">测试未通过</option><option value="reviewed-unresolved">已评审待巩固</option>'
-        '<option value="solved">已解</option></select>'
+        '<option value="solved">已解</option></select></div>'
         '<label class="due-filter"><input id="due-only" type="checkbox">仅看待复习</label>'
         '<button type="button" id="scope-reset">重置筛选</button>'
         "</div>"
@@ -431,11 +506,49 @@ def roadmap_view(sessions, root, profiles, day):
         '<p id="scope-empty" class="empty" role="status" hidden>没有符合条件的题目。</p>'
         '<div class="topic-groups">'
         + "".join(topic_sections)
-        + "</div></section>"
+        + "</div></details>"
+    )
+    mastery = (
+        '<section class="panel" id="mastery"><div class="section-heading">'
+        '<div><h2>模块掌握地图</h2><p class="muted">'
+        '覆盖看已解数；掌握看评审和间隔复习证据。样本不足时标为待验证。</p></div>'
+        '<span class="evidence-key">稳定保持 = 至少两轮独立间隔复习</span></div>'
+        '<div class="mastery-grid">' + "".join(mastery_cards) + "</div></section>"
+    )
+    state_counts = {
+        state: sum(
+            item["queue_state"] == state
+            for items in problems_by_topic.values()
+            for item in items
+        )
+        for state in (
+            "in-progress",
+            "awaiting-test",
+            "awaiting-review",
+            "needs-revision",
+            "reviewed-unresolved",
+        )
+    }
+    workflow = (
+        '<div class="workflow-strip" aria-label="当前练习步骤">'
+        + "".join(
+            f'<div><strong>{count}</strong><span>{label}</span></div>'
+            for count, label in (
+                (in_progress, "进行中"),
+                (state_counts["awaiting-test"], "待测试"),
+                (state_counts["awaiting-review"], "待评审"),
+                (state_counts["needs-revision"], "待修正"),
+                (state_counts["reviewed-unresolved"], "待巩固"),
+                (due, "到期复习"),
+            )
+        )
+        + "</div>"
     )
     metrics = {
         "summary": summary,
+        "workflow": workflow,
         "roadmap": roadmap,
+        "mastery": mastery,
         "problems": {
             item["id"]: item
             for items in problems_by_topic.values()
@@ -444,13 +557,14 @@ def roadmap_view(sessions, root, profiles, day):
         "dimensions": reviewed_attempts,
         "counts": {
             "solved": solved,
+            "first_round_solved": first_round_solved,
             "total": total,
             "started": started,
             "active": active,
             "tested": tested,
             "passed": passed,
             "due": due,
-            "average_first": average_first,
+            "states": state_counts,
         },
     }
     return metrics
@@ -468,11 +582,12 @@ def _roadmap_row(item):
     return (
         f'<tr id="problem-{item["id"]}" data-filter-row data-topic="{escape(item["topic"], quote=True)}"'
         f' data-difficulty="{escape(item["difficulty"], quote=True)}"'
-        f' data-status="{item["state"]}" data-due="{str(item["due"]).lower()}"'
+        f' data-status="{item["state"]}" data-queue-state="{item["queue_state"]}"'
+        f' data-due="{str(item["due"]).lower()}"'
         f' data-search="{escape(search, quote=True)}">'
         f'<td><a href="{escape(item["href"], quote=True)}">#{item["id"]} '
         f'{escape(item["title"])}</a><span class="muted">{escape(item["title_zh"])}</span></td>'
-        f'<td>{escape(item["difficulty"])}</td>'
+        f'<td>{difficulty_badge(item["difficulty"])}</td>'
         f'<td><span class="status status-{item["state"]}">{escape(item["state_label"])}</span></td>'
         f'<td>{item["attempt_count"]} 次 · {item["passed"]}/{item["tested"]} 通过</td>'
         f'<td>{item["first_minutes"] if item["first_minutes"] is not None else "—"} 分钟'
@@ -533,12 +648,13 @@ def performance_view(sessions, root, problem_data):
                     )
                 )
             directory = session["folder"] / attempt["directory"]
-            snapshot = quote((directory / "solution.py").relative_to(root).as_posix())
             report = session["folder"] / "report.md"
             report_link = ""
             if report.is_file():
-                href = quote(report.relative_to(root).as_posix())
-                report_link = f' · <a href="../{href}#{attempt["name"]}">评审</a>'
+                report_link = (
+                    f' · <a href="{escape(practice_url(report.relative_to(root), "#" + attempt["name"]), quote=True)}">'
+                    "评审</a>"
+                )
             run = attempt["latest_run"]
             test_text = test_summary(attempt) if run else "待测试"
             state_label = SUBMISSION_LABELS[attempt["status"]]
@@ -572,7 +688,8 @@ def performance_view(sessions, root, problem_data):
                 f' data-search="{escape(search, quote=True)}">'
                 f'<td>{escape(date)}</td>'
                 f'<td><a href="{escape(state["href"], quote=True)}">#{pid} '
-                f'{escape(problem["title"])}</a><span class="muted">{escape(problem["topic"])}</span></td>'
+                f'{escape(problem["title"])}</a><span class="muted">{escape(problem["topic"])} · '
+                f'{difficulty_badge(problem["difficulty"])}</span></td>'
                 f'<td>{escape(series_label(attempt.get("series_id"), attempt["series_title"]))}'
                 f'<span class="muted">{escape(attempt_label(attempt))}</span></td>'
                 f'<td>{attempt["minutes"]} 分</td>'
@@ -581,7 +698,7 @@ def performance_view(sessions, root, problem_data):
                 f'{escape(_review_dimensions(review))}</span>'
                 f'{report_scores_html}</td>'
                 f'<td>{attempt["hints"]}</td><td>{escape(complexity)}</td>'
-                f'<td><a href="../{snapshot}">代码</a>{report_link}</td></tr>'
+                f'<td><a href="{escape(practice_url((directory / "solution.py").relative_to(root)), quote=True)}">代码</a>{report_link}</td></tr>'
             )
 
     trend.sort(key=lambda item: (item[0], item[1], item[2]))
@@ -643,18 +760,19 @@ def performance_view(sessions, root, problem_data):
         tracker = '<p class="empty">暂无提交快照；开题后将记录每次提交的测试与评审。</p>'
 
     return (
-        '<section class="panel" id="performance">'
-        "<h2>Performance tracker · 表现追踪</h2>"
+        '<details class="panel dashboard-detail" id="performance">'
+        f'<summary><h2>答题表现与评分明细</h2><span>{len(reviewed_attempts)} 份评审 · '
+        f'{len(attempt_rows)} 次提交</span></summary>'
         '<p class="muted">评分基于已归档评审；用时按每轮最后一次累计分钟计，不把同轮多次提交重复相加。'
         "测试通过只代表本地回归测试结果。</p>"
         '<div class="dimension-grid">'
         + "".join(average_cards)
         + "</div>"
         + trend_chart
-        + '<details class="attempt-details" open>'
+        + '<details class="attempt-details">'
         f'<summary>全部提交快照 · {len(attempt_rows)} 次</summary>'
         + tracker
-        + "</details></section>"
+        + "</details></details>"
     )
 
 
@@ -669,14 +787,12 @@ def activity_view(dates, totals, failed_totals):
             f'<td>{failed}</td><td>{passed + failed}</td></tr>'
         )
     return (
-        '<section class="panel" id="activity">'
-        "<h2>最近 7 天 · 练习节奏</h2>"
         '<div class="table-wrap"><table class="activity-table">'
         "<thead><tr><th scope=\"col\">日期</th><th scope=\"col\">全通过快照</th>"
         "<th scope=\"col\">未全通过快照</th><th scope=\"col\">提交合计</th></tr></thead>"
         "<tbody>"
         + "".join(rows)
-        + "</tbody></table></div></section>"
+        + "</tbody></table></div>"
     )
 
 
@@ -773,55 +889,123 @@ def render(root: Path, day):
     failed_totals = [failures.count(d.isoformat()) for d in dates]
     entries, growth = journal_view(sessions, root, profiles)
     confidence = "—" if score is None else str(score)
-    progress = roadmap_view(sessions, root, profiles, day)
-    choices = "".join(
-        f'<li><a href="{url(CATALOG[pid])}">{escape(problem_label(pid))}</a>'
-        f' <span class="reason">· {escape(reason)}</span></li>'
-        for pid, reason in picks
-    )
-    today = f'<ul class="picks">{choices}</ul>' if choices else "<p>今天没有推荐题目。</p>"
+    progress = roadmap_view(sessions, root, profiles, day, stats)
+    if picks:
+        primary_id, primary_reason = picks[0]
+        primary = progress["problems"][primary_id]
+        primary_href = escape(primary["href"], quote=True)
+        primary_title = escape(problem_label(primary_id))
+        if primary_reason == "到期复习 · 从空白重做":
+            acceptance = "从空白开始，独立重做；通过本地测试并完成评审。"
+        elif primary_reason == "今日已评审":
+            acceptance = "查看最新评审和下一步；如果已完成，继续可选题或结束今天练习。"
+        else:
+            acceptance = {
+                "in-progress": "继续当前草稿，说明不变量和测试思路，再保存提交。",
+                "awaiting-test": "运行当前快照的本地测试；失败时先修正再提交。",
+                "awaiting-review": "当前快照已通过本地测试，下一步完成评审。",
+                "needs-revision": "查看失败用例，修正边界后重新测试。",
+                "reviewed-unresolved": "按最近评审的下一步修改，再验证相关边界。",
+                "solved": "独立完成新题，保存提交并通过本地测试与评审。",
+            }.get(primary["queue_state"], "先独立说明思路，再作答、测试并完成评审。")
+        if len(picks) > 1:
+            optional_id, optional_reason = picks[1]
+            optional_problem = progress["problems"][optional_id]
+            optional = (
+                '<details class="optional-pick"><summary>可选下一题</summary>'
+                f'<a href="{escape(optional_problem["href"], quote=True)}">'
+                f'{escape(problem_label(optional_id))}</a>'
+                f'<span class="muted">{escape(optional_reason)} · '
+                f'{escape(optional_problem["topic"])}</span></details>'
+            )
+        else:
+            optional = '<p class="optional-pick">今天先专注这一题即可。</p>'
+        today = (
+            '<section class="focus-card"><div class="focus-kicker">今日主练</div>'
+            f'<a class="focus-title" href="{primary_href}">{primary_title}</a>'
+            f'<span class="focus-reason">{escape(primary_reason)} · {escape(primary["topic"])}</span>'
+            f'<p><strong>完成标准：</strong>{acceptance}</p>{optional}</section>'
+        )
+    else:
+        today = '<p class="empty">今天暂无建议。打开完整题库，按模块选择下一题。</p>'
     accepted = accepted_attempts_view(sessions, root, progress["problems"])
     due_items = "".join(
         f'<li><a href="{escape(progress["problems"][pid]["href"], quote=True)}">'
         f'{escape(problem_label(pid))}</a><span class="muted">'
         f'到期日 {escape(progress["problems"][pid]["due_label"])}</span></li>'
-        for pid in due
+        for pid in due[:3]
+    )
+    more_due = "".join(
+        f'<li><a href="{escape(progress["problems"][pid]["href"], quote=True)}">'
+        f'{escape(problem_label(pid))}</a><span class="muted">'
+        f'到期日 {escape(progress["problems"][pid]["due_label"])}</span></li>'
+        for pid in due[3:]
     )
     due_section = (
+        f'<p class="muted">共 {len(due)} 题到期，优先显示最早的 3 题。</p>'
         f'<ul class="due-list">{due_items}</ul>'
+        + (
+            f'<details class="more-due"><summary>其余 {len(due) - 3} 题</summary>'
+            f'<ul class="due-list">{more_due}</ul></details>'
+            if more_due
+            else ""
+        )
         if due_items
         else '<p class="empty">目前没有到期复习。</p>'
     )
     performance = performance_view(sessions, root, progress["problems"])
-    activity = activity_view(dates, totals, failed_totals)
     calendar = calendar_view(sessions, day)
-    body = f"""<section class="panel" id="today">
-  <h2>今天练什么</h2>
+    accepted_count = sum(
+        attempt["status"] == "successful"
+        for session in sessions
+        for attempt in session["versions"]
+    )
+    body = f"""<header class="dashboard-header">
+  <div><h1>LeetCode 学习 Dashboard</h1><p class="muted">截至 {day.isoformat()} · 进度、复习和掌握证据一页查看</p></div>
+  <span class="round-chip">第一轮 · {progress["counts"]["first_round_solved"]}/{progress["counts"]["total"]}</span>
+</header>
+<nav class="section-nav" aria-label="进度总览导航">
+  <a href="#today">今日</a><a href="#overview">总览</a><a href="#mastery">模块掌握</a>
+  <a href="#calendar">Calendar</a><a href="#roadmap">全部题目</a><a href="#performance">更多数据</a>
+</nav>
+<section class="panel" id="today">
+  <h2>今天做什么</h2>
   {today}
 </section>
-<nav class="section-nav" aria-label="进度总览导航">
-  <a href="#overview">总览</a><a href="#calendar">Calendar</a><a href="#roadmap">第一轮路线图</a>
-  <a href="#performance">表现追踪</a><a href="#accepted">已通过解法</a>
-  <a href="#activity">练习节奏</a><a href="#log">练习记录</a>
-</nav>
 <section class="panel" id="overview">
-  <h2>整体进度 · 唯一题目口径</h2>
-  <p class="muted">总题数按 catalog 中的唯一题目计算；topic 是主分类，每题只计入一个 topic。解题通过数与待复习数分开显示，不互相覆盖。</p>
+  <div class="section-heading"><div><h2>整体进度</h2><p class="muted">题目按 catalog 唯一计数，模块之间不重复。</p></div></div>
   {progress["summary"]}
-  <h3>到期复习</h3>
-  {due_section}
+  <h3 class="subheading">本轮练习队列</h3>
+  {progress["workflow"]}
+  <p class="muted">按题目计数；到期复习可能与当前练习状态重叠。</p>
+  {f'<h3 class="subheading">到期复习</h3>{due_section}' if due_items else ''}
 </section>
-{progress["roadmap"]}
+{progress["mastery"]}
 {calendar}
+{progress["roadmap"]}
 {performance}
-<section class="panel" id="accepted">
-  <h2>已通过解法对比 · Accepted</h2>
+<details class="panel dashboard-detail" id="accepted">
+  <summary><h2>已通过解法</h2><span>{accepted_count} 个本地通过快照</span></summary>
   <p class="muted">仅展示最近一次本地回归测试全部通过的快照，不代表 LeetCode 在线判题结果。</p>
   {accepted}
-</section>
-{activity}
-<section class="panel" id="log">
-  <h2>练习记录</h2>
+</details>
+<details class="panel dashboard-detail" id="activity">
+  <summary><h2>近七天练习节奏</h2><span>成功和失败提交按天统计</span></summary>
+  {activity_view(dates, totals, failed_totals)}
+</details>
+<details class="panel dashboard-detail" id="official-tools">
+  <summary><h2>LeetCode 官方入口</h2><span>在线 AC、提交、题单与竞赛</span></summary>
+  <div class="official-links">
+    <a href="https://leetcode.com/problemset/">题库</a>
+    <a href="https://leetcode.com/studyplan/">Study Plans</a>
+    <a href="https://leetcode.com/contest/">竞赛</a>
+    <a href="https://leetcode.com/discuss/">讨论区</a>
+    <a href="https://leetcode.com/submissions/">在线提交记录</a>
+  </div>
+  <p class="muted">在线 AC、排名和竞赛 Rating 由 LeetCode 管理；本面板记录本地练习与教练评审。</p>
+</details>
+<details class="panel dashboard-detail" id="log">
+  <summary><h2>每日练习记录</h2><span>{len(sessions)} 个练习回合</span></summary>
   <div class="calendar-controls" hidden>
     <label for="practice-date">日期</label>
     <input id="practice-date" type="date">
@@ -829,8 +1013,8 @@ def render(root: Path, day):
   </div>
   <p id="practice-empty" class="empty" role="status" hidden>当天没有开题或提交。</p>
   <ul id="practice-entries" class="entries">{entries}</ul>
-</section>
-<p class="detail-link"><a href="growth.md">查看详细记录</a></p>"""
+</details>
+<p class="detail-link">逐题代码、测试和评审入口保留在对应题目目录，并从本页链接进入。</p>"""
     out = root / "progress"
     template = Template((DATA / "page.html").read_text("utf-8"))
     write(out / "index.html", template.substitute(body=body))
