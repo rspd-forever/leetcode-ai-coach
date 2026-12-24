@@ -1,5 +1,11 @@
 # 成长档案
 
+## 2026-12-24 · #49 Group Anagrams · Medium · r01
+
+日常练习 · 0 次提交 · [作答](../practice/0049-group-anagrams/r01/work.py)
+
+尚未提交。
+
 ## 2026-12-22 · #167 Two Sum II - Input Array Is Sorted · Medium · r01
 
 日常练习 · 2 次提交 · [作答](../practice/0167-two-sum-ii-input-array-is-sorted/r01/work.py)
