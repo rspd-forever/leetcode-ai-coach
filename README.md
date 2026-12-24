@@ -4,7 +4,7 @@
 
 **[互动面板](progress/index.html) · [GitHub 可读的进度摘要](progress/dashboard.md) · [成长档案](progress/growth.md)**
 
-公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。推送到 `main` 后，GitHub Actions 会发布最新生成的面板和代码快照。仓库及今后推送的练习记录均对公众可见。
+公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。现有 workflow 发布 `main` 中保存的面板和练习目录。个人 Tracker 的功能范围与授权发布方案见 [Dashboard 与 GitHub Pages](docs/dashboard.md)。
 
 ## 开始第一天
 
@@ -35,7 +35,7 @@ python -m coach today
 
 日常练习先运行 `git switch practice`。首次使用且没有既有记录时，用 `git switch -c practice main` 创建本地练习分支。所有题的草稿、提交、评审和进度都保存在这里。用 `python -m coach today` 选题，用 `python -m coach report` 刷新进度面板。
 
-`main` 维护通用功能和空白模板。功能 PR 从 `main` 开始。合入后切到 `practice`，运行 `git merge main` 和 `python -m coach report` 同步。个人记录仅保存在本地，切勿将 `practice` 合回 `main`。
+`main` 维护通用功能和空白模板。功能 PR 从 `main` 开始。合入后按 [做题分支规则](AGENTS.md#做题分支) 同步到 `practice` 并重建面板。
 
 1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
 2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/a01`」。
@@ -116,7 +116,7 @@ python -m examples.session
 
 首次 clone 后运行 `git config --local core.hooksPath .githooks`，启用提交消息检查。提交时机与消息格式见 [Git 提交约定](AGENTS.md#git-提交)。
 
-仓库已发布到 GitHub。公开的仓库使用 GitHub Actions 更新 Pages。练习后先运行 `python -m coach report` 刷新面板，再把本次练习与报告一起提交和推送。
+公开仓库使用 GitHub Actions 更新 Pages。练习后在本地 `practice` 运行 `python -m coach report` 刷新面板。推送或公开个人记录前，先取得学习者对相应内容的明确授权。
 
 ```sh
 python -m coach report
