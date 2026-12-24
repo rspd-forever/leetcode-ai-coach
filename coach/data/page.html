@@ -88,7 +88,14 @@
       .mastery-card progress { margin-top: .55rem; }
       .mastery-card p { margin-top: .45rem; font-size: .84rem; }
       .mastery-card .muted { margin-top: .15rem; font-size: .76rem; }
-      .mastery-link { display: inline-block; margin-top: .5rem; font-size: .78rem; font-weight: 650; }
+      .mastery-problems { margin-top: .55rem; }
+      .mastery-problems > summary { color: var(--accent); cursor: pointer; font-size: .8rem; font-weight: 700; }
+      .mastery-problems ul { display: grid; gap: .45rem; padding: .55rem 0 0; margin: 0; list-style: none; }
+      .mastery-problem { display: grid; grid-template-columns: 1fr auto; gap: .15rem .45rem; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; }
+      .mastery-problem > a { min-width: 0; font-size: .8rem; font-weight: 700; }
+      .mastery-problem > .difficulty-badge { align-self: start; }
+      .mastery-problem > span:not(.difficulty-badge) { grid-column: 1 / -1; font-size: .73rem; }
+      .mastery-problem[hidden] { display: none; }
       .dashboard-detail > summary { display: flex; align-items: center; justify-content: space-between; gap: .7rem; cursor: pointer; list-style: none; }
       .dashboard-detail > summary::-webkit-details-marker { display: none; }
       .dashboard-detail > summary::after { content: "+"; color: var(--accent); font-size: 1.2rem; font-weight: 700; }
@@ -187,12 +194,12 @@
       .calendar-year-controls h3 { min-width: 3rem; text-align: center; }
       .calendar-year-summary { color: var(--ink-muted); font-size: .9rem; }
       .calendar-chart-scroll { margin-top: .8rem; overflow-x: auto; padding: .25rem 0 .7rem; }
-      .calendar-chart { display: grid; grid-template-columns: 2rem max-content; grid-template-rows: 1rem 6.3rem; gap: .35rem .55rem; width: max-content; }
-      .calendar-months { display: grid; grid-template-columns: repeat(53, 11px); gap: 4px; grid-column: 2; grid-row: 1; color: var(--ink-muted); font-size: .68rem; }
+      .calendar-chart { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); grid-template-rows: 1.25rem auto; gap: .45rem .65rem; width: 100%; min-width: 52rem; }
+      .calendar-months { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); gap: clamp(2px, .32vw, 6px); grid-column: 2; grid-row: 1; color: var(--ink-muted); font-size: .78rem; }
       .calendar-months span { white-space: nowrap; }
-      .calendar-week-labels { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 11px); gap: 4px; color: var(--ink-muted); font-size: .63rem; line-height: 11px; }
-      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, 11px); grid-template-rows: repeat(7, 11px); gap: 4px; grid-column: 2; grid-row: 2; }
-      .calendar-heat-day, .calendar-heat-cell { width: 11px; height: 11px; min-height: 11px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: #e9eee9; }
+      .calendar-week-labels { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 1fr); gap: clamp(2px, .32vw, 6px); color: var(--ink-muted); font-size: .76rem; line-height: 1; }
+      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); grid-template-rows: repeat(7, 1fr); gap: clamp(2px, .32vw, 6px); grid-column: 2; grid-row: 2; width: 100%; aspect-ratio: 53 / 7; }
+      .calendar-heat-day, .calendar-heat-cell { width: 100%; height: 100%; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 4px; background: #e9eee9; }
       button.calendar-heat-day { display: block; appearance: none; cursor: pointer; }
       .calendar-heat-day[data-level="0"] { background: #eef2ef; border-color: #e1e8e2; }
       .calendar-heat-day[data-level="1"], .calendar-heat-cell[data-level="1"] { background: #c8e5d0; }
@@ -201,7 +208,7 @@
       .calendar-heat-day[data-level="4"], .calendar-heat-cell[data-level="4"] { background: #17633f; }
       button.calendar-heat-day:hover, button.calendar-heat-day[aria-pressed="true"] { outline: 2px solid #123f2d; outline-offset: 1px; }
       .calendar-footer { display: flex; align-items: center; justify-content: end; gap: .25rem; color: var(--ink-muted); font-size: .72rem; }
-      .calendar-footer .calendar-heat-cell { margin: 0 .1rem; }
+      .calendar-footer .calendar-heat-cell { width: .9rem; height: .9rem; margin: 0 .1rem; }
       .calendar-day-detail { min-height: 2.8rem; margin-top: .75rem; padding: .7rem .8rem; border-radius: .5rem; background: #f7faf7; }
       .calendar-day-detail p { margin: .2rem 0 0; }
       .calendar-day-detail ul { margin: .4rem 0 0; padding-left: 1.25rem; }
@@ -223,7 +230,6 @@
         .panel { padding: .9rem; }
         .section-nav { top: .25rem; }
         .calendar-heading { align-items: start; }
-        .calendar-chart { grid-template-rows: 1rem 6.3rem; }
         .roadmap-filters { grid-template-columns: 1fr; }
         .filter-search { grid-column: auto; }
         .topic-group > summary { grid-template-columns: 1fr auto; gap: .25rem .6rem; }
@@ -283,6 +289,25 @@
           group.hidden = !visible;
           if (filtering && visible) group.open = true;
           else if (!filtering) group.open = group.dataset.active === "true";
+        }
+
+        for (const card of document.querySelectorAll(".mastery-card")) {
+          const rows = card.querySelectorAll(".mastery-problem[data-filter-row]");
+          let visible = 0;
+          for (const row of rows) {
+            const matches =
+              (!query || row.dataset.search.toLocaleLowerCase().includes(query)) &&
+              (!selectedTopic || row.dataset.topic === selectedTopic) &&
+              (!selectedDifficulty || row.dataset.difficulty === selectedDifficulty) &&
+              (!selectedStatus || row.dataset.status === selectedStatus || row.dataset.queueState === selectedStatus) &&
+              (!dueOnly.checked || row.dataset.due === "true");
+            row.hidden = !matches;
+            if (matches) visible += 1;
+          }
+          card.querySelector(".mastery-problems > summary").textContent =
+            filtering ? "显示 " + visible + "/" + rows.length + " 道题" : "查看 " + rows.length + " 道题";
+          if (filtering && visible) card.querySelector(".mastery-problems").open = true;
+          else if (!filtering) card.querySelector(".mastery-problems").open = false;
         }
 
         resultCount.textContent = "显示 " + visibleProblems + "/" + scopeRows.length + " 题";
