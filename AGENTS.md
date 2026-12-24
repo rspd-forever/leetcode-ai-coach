@@ -31,6 +31,13 @@ Python 源码中的注释和 docstring 使用英文。界面文案、对话和�
 
 ## 做题分支
 
-- `main` 维护通用代码、文档和空白模板。功能分支从 `main` 创建，功能 PR 不包含个人作答。
+- `main` 和 `practice` 共享全部功能、模板、工作流和通用文档。功能分支从 `main` 创建。两条主分支的内容差异只应来自 `practice/`、`progress/` 下的个人记录及生成产物。
 - 推荐、开题、重做、评审和查看进度前先切到本地 `practice`。首次使用且没有既有记录时，从 `main` 创建它。所有题共用此分支，按题目目录保存草稿、快照和评审。
-- 功能合入后，在 `practice` 执行 `git merge main`，再运行 `python -m coach report`。核对两个分支的差异仅涉及 `practice/` 和 `progress/`。禁止将 `practice` 合回 `main`，公开个人资料须经明确授权。
+- `main` 更新后，GitHub Actions 自动把它合入远端 `practice`，再从 `practice` 生成 Tracker 并部署单个 `index.html`。本地继续练习前，运行 `git fetch origin practice` 和 `git merge origin/practice -m 'chore(practice): sync remote practice updates'`，再运行 `python -m coach report`。核对 `git diff --name-only main practice` 只列出 `practice/`、`progress/` 下的个人记录差异。自动合并遇到冲突时停止并报告，解决后重新运行同步。禁止将 `practice` 合回 `main`。
+
+## 每次代码改动与主 Tracker
+
+- 改代码前确认当前分支和未提交内容。改动涉及报告、练习记录、调度、前端或发布时，先读 [Dashboard 与发布设计](docs/dashboard.md)，再定位受影响的记录及页面区块。
+- `progress/index.html` 是主 Tracker。首页、Calendar、完整题库、复习队列、表现与掌握情况从同一份练习记录生成。变更模板或统计逻辑时改生成器，通过 CLI 重建。每个区块都应能回到对应题目或轮次的证据。
+- 改动练习流程时，核对开题、提交、测试、评审和自测如何刷新日历、题目状态、复习步骤和下一步建议。核对未开始、已解、待复习和已验证掌握各自的计数，以及旧记录的兼容性。
+- 改动 Pages 时，核对 artifact 只含 `index.html`，逐题入口指向 `practice` 分支的 GitHub 文件，并确认 Calendar 和详情入口有效。不得把 `growth.md`、题目目录或其他文件加入 Pages artifact。

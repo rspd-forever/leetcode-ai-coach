@@ -1,34 +1,62 @@
-name: Publish learning dashboard
+name: Sync practice and publish dashboard
 
 on:
   push:
-    branches: [main]
+    branches: [main, practice]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref_name == 'main' || github.ref_name == 'practice'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: practice
+          fetch-depth: 0
+      - name: Sync main into practice
+        if: github.ref_name == 'main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge --no-edit -m "chore(practice): sync main updates" origin/main
+          git push origin HEAD:practice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/configure-pages@v5
       - name: Prepare static dashboard
         run: |
           mkdir -p _site
-          cp progress/index.html _site/index.html
-          sed -i 's|href="../practice/|href="practice/|g' _site/index.html
-          if [ -d practice ]; then cp -R practice _site/practice; fi
+          python -m coach report
+          python - <<'PY'
+          from pathlib import Path
+
+          dashboard = Path("progress/index.html")
+          html = dashboard.read_text("utf-8")
+          html = html.replace(
+              'href="../practice/',
+              'href="https://github.com/rspd-forever/leetcode-ai-coach/blob/practice/practice/',
+          )
+          html = html.replace(
+              '<p class="detail-link"><a href="growth.md">查看详细记录</a></p>',
+              "",
+          )
+          Path("_site/index.html").write_text(html, "utf-8")
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
