@@ -72,4 +72,8 @@
 
 ## 查看进步
 
+## 本地性能基准
+
+提交通过测试后，可在该 attempt 目录放置 `benchmark.py`，定义 `CASES` 列表；每项包含 `name`、`size`、`args`（以及可选 `kwargs`）。运行 `python -m coach benchmark ID a01 --repeats 7`，系统会预热后重复执行并保存 `benchmark.json`。报告展示中位数、平均值、标准差和峰值内存，并仅用于同一机器、同一测试集下比较自己的提交；不得将其描述为 LeetCode percentile 或全站分布。
+
 在 `practice` 运行 `python -m coach report --all-branches`，从输出路径所在的 `progress/` 读取 dashboard.md、growth.md 和相关的历史快照。互动面板的 Accepted 区只比较最近一次本地回归测试全部通过的尝试，按题目和思路系列列出测试数、评审复杂度与评分；它不代表 LeetCode 在线判题状态。优先使用同题跨日首稿比较，其次看同难度陌生题迁移。报告近七天练习量、提示依赖、有无复发的具体错误、方向覆盖及下一次训练建议。指出指标分母和可比样本数量。推荐方向用队列中的具体题目落实。

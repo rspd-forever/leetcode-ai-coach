@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 from . import journal
+from .benchmark import run as run_benchmark
 from .catalog import CATALOG, url
 from .reports import render
 from .scheduler import recommend
@@ -23,7 +24,7 @@ def parser():
         cmd = actions.add_parser(name)
         if name in ("today", "report"):
             cmd.add_argument("--all-branches", action="store_true", help="汇总本地做题分支")
-    for name in ("start", "hint", "consult", "submit", "test", "refs", "review", "series"):
+    for name in ("start", "hint", "consult", "submit", "test", "benchmark", "refs", "review", "series"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
@@ -40,6 +41,9 @@ def parser():
             cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
         if name == "test":
             cmd.add_argument("version", help="尝试编号（如 a01）或已通过的版本编号（如 v01）")
+        if name == "benchmark":
+            cmd.add_argument("version", help="尝试编号（如 a01）")
+            cmd.add_argument("--repeats", type=int, default=7)
         if name == "review":
             cmd.add_argument("version")
             cmd.add_argument("feedback", type=Path)
@@ -152,6 +156,18 @@ def execute(a):
                     if result["exit_code"] and not result["cases"]:
                         print(result["output"])
                     exit_code = int(run["status"] != "successful")
+                if a.action == "benchmark":
+                    journal.migrate_attempts(folder)
+                    visible_versions = journal.load_session(folder, day.isoformat())["versions"]
+                    attempt = journal.find_attempt(visible_versions, a.version)
+                    attempt_folder = folder / attempt["directory"]
+                    result = run_benchmark(attempt_folder, repeats=a.repeats)
+                    journal.write(attempt_folder / "benchmark.json", result)
+                    journal.update_card(folder)
+                    print(
+                        f'{a.version} benchmark · {len(result["cases"])} 个规模 · '
+                        f'{result["repeats"]} 次重复'
+                    )
                 if a.action == "refs":
                     if not journal.load_session(folder, day.isoformat())["versions"]:
                         raise ValueError("先保存自己的尝试，再打开复盘资料")
