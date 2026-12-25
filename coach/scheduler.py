@@ -4,7 +4,7 @@ from statistics import mean
 
 from .catalog import CATALOG, TOPICS
 
-INTERVALS = (1, 3, 7, 14, 30)
+INTERVALS = (14, 30, 60, 120, 240, 365)
 
 
 def reviewed(session):
@@ -85,7 +85,14 @@ def recommend(sessions, day):
         if pid not in used and (not s["versions"] or not s["versions"][-1]["review"]):
             picks.append((pid, "继续上次练习"))
             used.add(pid)
-    due = [pid for pid in due_ids(profiles, day) if pid not in used]
+    first_round_solved = {
+        session["problem"]
+        for session in sessions
+        if session["folder"].name == "r01"
+        and any(v["review"] and v["review"]["solved"] for v in session["versions"])
+    }
+    first_round_complete = len(first_round_solved) >= len(CATALOG)
+    due = [pid for pid in due_ids(profiles, day) if pid not in used] if first_round_complete else []
     if due and len(picks) < 2:
         picks.append((due[0], "到期复习 · 从空白重做"))
         used.add(due[0])
