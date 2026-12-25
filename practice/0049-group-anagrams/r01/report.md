@@ -6,7 +6,7 @@
 
 ---
 
-## 思路系列 s01 · 初始思路
+## 思路系列 s01 · 排序字符串作键 / Sorted String Key
 
 ### a01
 
@@ -34,7 +34,7 @@
 
 2026-12-24 11:58:25-05:00 · 累计 5 分钟 · 0 次提示
 
-[代码快照](attempts/s01/a01/solution.py) · [提交时的思路](attempts/s01/a01/approach.md) · [test_solution.py](attempts/s01/a01/test_solution.py) · [测试原始记录](attempts/s01/a01/test-results.json)
+[代码快照](attempts/s01-sorted-string-key/a01/solution.py) · [提交时的思路](attempts/s01-sorted-string-key/a01/approach.md) · [test_solution.py](attempts/s01-sorted-string-key/a01/test_solution.py) · [测试原始记录](attempts/s01-sorted-string-key/a01/test-results.json)
 
 ### ✅ 第 1 次测试 · 2026-12-24 · 6/6 通过
 

@@ -4,9 +4,9 @@
   "series": [
     {
       "id": "s01",
-      "title": "初始思路",
+      "title": "排序字符串作键 / Sorted String Key",
       "starts_at": "a01",
-      "directory": "s01"
+      "directory": "s01-sorted-string-key"
     }
   ]
 }
