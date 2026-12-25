@@ -22,7 +22,7 @@
       }
       * { box-sizing: border-box; }
       body { margin: 0; }
-      main { max-width: 82rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) 1.2rem; }
+      main { max-width: 100rem; margin: auto; padding: clamp(1rem, 3vw, 2.5rem) 1.2rem; }
       h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.25rem); letter-spacing: -.025em; }
       h2 { margin: 0; font-size: 1.2rem; }
       h3 { margin: 0; font-size: 1rem; }
@@ -51,17 +51,27 @@
       .optional-pick { margin-top: .7rem; color: var(--ink-muted); font-size: .9rem; }
       .optional-pick summary { width: fit-content; cursor: pointer; font-weight: 650; }
       .optional-pick > a { display: inline-block; margin-top: .4rem; }
+      .dashboard-layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); align-items: start; gap: 1.35rem; }
+      .dashboard-content { min-width: 0; }
       .section-nav {
-        position: sticky; top: .5rem; z-index: 30; display: flex; flex-wrap: wrap; gap: .45rem;
-        margin: 1.25rem 0; padding: .65rem; border: 1px solid var(--line); border-radius: .7rem;
-        background: rgb(255 255 255 / 96%); box-shadow: 0 4px 16px rgb(18 46 32 / 8%);
+        position: sticky; top: .75rem; z-index: 30; display: grid; align-content: start; gap: .08rem;
+        max-height: calc(100vh - 1.5rem); overflow-y: auto; margin: 0; padding: .65rem;
+        border: 1px solid #dbe6de; border-radius: .9rem;
+        background: linear-gradient(155deg, #fff 0%, #f9fcfa 100%); box-shadow: 0 8px 24px rgb(18 46 32 / 7%);
         backdrop-filter: blur(12px);
       }
+      .nav-brand { display: flex; align-items: center; gap: .65rem; padding: .35rem .35rem .75rem; margin-bottom: .25rem; border-bottom: 1px solid #e7eee9; font-size: .9rem; font-weight: 750; }
+      .nav-mark { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border-radius: .65rem; background: var(--accent); color: #fff; font-size: .7rem; letter-spacing: -.04em; }
+      .nav-brand small { display: block; color: #829187; font-size: .58rem; font-weight: 700; letter-spacing: .13em; line-height: 1.2; }
       .section-nav a {
-        min-height: 2.5rem; display: inline-flex; align-items: center;
-        padding: .4rem .7rem; border-radius: .45rem; font-weight: 600;
+        position: relative; min-height: 2rem; display: flex; align-items: center;
+        padding: .28rem .55rem; border-radius: .45rem; color: #34483d; font-size: .82rem; font-weight: 600; text-decoration: none;
       }
-      .section-nav a:hover { background: var(--accent-soft); }
+      .section-nav a:hover { background: #edf5ef; color: var(--accent); }
+      .section-nav a[aria-current="location"] { background: #e9f4ee; color: var(--accent); font-weight: 750; }
+      .section-nav a[aria-current="location"]::before { position: absolute; left: 0; top: .38rem; bottom: .38rem; width: 3px; border-radius: 3px; background: var(--accent); content: ""; }
+      .nav-group-label { margin: .58rem .55rem .12rem; color: #87958c; font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+      .nav-brand + .nav-group-label { margin-top: .2rem; }
       .panel[id] { scroll-margin-top: 6rem; }
       .metric-grid, .dimension-grid {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -80,21 +90,67 @@
       .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
       .section-heading .muted { margin-top: .25rem; }
       .evidence-key { color: var(--ink-muted); font-size: .8rem; }
-      .mastery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .55rem; margin-top: .85rem; }
-      .mastery-card { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .6rem; background: #fbfdfb; }
+      .mastery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .mastery-actions button { min-height: 2.2rem; padding: .25rem .6rem; border-color: var(--line); font-size: .78rem; cursor: pointer; }
+      .mastery-actions button:hover { background: var(--accent-soft); }
+      .mastery-legend { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+      .mastery-legend span, .tree-state { display: inline-flex; align-items: center; width: fit-content; padding: .12rem .45rem; border: 1px solid transparent; border-radius: 999px; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+      .mastery-route { position: sticky; top: .75rem; z-index: 24; display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .4rem; margin: .8rem 0 .65rem; padding: .55rem; border: 1px solid #dce6de; border-radius: .75rem; background: rgb(255 255 255 / 96%); box-shadow: 0 5px 15px rgb(18 46 32 / 8%); backdrop-filter: blur(10px); }
+      .mastery-route-item { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr); align-items: center; gap: .1rem .5rem; min-width: 0; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: .55rem; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+      .mastery-route-item:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgb(18 46 32 / 7%); }
+      .mastery-route-item[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .mastery-route-item > span:first-child { display: grid; grid-row: span 2; width: 1.55rem; height: 1.55rem; place-items: center; border-radius: .45rem; background: #eef2ef; color: #526359; font-size: .66rem; font-weight: 800; }
+      .mastery-route-item > strong { overflow: hidden; color: #263b2f; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+      .mastery-route-item > small { color: var(--ink-muted); font-size: .66rem; }
+      .mastery-route-item .route-progress { grid-column: 1 / -1; display: block; height: .22rem; overflow: hidden; border-radius: 999px; background: #e8eeea; }
+      .mastery-route-item .route-progress i { display: block; height: 100%; border-radius: inherit; background: #98a69c; }
+      .route-done { border-color: #cfe2d4; background: #f6fbf7; }
+      .route-done > span:first-child { background: #dcefe1; color: #17633f; }
+      .route-done .route-progress i { background: #379260; }
+      .route-next { border-color: #e9d7a9; background: #fffaf0; box-shadow: inset 3px 0 #d49a28; }
+      .route-next > span:first-child { background: #f5e9c8; color: #80550a; }
+      .route-next .route-progress { background: #f3ead5; }
+      .route-next .route-progress i { background: #d49a28; }
+      .route-progressing { border-color: #c6ddec; background: #f5faff; }
+      .route-progressing > span:first-child { background: #e3f0f8; color: #235d83; }
+      .route-progressing .route-progress i { background: #5b96bd; }
+      .route-later .route-progress i { background: #b5c1b8; }
+      .topic-route-number { display: inline-grid; width: 1.45rem; height: 1.45rem; margin-right: .45rem; place-items: center; border-radius: .45rem; background: #edf2ee; color: #526359; font-size: .68rem; vertical-align: .08rem; }
+      .mastery-card.route-next .topic-route-number { background: #f5e9c8; color: #80550a; }
+      .mastery-card.route-done .topic-route-number { background: #dcefe1; color: #17633f; }
+      .legend-solved, .tree-solved .tree-state { border-color: #bbd9c4; background: #eaf5ed; color: #17633f; }
+      .legend-active, .tree-active .tree-state { border-color: #b7d5ea; background: #edf6fc; color: #235d83; }
+      .legend-next, .tree-next .tree-state { border-color: #ead39f; background: #fff6df; color: #80550a; }
+      .legend-todo, .tree-todo .tree-state { border-color: #dce4de; background: #f2f5f2; color: #59685f; }
+      .mastery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .7rem; margin-top: .7rem; align-items: start; }
+      .mastery-card { min-width: 0; overflow: visible; border: 1px solid var(--line); border-radius: .75rem; background: #fbfdfb; transition: border-color .15s ease, box-shadow .15s ease; }
+      .mastery-grid[data-view="single"] .mastery-card { grid-column: 1 / -1; }
+      .mastery-card:hover, .mastery-card[open] { border-color: #a9cbb5; box-shadow: 0 5px 18px rgb(18 46 32 / 8%); }
+      .mastery-card-summary { display: block; padding: .9rem 1rem; cursor: pointer; list-style: none; }
+      .mastery-card-summary::-webkit-details-marker { display: none; }
+      .mastery-card-summary::after { content: "＋ 展开题目"; display: block; width: fit-content; margin-top: .6rem; color: var(--accent); font-size: .76rem; font-weight: 750; }
+      .mastery-card[open] > .mastery-card-summary::after { content: "− 收起题目"; }
       .mastery-card-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
-      .mastery-card-heading h3 { font-size: .92rem; }
-      .mastery-card-heading span { color: var(--accent); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+      .mastery-card-heading h3 { font-size: 1rem; }
+      .mastery-card-heading span { color: var(--accent); font-size: .84rem; font-weight: 750; white-space: nowrap; }
       .mastery-card progress { margin-top: .55rem; }
-      .mastery-card p { margin-top: .45rem; font-size: .84rem; }
-      .mastery-card .muted { margin-top: .15rem; font-size: .76rem; }
-      .mastery-problems { margin-top: .55rem; }
-      .mastery-problems > summary { color: var(--accent); cursor: pointer; font-size: .8rem; font-weight: 700; }
-      .mastery-problems ul { display: grid; gap: .45rem; padding: .55rem 0 0; margin: 0; list-style: none; }
-      .mastery-problem { display: grid; grid-template-columns: 1fr auto; gap: .15rem .45rem; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; }
-      .mastery-problem > a { min-width: 0; font-size: .8rem; font-weight: 700; }
+      .mastery-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .5rem; margin-top: .6rem; }
+      .mastery-next span { color: #80550a; font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+      .mastery-next strong { color: #394d40; font-size: .88rem; }
+      .mastery-card .mastery-evidence { margin-top: .35rem; font-size: .75rem; }
+      .mastery-problems { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .12rem; padding: .55rem 1rem .8rem 2.2rem; margin: 0; border-top: 1px solid var(--line); list-style: none; background: linear-gradient(180deg, #f5f9f6, #fbfdfb); animation: tree-open .18s ease-out; }
+      .mastery-problems::before { position: absolute; top: 1rem; bottom: 1rem; left: 1.25rem; border-left: 2px solid #d7e2da; content: ""; }
+      @keyframes tree-open { from { opacity: .35; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+      .mastery-problem { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .3rem .5rem; align-content: center; min-height: 3rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: .5rem; background: transparent; transition: border-color .15s ease, background .15s ease; }
+      .mastery-problem::before { position: absolute; top: 1.2rem; left: -1rem; width: .75rem; border-top: 2px solid #d7e2da; content: ""; }
+      .mastery-problem:hover { border-color: #e1eae3; background: #fff; }
+      .tree-solved { background: #f5fbf6; }
+      .tree-active { background: #f4f9fd; }
+      .tree-next { border-color: #efdfb8; background: #fffbef; }
+      .tree-todo { background: #fbfcfb; }
+      .mastery-problem > a { min-width: 0; font-size: .88rem; font-weight: 750; }
       .mastery-problem > .difficulty-badge { align-self: start; }
-      .mastery-problem > span:not(.difficulty-badge) { grid-column: 1 / -1; font-size: .73rem; }
+      .mastery-problem > span:not(.difficulty-badge):not(.tree-state) { grid-column: 1 / -1; font-size: .79rem; }
       .mastery-problem[hidden] { display: none; }
       .dashboard-detail > summary { display: flex; align-items: center; justify-content: space-between; gap: .7rem; cursor: pointer; list-style: none; }
       .dashboard-detail > summary::-webkit-details-marker { display: none; }
@@ -153,7 +209,15 @@
       tbody tr:last-child td { border-bottom: 0; }
       .roadmap-table { min-width: 66rem; }
       .tracker-table { min-width: 78rem; }
-      .accepted-table { min-width: 58rem; }
+      .accepted-table { width: 100%; min-width: 118rem; table-layout: fixed; }
+      .accepted-table th:nth-child(1) { width: 12rem; }
+      .accepted-table th:nth-child(2) { width: 11rem; }
+      .accepted-table th:nth-child(3) { width: 13rem; }
+      .accepted-table th:nth-child(4) { width: 7rem; }
+      .accepted-table th:nth-child(5), .accepted-table th:nth-child(6) { width: 27rem; }
+      .accepted-table th:nth-child(7) { width: 11rem; }
+      .accepted-table th:nth-child(8) { width: 10rem; }
+      .accepted-table td:nth-child(8) { white-space: nowrap; }
       .activity-table { min-width: 30rem; }
       .status {
         display: inline-block; padding: .15rem .5rem; border: 1px solid var(--line);
@@ -190,26 +254,44 @@
       .calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
       .calendar-heading .muted { margin-top: .2rem; }
       .calendar-year-controls { display: flex; align-items: center; gap: .6rem; }
-      .calendar-year-controls button { width: 2.2rem; min-height: 2.2rem; padding: 0; border-color: var(--line); font-size: 1.25rem; }
-      .calendar-year-controls h3 { min-width: 3rem; text-align: center; }
-      .calendar-year-summary { color: var(--ink-muted); font-size: .9rem; }
-      .calendar-chart-scroll { margin-top: .8rem; overflow-x: auto; padding: .25rem 0 .7rem; }
-      .calendar-chart { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); grid-template-rows: 1.25rem auto; gap: .45rem .65rem; width: 100%; min-width: 52rem; }
-      .calendar-months { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); gap: clamp(2px, .32vw, 6px); grid-column: 2; grid-row: 1; color: var(--ink-muted); font-size: .78rem; }
-      .calendar-months span { white-space: nowrap; }
-      .calendar-week-labels { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 1fr); gap: clamp(2px, .32vw, 6px); color: var(--ink-muted); font-size: .76rem; line-height: 1; }
-      .calendar-heatmap { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); grid-template-rows: repeat(7, 1fr); gap: clamp(2px, .32vw, 6px); grid-column: 2; grid-row: 2; width: 100%; aspect-ratio: 53 / 7; }
-      .calendar-heat-day, .calendar-heat-cell { width: 100%; height: 100%; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 4px; background: #e9eee9; }
-      button.calendar-heat-day { display: block; appearance: none; cursor: pointer; }
-      .calendar-heat-day[data-level="0"] { background: #eef2ef; border-color: #e1e8e2; }
-      .calendar-heat-day[data-level="1"], .calendar-heat-cell[data-level="1"] { background: #c8e5d0; }
-      .calendar-heat-day[data-level="2"], .calendar-heat-cell[data-level="2"] { background: #91c9a0; }
-      .calendar-heat-day[data-level="3"], .calendar-heat-cell[data-level="3"] { background: #4e9b68; }
-      .calendar-heat-day[data-level="4"], .calendar-heat-cell[data-level="4"] { background: #17633f; }
-      button.calendar-heat-day:hover, button.calendar-heat-day[aria-pressed="true"] { outline: 2px solid #123f2d; outline-offset: 1px; }
-      .calendar-footer { display: flex; align-items: center; justify-content: end; gap: .25rem; color: var(--ink-muted); font-size: .72rem; }
-      .calendar-footer .calendar-heat-cell { width: .9rem; height: .9rem; margin: 0 .1rem; }
-      .calendar-day-detail { min-height: 2.8rem; margin-top: .75rem; padding: .7rem .8rem; border-radius: .5rem; background: #f7faf7; }
+      .calendar-year-controls button { width: 2.5rem; min-height: 2.5rem; padding: 0; border-color: var(--line); font-size: 1.35rem; }
+      .calendar-year-controls h3 { min-width: 4rem; text-align: center; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+      #calendar-all-time { min-height: 2.5rem; white-space: nowrap; }
+      #calendar-all-time[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+      .calendar-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.1rem 0 1.35rem; }
+      .calendar-stat { display: flex; align-items: baseline; gap: .5rem; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f7faf7; }
+      .calendar-stat strong { color: var(--accent); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+      .calendar-stat span { color: var(--ink-muted); font-size: .84rem; }
+      .calendar-chart-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+      .calendar-chart-heading > div:first-child { display: grid; gap: .1rem; }
+      .calendar-chart-heading strong { font-size: 1.05rem; }
+      .calendar-chart-heading span { color: var(--ink-muted); font-size: .8rem; }
+      .calendar-legend { display: flex; align-items: center; gap: .28rem; color: var(--ink-muted); font-size: .75rem; white-space: nowrap; }
+      .calendar-legend i { width: .85rem; height: .85rem; border: 1px solid #dce5de; border-radius: .22rem; background: #f0f3f0; }
+      .calendar-legend i[data-level="1"] { background: #c8e5d0; border-color: #c8e5d0; }
+      .calendar-legend i[data-level="2"] { background: #91c9a0; border-color: #91c9a0; }
+      .calendar-legend i[data-level="3"] { background: #4e9b68; border-color: #4e9b68; }
+      .calendar-legend i[data-level="4"] { background: #17633f; border-color: #17633f; }
+      .calendar-chart-shell { padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: #f7faf7; }
+      .calendar-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-top: .8rem; }
+      .calendar-month { min-width: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .7rem; background: #fff; }
+      .calendar-month-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; }
+      .calendar-month-heading h3 { font-size: 1rem; }
+      .calendar-month-heading span { color: var(--ink-muted); font-size: .75rem; white-space: nowrap; }
+      .calendar-week-labels, .calendar-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .16rem; row-gap: .2rem; }
+      .calendar-week-labels { margin-bottom: .28rem; color: var(--ink-muted); font-size: .7rem; text-align: center; }
+      .calendar-day-empty, .calendar-month-day { aspect-ratio: 1; }
+      .calendar-day-empty { display: grid; place-items: center; color: #aeb8b0; font-size: .78rem; font-variant-numeric: tabular-nums; }
+      .calendar-month-day { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 1px solid #e1e8e2; border-radius: .35rem; background: #f2f5f2; color: #34483d; font: inherit; font-size: .82rem; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s ease, border-color .12s ease, transform .12s ease; }
+      .calendar-month-day[data-level="1"] { border-color: #a9d6b6; background: #c8e5d0; }
+      .calendar-month-day[data-level="2"] { border-color: #75b787; background: #91c9a0; color: #163b29; }
+      .calendar-month-day[data-level="3"] { border-color: #3c8758; background: #4e9b68; color: #fff; }
+      .calendar-month-day[data-level="4"] { border-color: #155c43; background: #17633f; color: #fff; }
+      .calendar-month-day:hover { border-color: #155c43; transform: translateY(-1px); }
+      .calendar-month-day[aria-pressed="true"] { outline: 2px solid #123f2d; outline-offset: 1px; }
+      .calendar-month-day:focus-visible { position: relative; z-index: 1; outline: 3px solid #236caa; outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { .calendar-month-day { transition: none; } }
+      .calendar-day-detail { min-height: 3.5rem; margin-top: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: #f7faf7; }
       .calendar-day-detail p { margin: .2rem 0 0; }
       .calendar-day-detail ul { margin: .4rem 0 0; padding-left: 1.25rem; }
       .calendar-controls[hidden] { display: none; }
@@ -221,23 +303,35 @@
       .detail-link { margin: 1.5rem 0; }
       [hidden] { display: none !important; }
       @media (max-width: 1100px) {
+        .dashboard-layout { grid-template-columns: 10.5rem minmax(0, 1fr); gap: .8rem; }
         .roadmap-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .filter-search { grid-column: 1 / -1; }
         .workflow-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .calendar-months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       }
       @media (max-width: 600px) {
         main { padding: 1rem .8rem; }
         .panel { padding: .9rem; }
-        .section-nav { top: .25rem; }
+        .dashboard-layout { display: block; }
+        .section-nav { position: sticky; top: .25rem; display: flex; gap: .2rem; overflow-x: auto; margin: 0 0 .8rem; padding: .35rem; white-space: nowrap; }
+        .section-nav .nav-group-label { display: none; }
+        .nav-brand { display: none; }
+        .section-nav a { flex: 0 0 auto; min-height: 2.2rem; padding-inline: .5rem; }
         .calendar-heading { align-items: start; }
+        .mastery-grid { grid-template-columns: minmax(0, 1fr); }
+        .mastery-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .calendar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+        .calendar-stat { display: grid; gap: 0; padding: .55rem .65rem; }
+        .calendar-months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+        .calendar-month { padding: .65rem; }
+        .calendar-month-day { font-size: .72rem; }
+        .calendar-chart-heading { align-items: start; flex-direction: column; }
         .roadmap-filters { grid-template-columns: 1fr; }
         .filter-search { grid-column: auto; }
         .topic-group > summary { grid-template-columns: 1fr auto; gap: .25rem .6rem; }
         .topic-count { grid-column: 1 / -1; grid-row: 2; text-align: left; }
         .topic-group > summary progress { grid-column: 2; grid-row: 1; width: 5rem; }
         .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .section-nav { gap: .2rem; }
-        .section-nav a { padding-inline: .45rem; }
         .dashboard-header { align-items: start; }
         .round-chip { font-size: .78rem; }
         .workflow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -245,6 +339,11 @@
         .dashboard-detail > summary { align-items: start; }
         .dashboard-detail > summary span { font-size: .74rem; }
       }
+      @media (max-width: 420px) {
+        .calendar-months { grid-template-columns: minmax(0, 1fr); }
+        .calendar-month-day { font-size: .86rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { .mastery-problems, .mastery-problem, .mastery-card { animation: none; transition: none; } }
     </style>
   </head>
   <body>
@@ -304,14 +403,51 @@
             row.hidden = !matches;
             if (matches) visible += 1;
           }
-          card.querySelector(".mastery-problems > summary").textContent =
+          card.querySelector(".mastery-expand").textContent =
             filtering ? "显示 " + visible + "/" + rows.length + " 道题" : "查看 " + rows.length + " 道题";
-          if (filtering && visible) card.querySelector(".mastery-problems").open = true;
-          else if (!filtering) card.querySelector(".mastery-problems").open = false;
+          if (filtering && visible) card.open = true;
+          else if (!filtering) card.open = false;
         }
 
         resultCount.textContent = "显示 " + visibleProblems + "/" + scopeRows.length + " 题";
         scopeEmpty.hidden = visibleProblems > 0;
+      }
+
+      const topicTabs = [...document.querySelectorAll(".mastery-route-item")];
+      const topicTrees = [...document.querySelectorAll("[data-topic-tree]")];
+      function selectTopic(tab, focus = false) {
+        const showAll = tab?.getAttribute("aria-selected") === "true";
+        const masteryGrid = document.querySelector(".mastery-grid");
+        masteryGrid.dataset.view = showAll ? "all" : "single";
+        for (const candidate of topicTabs) {
+          const selected = !showAll && candidate === tab;
+          candidate.setAttribute("aria-selected", String(selected));
+          candidate.tabIndex = selected || (showAll && candidate === topicTabs[0]) ? 0 : -1;
+          const tree = document.getElementById(candidate.dataset.topicTarget);
+          if (tree) {
+            tree.hidden = !showAll && !selected;
+            if (selected) tree.open = true;
+            else if (showAll) tree.open = false;
+          }
+        }
+        if (focus) tab.focus();
+      }
+      if (topicTabs.length) {
+        const initialTopic = topicTabs.find(tab => tab.classList.contains("route-next")) || topicTabs[0];
+        selectTopic(initialTopic);
+        topicTabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => selectTopic(tab));
+          tab.addEventListener("keydown", event => {
+            let nextIndex;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % topicTabs.length;
+            else if (event.key === "ArrowLeft") nextIndex = (index - 1 + topicTabs.length) % topicTabs.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = topicTabs.length - 1;
+            else return;
+            event.preventDefault();
+            selectTopic(topicTabs[nextIndex], true);
+          });
+        });
       }
 
       if (scopeSearch) {
@@ -347,6 +483,25 @@
           if (target instanceof HTMLDetailsElement) target.open = true;
         });
       });
+      const navLinks = [...document.querySelectorAll(".section-nav a")];
+      const navTargets = navLinks
+        .map(link => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+      if ("IntersectionObserver" in window) {
+        const visibleSections = new Set();
+        const navObserver = new IntersectionObserver(changes => {
+          for (const change of changes) {
+            if (change.isIntersecting) visibleSections.add(change.target);
+            else visibleSections.delete(change.target);
+          }
+          const current = navTargets.find(target => visibleSections.has(target));
+          for (const link of navLinks) {
+            if (current && link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          }
+        }, { rootMargin: "-18% 0px -68% 0px" });
+        navTargets.forEach(target => navObserver.observe(target));
+      }
 
       const dateField = document.querySelector("#practice-date");
       const entries = document.querySelectorAll("#practice-entries li");
@@ -355,16 +510,19 @@
       const calendar = document.querySelector("#calendar");
       const calendarEntries = JSON.parse(document.querySelector("#calendar-data").textContent);
       const currentDate = calendar.dataset.currentDate;
+      const firstDate = calendar.dataset.firstDate;
       let calendarYear = Number(currentDate.slice(0, 4));
+      let calendarAllTime = false;
 
       function dateKey(year, month, day) {
         return [year, String(month + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
       }
 
-      function showCalendarDate(date) {
-        if (Number(date.slice(0, 4)) !== calendarYear) {
+      function showCalendarDate(date, moveFocus = false) {
+        if (!calendarAllTime && Number(date.slice(0, 4)) !== calendarYear) {
           calendarYear = Number(date.slice(0, 4));
           renderHeatmap(date);
+          if (moveFocus) document.querySelector('#calendar-months [data-date="' + date + '"]')?.focus();
           return;
         }
         const detail = document.querySelector("#calendar-day-detail");
@@ -409,76 +567,156 @@
           }
           detail.append(list);
         }
-        const previous = document.querySelector("#calendar-heatmap [aria-pressed=true]");
-        if (previous) previous.setAttribute("aria-pressed", "false");
-        const selected = document.querySelector('#calendar-heatmap [data-date="' + date + '"]');
-        if (selected) selected.setAttribute("aria-pressed", "true");
+        const previous = document.querySelector("#calendar-months [aria-pressed=true]");
+        if (previous) {
+          previous.setAttribute("aria-pressed", "false");
+          previous.tabIndex = -1;
+        }
+        const selected = document.querySelector('#calendar-months [data-date="' + date + '"]');
+        if (selected) {
+          selected.setAttribute("aria-pressed", "true");
+          selected.tabIndex = 0;
+          if (moveFocus) selected.focus();
+        }
         dateField.value = date;
         filterPractice();
       }
 
       function renderHeatmap(selectedDate) {
-        document.querySelector("#calendar-year").textContent = String(calendarYear);
-        const grid = document.querySelector("#calendar-heatmap");
+        document.querySelector("#calendar-year").textContent = calendarAllTime
+          ? "全部时段"
+          : String(calendarYear);
+        document.querySelector("#calendar-all-time").setAttribute("aria-pressed", String(calendarAllTime));
+        const grid = document.querySelector("#calendar-months");
         grid.replaceChildren();
-        const months = document.querySelector("#calendar-months");
-        months.replaceChildren();
-        const start = new Date(calendarYear, 0, 1);
-        const leapYear = new Date(calendarYear, 1, 29).getMonth() === 1;
-        const days = leapYear ? 366 : 365;
-        const weekdayOffset = (start.getDay() + 6) % 7;
+        const activeDate = selectedDate ||
+          (calendarYear === Number(currentDate.slice(0, 4)) ? currentDate : calendarYear + "-01-01");
         let activeDays = 0;
         let questionTotal = 0;
         let minutesTotal = 0;
         let submissionTotal = 0;
-        for (let day = 0; day < days; day += 1) {
-          const date = new Date(calendarYear, 0, day + 1);
-          const key = dateKey(calendarYear, date.getMonth(), date.getDate());
-          const record = calendarEntries[key];
-          const cell = document.createElement("button");
-          cell.type = "button";
-          cell.className = "calendar-heat-day";
-          cell.style.gridColumn = String(Math.floor((weekdayOffset + day) / 7) + 1);
-          cell.style.gridRow = String((weekdayOffset + day) % 7 + 1);
-          cell.dataset.date = key;
-          cell.dataset.level = record ? String(Math.min(4, record.questions)) : "0";
-          cell.setAttribute("aria-pressed", "false");
-          cell.title = record
-            ? key + " · " + record.questions + " 道题 · " + record.minutes + " 分钟 · " + record.submissions + " 次 submission"
-            : key + " · 休息日";
-          cell.setAttribute("aria-label", cell.title);
-          cell.addEventListener("click", () => showCalendarDate(key));
-          grid.append(cell);
-          if (record) {
+        const firstYear = calendarAllTime ? Number(firstDate.slice(0, 4)) : calendarYear;
+        const lastYear = calendarAllTime ? Number(currentDate.slice(0, 4)) : calendarYear;
+        for (const [key, record] of Object.entries(calendarEntries)) {
+          const inRange = calendarAllTime
+            ? key >= firstDate && key <= currentDate
+            : Number(key.slice(0, 4)) === calendarYear;
+          if (inRange) {
             activeDays += 1;
             questionTotal += record.questions;
             minutesTotal += record.minutes;
             submissionTotal += record.submissions;
           }
         }
-        document.querySelector("#calendar-year-summary").textContent =
-          activeDays + " 天打卡 · " + questionTotal + " 道题 · " + minutesTotal + " 分钟 · " + submissionTotal + " 次 submission";
-        for (let month = 0; month < 12; month += 1) {
-          const dayOfYear = Math.floor((new Date(calendarYear, month, 1) - start) / 86400000);
-          const column = Math.floor((weekdayOffset + dayOfYear) / 7) + 1;
-          const label = document.createElement("span");
-          label.textContent = new Date(calendarYear, month, 1).toLocaleDateString("zh-CN", { month: "short" });
-          label.style.gridColumn = String(column);
-          months.append(label);
+        document.querySelector("#calendar-active-days").textContent = activeDays;
+        document.querySelector("#calendar-question-total").textContent = questionTotal;
+        document.querySelector("#calendar-minute-total").textContent = minutesTotal;
+        document.querySelector("#calendar-submission-total").textContent = submissionTotal;
+        for (let year = firstYear; year <= lastYear; year += 1) {
+          const firstMonth = calendarAllTime && year === firstYear ? Number(firstDate.slice(5, 7)) - 1 : 0;
+          const lastMonth = calendarAllTime && year === lastYear ? Number(currentDate.slice(5, 7)) - 1 : 11;
+          for (let month = firstMonth; month <= lastMonth; month += 1) {
+            const monthCard = document.createElement("section");
+            monthCard.className = "calendar-month";
+            const monthHeading = document.createElement("div");
+            monthHeading.className = "calendar-month-heading";
+            const title = document.createElement("h3");
+            title.textContent = calendarAllTime ? year + "年 " + (month + 1) + "月" : (month + 1) + "月";
+            const monthDays = new Date(year, month + 1, 0).getDate();
+            let monthActiveDays = 0;
+            let monthQuestions = 0;
+            for (let day = 1; day <= monthDays; day += 1) {
+              const record = calendarEntries[dateKey(year, month, day)];
+              if (record) {
+                monthActiveDays += 1;
+                monthQuestions += record.questions;
+              }
+            }
+            const monthSummary = document.createElement("span");
+            monthSummary.textContent = monthActiveDays + " 天 · " + monthQuestions + " 题";
+            monthHeading.append(title, monthSummary);
+
+            const weekdays = document.createElement("div");
+            weekdays.className = "calendar-week-labels";
+            weekdays.setAttribute("aria-hidden", "true");
+            for (const label of ["一", "二", "三", "四", "五", "六", "日"]) {
+              const weekday = document.createElement("span");
+              weekday.textContent = label;
+              weekdays.append(weekday);
+            }
+            const monthGrid = document.createElement("div");
+            monthGrid.className = "calendar-month-grid";
+            monthGrid.setAttribute("role", "group");
+            monthGrid.setAttribute("aria-label", year + "年" + (month + 1) + "月");
+            const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+            for (let blank = 0; blank < offset; blank += 1) {
+              const emptyDay = document.createElement("span");
+              emptyDay.className = "calendar-day-empty";
+              emptyDay.setAttribute("aria-hidden", "true");
+              emptyDay.textContent = String(new Date(year, month, 1 - offset + blank).getDate());
+              monthGrid.append(emptyDay);
+            }
+            for (let day = 1; day <= monthDays; day += 1) {
+              const key = dateKey(year, month, day);
+              const record = calendarEntries[key];
+              const cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "calendar-month-day";
+              cell.textContent = String(day);
+              cell.dataset.date = key;
+              cell.dataset.level = record ? String(Math.min(4, record.questions)) : "0";
+              cell.setAttribute("aria-pressed", String(key === activeDate));
+              cell.setAttribute("aria-label", record
+                ? key + " · " + record.questions + " 道题 · " + record.minutes + " 分钟 · " + record.submissions + " 次 submission"
+                : key + " · 休息日");
+              cell.title = cell.getAttribute("aria-label");
+              cell.tabIndex = key === activeDate ? 0 : -1;
+              cell.addEventListener("click", () => showCalendarDate(key));
+              cell.addEventListener("keydown", event => {
+                const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+                let nextDate;
+                if (movement) {
+                  nextDate = new Date(year, month, day + movement);
+                } else if (event.key === "Home") {
+                  nextDate = new Date(year, month, 1);
+                } else if (event.key === "End") {
+                  nextDate = new Date(year, month, monthDays);
+                } else {
+                  return;
+                }
+                event.preventDefault();
+                const nextKey = dateKey(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
+                showCalendarDate(nextKey, true);
+              });
+              monthGrid.append(cell);
+            }
+            for (let blank = offset + monthDays; blank < 42; blank += 1) {
+              const emptyDay = document.createElement("span");
+              emptyDay.className = "calendar-day-empty";
+              emptyDay.setAttribute("aria-hidden", "true");
+              emptyDay.textContent = String(blank - (offset + monthDays) + 1);
+              monthGrid.append(emptyDay);
+            }
+            monthCard.append(monthHeading, weekdays, monthGrid);
+            grid.append(monthCard);
+          }
         }
-        showCalendarDate(
-          selectedDate ||
-          (calendarYear === Number(currentDate.slice(0, 4)) ? currentDate : calendarYear + "-01-01"),
-        );
+        showCalendarDate(activeDate);
       }
 
       document.querySelector("#calendar-year-prev").addEventListener("click", () => {
+        calendarAllTime = false;
         calendarYear -= 1;
         renderHeatmap();
       });
       document.querySelector("#calendar-year-next").addEventListener("click", () => {
+        calendarAllTime = false;
         calendarYear += 1;
         renderHeatmap();
+      });
+      document.querySelector("#calendar-all-time").addEventListener("click", () => {
+        calendarAllTime = !calendarAllTime;
+        renderHeatmap(calendarAllTime ? currentDate : undefined);
       });
       renderHeatmap();
 
