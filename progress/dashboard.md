@@ -1,21 +1,21 @@
 # 练习手记
 
-更新于 2026-12-24。
+更新于 2026-12-25。
 
 - 已解 5 题 · Easy / Medium / Hard　3 / 2 / 0
 - 独立解出率 60% · 平均首稿用时 4 分 · 面试准备度 32/100
-- 到期复习　#1 Two Sum · Easy、#217 Contains Duplicate · Easy、#125 Valid Palindrome · Easy、#167 Two Sum II - Input Array Is Sorted · Medium
+- 到期复习　目前没有到期题目
 - 已练方向首稿最低　双指针（58）、数组与哈希（66）
 
 ## 最近七天
 
-- 2026-12-18　3 次成功提交 · 0 次失败尝试
 - 2026-12-19　0 次成功提交 · 0 次失败尝试
 - 2026-12-20　0 次成功提交 · 0 次失败尝试
 - 2026-12-21　1 次成功提交 · 6 次失败尝试
 - 2026-12-22　3 次成功提交 · 0 次失败尝试
 - 2026-12-23　2 次成功提交 · 0 次失败尝试
 - 2026-12-24　1 次成功提交 · 0 次失败尝试
+- 2026-12-25　0 次成功提交 · 0 次失败尝试
 
 ## 方向覆盖
 
@@ -35,10 +35,10 @@
 
 ## 复习日历
 
-- 2026-12-17 · #1 Two Sum · Easy
-- 2026-12-21 · #217 Contains Duplicate · Easy
-- 2026-12-23 · #125 Valid Palindrome · Easy
-- 2026-12-24 · #167 Two Sum II - Input Array Is Sorted · Medium
-- 2026-12-27 · #49 Group Anagrams · Medium
+- 2026-12-30 · #1 Two Sum · Easy
+- 2027-01-05 · #125 Valid Palindrome · Easy
+- 2027-01-06 · #167 Two Sum II - Input Array Is Sorted · Medium
+- 2027-01-17 · #217 Contains Duplicate · Easy
+- 2027-01-23 · #49 Group Anagrams · Medium
 
 [成长档案](growth.md) · [互动面板](index.html)

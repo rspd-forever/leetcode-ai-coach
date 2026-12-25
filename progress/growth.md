@@ -1,5 +1,11 @@
 # 成长档案
 
+## 2026-12-25 · #643 Maximum Average Subarray I · Easy · r01
+
+日常练习 · 0 次提交 · [作答](../practice/0643-maximum-average-subarray-i/r01/work.py)
+
+尚未提交。
+
 ## 2026-12-24 · #49 Group Anagrams · Medium · r01
 
 日常练习 · 1 次提交 · [作答](../practice/0049-group-anagrams/r01/work.py)
@@ -10,9 +16,9 @@
 
 ### a01 → v01 · 2026-12-24
 
-思路系列 s01 · 初始思路 · 5 分钟 · 提交成功 · 6/6 通过 · 独立首稿 · 0 次提示
+思路系列 s01 · 排序字符串作键 / Sorted String Key · 5 分钟 · 提交成功 · 6/6 通过 · 独立首稿 · 0 次提示
 
-[代码快照](../practice/0049-group-anagrams/r01/attempts/s01/a01/solution.py) · [原始思路](../practice/0049-group-anagrams/r01/attempts/s01/a01/approach.md) · [测试与评审](../practice/0049-group-anagrams/r01/report.md#a01)
+[代码快照](../practice/0049-group-anagrams/r01/attempts/s01-sorted-string-key/a01/solution.py) · [原始思路](../practice/0049-group-anagrams/r01/attempts/s01-sorted-string-key/a01/approach.md) · [测试与评审](../practice/0049-group-anagrams/r01/report.md#a01)
 
 答案 100/100 · 面试 86/100 · 复习基准 86/100
 
