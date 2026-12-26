@@ -6,6 +6,19 @@
 
 公开的 GitHub Pages 面板位于 [rspd-forever.github.io/leetcode-ai-coach](https://rspd-forever.github.io/leetcode-ai-coach/)。GitHub Actions 从 `practice` 生成 Tracker，只部署一个 `index.html`。题目记录保留在对应的 `practice/` 目录。Tracker 结构与分支同步规则见 [Dashboard 与 GitHub Pages](docs/dashboard.md)。
 
+## 复制自己的计划
+
+先读[训练指南与方法来源](docs/learning-plan.md)。可以在独立目录从零开始，或在自己的 `practice` 分支训练。示例中的题单、天数和时长均可替换。下面的命令在已初始化的练习目录运行。
+
+```sh
+python -m coach plan --name "算法基础" --weekly 4 --minutes 30 --problems 1 217 49 125 167 643 3
+python -m coach today
+python -m coach start 1 --scaffold
+python -m coach brief 1
+```
+
+默认计划覆盖整个题库。只想恢复全库时运行 `python -m coach plan --focus 0 --problems`。个人计划保存在 `practice/plan.json`，不改公共题库。面板首屏展示主练、周目标、首稿表现和一个行动建议。展开「复盘与迁移」，先口述，再读评审。
+
 ## 开始第一天
 
 在这个目录打开 Codex 或 Claude Code，说 **「开始今天的练习」**。教练读取历史和复习日期、建立工作文件，然后请你先讲思路。首日从数组和哈希开始，后续方向随实际表现调整。可用中文或英文对话。
@@ -37,9 +50,9 @@ python -m coach today
 
 `main` 维护通用功能和空白模板。功能 PR 从 `main` 开始。合入后按 [做题分支规则](AGENTS.md#做题分支) 同步到 `practice` 并重建面板。
 
-1. 运行 `python -m coach start 1`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
-2. 保存文件后告诉教练「提交 Two Sum，用时累计 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --minutes 18` 保存快照，随后告诉教练「测试和评审 `r01/a01`」。
-3. 每份快照先获得尝试编号 `a01`、`a02` 等，代码、思路和提交元数据保存在 `attempts/<series-dir>/aNN/`。系列目录名只使用 ASCII 英文 slug；没有英文名称时使用 `sNN`。中英文全称只显示在 README 和 report 中。同一种解题方法的多次提交会留在同一个思路系列文件夹里；只有核心方法改变时才运行 `python -m coach series 125 "双指针"` 开启新系列。需要整理旧提交时，可用 `--from a03` 指定新系列从哪次尝试开始。修改边界、修 bug 或优化同一方法不必开新系列。`work.py` 顶部显示最近一次尝试及其成功版本号（如果有）。用 `--date` 记录其他日期时只保存日期。同日重复提交完全相同的代码和思路会返回原尝试。
+1. 运行 `python -m coach start 1 --scaffold`，打开显示的 `work.py`。同一轮用 `r01` 编号，隔天可以打开同一个文件继续写。
+2. 保存文件后告诉教练「提交 Two Sum，这次用时 18 分钟，思路是……」。也可以直接运行 `python -m coach submit 1 --spent 18` 保存快照，随后告诉教练「测试和评审 `r01/a01`」。
+3. 每份快照先获得尝试编号 `a01`、`a02` 等，代码、思路和提交元数据保存在 `attempts/<series-dir>/aNN/`。首稿按实际方法运行 `python -m coach series 1 "双重循环 / Nested Loops" --from a01` 补名。目录名带英文方法名。中英文全称只显示在 README 和 report 中。同一种解题方法的多次提交会留在同一个思路系列文件夹里；只有核心方法改变时才运行 `python -m coach series 125 "双指针 / Two Pointers"` 开启新系列。需要整理旧提交时，可用 `--from a03` 指定新系列从哪次尝试开始。修改边界、修 bug 或优化同一方法不必开新系列。`work.py` 顶部显示最近一次尝试及其成功版本号（如果有）。用 `--date` 记录其他日期时只保存日期。同日重复提交完全相同的代码和思路会返回原尝试。
 4. 完成本轮评审后，另一天想从空白独立重做时，运行 `python -m coach start 1 --redo`，开启 `r02`。要评审旧轮时可以用 `--session r01`。
 
 保存快照时状态为待测试。首次全部测试通过的尝试获得 `v01`，之后通过的不同尝试依次获得 `v02`、`v03`。失败、错误和跳过都保存在原尝试的 `test-results.json` 中。重跑会追加结果，已获得的版本号保留。测试和评审命令可用尝试编号，也可用已经获得的成功版本号。
@@ -52,7 +65,7 @@ python -m coach today
 |你讲思路，在 work.py 写代码|把解释保存在 approach.md。中断时保留工作文件，下次继续。|
 |“给我一个提示”|每次给一级提示并记录。|
 |“submit，用时 18 分钟；思路是……”|原样保存快照，按题目设计并运行测试，更新题目 README 和本轮成绩单，给出五项评分、复杂度推导、点评和改进方向；不主动给 hint。|
-|“我改好了，累计 24 分钟”|保存下一次尝试，展示首稿与修改稿的具体差异。|
+|“我改好了，这次 6 分钟”|自动累加到 24 分钟。只有明确说累计才用 `--minutes`。展示首稿与修改稿的具体差异。|
 |“比较一下其他解法”|用已核实的 Doocs / 灵茶精选链接讨论取舍；可按需对照 C++、Java 和 Go。|
 |“我最近的薄弱点是什么？”|结合失误、辅助依赖和跨日首稿，给出有记录可查的判断。|
 |“给我一场 45 分钟模拟面试”|选题、限时独立实现、测试和口头追问，并以 mock 模式记录。|
@@ -60,6 +73,8 @@ python -m coach today
 AI 面试与评审由当前官方 Codex / Claude Code 会话完成。CLI 负责选题、记录和生成报告，离线可用。查看外部题目和题解需要联网。无需配置模型 API Key。
 
 ## 调度与评分
+
+已通过后再要提示会进入优化状态。保存新版本或用 `python -m coach finish ID` 明确收尾，历史分数保留。新版评审使用 `coaching` 记录成立条件、反例、迁移和追问。正确性按每级 10 分计入答案。表达和自测按证据等级映射到面试分。同轮改稿独立性至多 10 分。新旧评分的差异见[教练手册](docs/coaching.md#报告评分)。
 
 首批 59 道题、11 个方向。先从数组与哈希、双指针、滑动窗口和二分进入，再覆盖栈与队列、链表、树、图、堆、回溯和动态规划。基础轮按方向推进，后续轮次偏重 Quant Dev 常见的窗口、搜索和 Top-K。已练方向得分较低时插入针对性训练；基础较强时优先选 Medium，在同方向已有多题高分时加入 Hard。第一轮完成后，到期复习才进入每日推荐，并可与新题搭配。
 
@@ -72,11 +87,11 @@ AI 面试与评审由当前官方 Codex / Claude Code 会话完成。CLI 负责�
 
 ```sh
 python -m coach today
-python -m coach start 1
+python -m coach start 1 --scaffold
 python -m coach hint 1 '给过的提示'
 python -m coach consult 1 '自己查阅的资料'
-python -m coach submit 1 --minutes 18
-python -m coach series 1 "双指针" --from a03
+python -m coach submit 1 --spent 18
+python -m coach series 1 "哈希表 / Hash Table" --from a03
 python -m coach test 1 a01
 python -m coach refs 1
 python -m coach review 1 a01 /path/to/feedback.json
