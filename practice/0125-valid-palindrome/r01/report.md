@@ -76,9 +76,9 @@
 
 </details>
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 60/100 · 2026-12-22
+### 📊 复习基准 · 60/100 · 2026-12-22
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -180,9 +180,9 @@
 
 </details>
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 60/100 · 2026-12-22
+### 📊 复习基准 · 60/100 · 2026-12-22
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -283,9 +283,9 @@
 
 </details>
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 61/100 · 2026-12-22
+### 📊 复习基准 · 61/100 · 2026-12-22
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -390,9 +390,9 @@
 > - **❌ 失败**　punctuation only — AssertionError: assert 'error: IndexError: string index out of range' is True
 > - **❌ 失败**　limit filtered empty — AssertionError: assert 'error: IndexError: string index out of range' is True
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 47/100 · 2026-12-21
+### 📊 复习基准 · 47/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -501,9 +501,9 @@
 > - **❌ 失败**　repeated letter — AssertionError: assert 'error: IndexError: string index out of range' is True
 > - **❌ 失败**　limit filtered empty — AssertionError: assert 'error: IndexError: string index out of range' is True
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 32/100 · 2026-12-21
+### 📊 复习基准 · 32/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -621,9 +621,9 @@
 > - **❌ 失败**　limit palindrome — assert "error: TypeError: unsupported operand type(s) for &amp;: 'list' and 'bool'" is True
 > - **❌ 失败**　limit uppercase mis… — assert "error: TypeError: unsupported operand type(s) for &amp;: 'list' and 'bool'" is False
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 8/100 · 2026-12-21
+### 📊 复习基准 · 8/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -738,9 +738,9 @@
 > - **❌ 失败**　limit palindrome — AssertionError: assert 'timeout' is True
 > - **❌ 失败**　limit uppercase mis… — AssertionError: assert 'timeout' is False
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 12/100 · 2026-12-21
+### 📊 复习基准 · 12/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -857,9 +857,9 @@
 > - **❌ 失败**　limit palindrome — AssertionError: assert 'timeout' is True
 > - **❌ 失败**　limit uppercase mis… — AssertionError: assert 'error: IndexError: string index out of range' is False
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 12/100 · 2026-12-21
+### 📊 复习基准 · 12/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -963,9 +963,9 @@
 
 </details>
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 62/100 · 2026-12-21
+### 📊 复习基准 · 62/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
@@ -1074,9 +1074,9 @@
 > - **❌ 失败**　mixed case palindro… — assert False is True
 > - **❌ 失败**　limit uppercase mis… — assert True is False
 
-<details><summary>原评分 · 用于复习安排</summary>
+<details><summary>复习基准 · 用于安排间隔</summary>
 
-### 📊 原评分 · 42/100 · 2026-12-21
+### 📊 复习基准 · 42/100 · 2026-12-21
 
 |正确性|效率|Python|沟通|测试|
 |:---:|:---:|:---:|:---:|:---:|
