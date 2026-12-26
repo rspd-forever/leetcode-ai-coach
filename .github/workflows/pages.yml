@@ -39,17 +39,21 @@ jobs:
           python-version: "3.12"
       - uses: actions/configure-pages@v5
       - name: Prepare static dashboard
+        env:
+          TZ: ${{ vars.COACH_TIMEZONE || 'America/New_York' }}
         run: |
           mkdir -p _site
           python -m coach report
           python - <<'PY'
+          import os
           from pathlib import Path
 
+          repo = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"]
           dashboard = Path("progress/index.html")
           html = dashboard.read_text("utf-8")
           html = html.replace(
               'href="../practice/',
-              'href="https://github.com/rspd-forever/leetcode-ai-coach/blob/practice/practice/',
+              f'href="{repo}/blob/practice/practice/',
           )
           html = html.replace(
               '<p class="detail-link"><a href="growth.md">查看详细记录</a></p>',

@@ -17,7 +17,36 @@ INTERVIEW = {
 }
 
 
-def report_scores(rubric, attempt, source_lines=()):
+COACHING = {
+    "invariant": "为什么成立",
+    "boundary": "什么条件下会失效",
+    "transfer": "换一道题怎么判断",
+    "question": "面试追问",
+}
+
+
+def validate_coaching(feedback, attempt):
+    """Version 2 reviews bind correctness and interview evidence to the same scale."""
+    notes = feedback["coaching"]
+    if not isinstance(notes, dict) or set(notes) != set(COACHING) or any(
+        not isinstance(value, str) or not value.strip() for value in notes.values()
+    ):
+        raise ValueError("coaching 需要 invariant、boundary、transfer、question 四项分析")
+    if attempt["status"] == "pending":
+        raise ValueError("请先完成该快照的测试，再保存新版评审")
+    scores = feedback["scores"]
+    if attempt["status"] != "successful" and scores["correctness"] == 4:
+        raise ValueError("测试未全部通过时不能给正确性满分")
+    rubric = feedback["rubric"]
+    if any(d["category"] == "correctness" for d in rubric["deductions"]):
+        raise ValueError("新版按正确性等级自动计分，请在 mistake 说明原因，不再重复扣分")
+    for key in ("communication", "testing"):
+        limit = INTERVIEW[key][1]
+        if rubric[key]["points"] != (scores[key] * limit + 2) // 4:
+            raise ValueError(f"{key} 分值与等级不一致，请按等级 × 满分 ÷ 4 四舍五入")
+
+
+def report_scores(rubric, attempt, source_lines=(), *, levels=None):
     if not isinstance(rubric, dict) or set(rubric) != {"deductions", *INTERVIEW}:
         raise ValueError("rubric 需要 deductions、communication、testing、timing")
     deductions = rubric["deductions"]
@@ -49,8 +78,16 @@ def report_scores(rubric, attempt, source_lines=()):
             continue
         applied.append(item)
         points[key] -= loss
+    if levels is not None and levels["correctness"] < 4:
+        points["correctness"] = levels["correctness"] * 10
+        applied.append({
+            "category": "correctness", "points": 40 - points["correctness"],
+            "reason": f'正确性 {levels["correctness"]}/4，详见问题与反例',
+        })
     solution = sum(points.values())
     independence = 0 if attempt["consulted"] else (20, 16, 10, 5)[min(attempt["hints"], 3)]
+    if levels is not None and attempt["name"] != "a01":
+        independence = min(independence, 10)
     interview = solution / 2 + independence
     for key, (label, limit) in INTERVIEW.items():
         item = rubric[key]

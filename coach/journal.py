@@ -11,7 +11,8 @@ from stat import S_IMODE
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .catalog import CATALOG, url
-from .scoring import DRAFT_COMMENT, report_scores
+from .scaffolds import scaffold
+from .scoring import DRAFT_COMMENT, report_scores, validate_coaching
 
 WEIGHTS = {"correctness": 40, "efficiency": 20, "python": 15, "communication": 15, "testing": 10}
 TEXT_FIELDS = (
@@ -359,7 +360,7 @@ def start_series(folder, title, start_at=None):
     return item
 
 
-def begin(folder, pid, day, mode):
+def begin(folder, pid, day, mode, *, scaffolded=False):
     if not (folder / "start.json").exists():
         folder.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=folder.parent, prefix=".coach-tmp-") as staging:
@@ -368,8 +369,12 @@ def begin(folder, pid, day, mode):
             write(staged / "work.py", DRAFT_COMMENT + "\n")
             write(staged / "approach.md", "")
             staged.rename(folder)
+    draft = folder / "work.py"
+    if scaffolded and draft.is_file() and not draft.is_symlink() and scaffold(pid):
+        if draft.read_bytes().strip() in (b"", DRAFT_COMMENT.encode()):
+            write(draft, scaffold(pid))
     update_card(folder)
-    return folder / "work.py"
+    return draft
 
 
 def load_session(folder, through=None):
@@ -427,11 +432,23 @@ def load_session(folder, through=None):
             if "rubric" in v["review"]:
                 snapshot = attempt_folder / "solution.py"
                 lines = snapshot.read_text("utf-8-sig", errors="replace").splitlines() if snapshot.is_file() else []
-                v["review"]["report_scores"] = report_scores(v["review"]["rubric"], v, lines)
+                v["review"]["report_scores"] = report_scores(
+                    v["review"]["rubric"], v, lines,
+                    levels=v["review"]["scores"] if "coaching" in v["review"] else None,
+                )
             v["review"]["solved"] = (
                 v["status"] == "successful" and v["review"]["scores"]["correctness"] == 4
             )
         versions.append(v)
+    # A hint after the most recent submission leaves an open optimization task.
+    hint_count = sum(event["kind"] == "hint" for event in assistance(folder))
+    closed = folder / "follow-up.json"
+    resolved = read(closed) if closed.exists() else {}
+    session["follow_up"] = bool(
+        versions and versions[-1]["review"] and versions[-1]["review"]["solved"]
+        and hint_count > versions[-1]["hints"]
+        and resolved != {"attempt": versions[-1]["name"], "hints": hint_count}
+    )
     session.update(
         versions=versions, folder=folder, series=series_data["series"],
         active_series=series_data["active"],
@@ -776,6 +793,8 @@ def submit(folder, minutes, day, *, submitted_at=None):
         for line in code.removeprefix(BOM_UTF8).splitlines()
     ):
         raise ValueError("请先在 work.py 留下自己的尝试")
+    if code.strip() == scaffold(read(folder / "start.json")["problem"]).encode().strip():
+        raise ValueError("当前仍为空白框架，请先留下自己的尝试")
     notes_path = folder / "approach.md"
     notes = notes_path.read_bytes() if notes_path.exists() else b""
     session = load_session(folder)
@@ -880,7 +899,14 @@ def assess(folder, version, feedback, day):
     if "rubric" in feedback:
         report_scores(feedback["rubric"], target)
         review["rubric"] = feedback["rubric"]
+    if "coaching" in feedback:
+        if "rubric" not in feedback:
+            raise ValueError("新版评审需要 rubric")
+        validate_coaching(feedback, target)
+        review["coaching"] = feedback["coaching"]
     if saved := target["review"]:
+        if "coaching" in review and "coaching" not in saved:
+            raise ValueError("历史评审保留原评分版本，请在新尝试使用新版评审")
         if any(saved[k] != v for k, v in review.items() if k in saved):
             raise ValueError("该版本已复盘，历史记录已保留")
         if "rubric" in review and "rubric" not in saved:

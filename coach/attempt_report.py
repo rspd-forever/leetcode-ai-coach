@@ -5,7 +5,7 @@ from html import escape
 from urllib.parse import quote
 
 from .catalog import CATALOG
-from .scoring import INTERVIEW, SOLUTION, score_label
+from .scoring import COACHING, INTERVIEW, SOLUTION, score_label
 
 OUTCOMES = {"passed": "✅ 通过", "failed": "❌ 失败", "error": "❗ 错误", "skipped": "跳过"}
 SCORES = {
@@ -129,6 +129,8 @@ def _score_panel(attempt):
             lines.append(f'|{link}|{label}|{_cell(item["reason"])}|**−{item["points"]}**|')
         lines.append("")
     help_used = "查阅参考" if attempt["consulted"] else f'{attempt["hints"]} 次提示'
+    if "coaching" in review and attempt["name"] != "a01":
+        help_used += " · 同轮改稿，独立性最高 10 分"
     lines.extend([
         f'<details><summary>🟣 面试分怎么算 · {rating["raw"]:g} 分（四舍五入为 {rating["interview"]} 分）</summary>', "",
         "|维度|得分|依据|", "|---|---:|---|",
@@ -148,7 +150,7 @@ def _review(review):
     colors = ("🔴", "🔴", "🟠", "🔵", "🟢")
     scores = [review["scores"][key] for key in SCORES]
     lines = [
-        f'### 📊 原评分 · {review["score"]}/100 · {review["day"]}', "",
+        f'### 📊 复习基准 · {review["score"]}/100 · {review["day"]}', "",
         "|" + "|".join(SCORES.values()) + "|",
         "|:---:" * len(SCORES) + "|",
         "|" + "|".join(f"{colors[score]} **{score}/4**" for score in scores) + "|", "",
@@ -156,12 +158,16 @@ def _review(review):
     if review["quality"] != review["score"]:
         lines.extend([f'辅助扣分前的质量分为 {review["quality"]}/100。', ""])
     if "report_scores" in review:
-        lines = ["<details><summary>原评分 · 用于复习安排</summary>", "", *lines, "</details>", ""]
+        lines = ["<details><summary>复习基准 · 用于安排间隔</summary>", "", *lines, "</details>", ""]
     lines.extend([
         "#### 代码点评", "",
         f'**🟢 做得好的地方**　{escape(review["strength"], quote=False)}', "",
         f'**🟠 问题与反例**　{escape(review["mistake"], quote=False)}', "",
         *_callout("TIP", "下一步", review["next_change"]),
+        *[
+            f'**{label}**　{escape(review["coaching"][key], quote=False)}\n'
+            for key, label in COACHING.items() if "coaching" in review
+        ],
         "#### 复杂度与取舍", "",
         f'**时间复杂度**　{escape(review["time_complexity"], quote=False)}', "",
         f'**空间复杂度**　{escape(review["space_complexity"], quote=False)}', "",
