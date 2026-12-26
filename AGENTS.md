@@ -22,6 +22,15 @@
 
 Python 源码中的注释和 docstring 使用英文。界面文案、对话和学习记录可使用中文。
 
+## 个人训练计划
+
+上文目录 `attempts/ATTEMPT/` 代表实际路径 `attempts/sNN-method/aNN/`。命令参数 ATTEMPT 仍填 `aNN`。
+
+- 用 `python -m coach plan` 配置个人题单、顺序、每周练习天数、时长或固定主练。详见[训练指南](docs/learning-plan.md)。默认全库首轮优先。
+- 开题加 `--scaffold`，运行 `python -m coach brief ID` 后选一项训练目标。已通过后仍在优化的题优先续做，明确收尾才执行 `finish ID`。已有草稿和历史保持原样。
+- 学习者报的是本次新增分钟数，直接用 `submit ID --spent N`。只有明确报告累计值才使用 `--minutes`。不重复询问已给出的数据。
+- 新评审按手册同时填写 rubric 和 coaching，分开看独立首稿、同轮修正、同模块新题和跨日保持。提示按本轮实际卡点逐级给出。单纯格式问题不扣分。
+
 ## Git 提交
 
 - 完成一项可独立说明的改动并通过相关验证后，可以自行做本地提交。一个提交只解决一件事；按文件或 hunk 暂存本任务的改动，提交前检查 `git diff --cached`。学习者的草稿和其他任务的改动留在原处。

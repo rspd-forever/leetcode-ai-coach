@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from statistics import mean
 
 from .catalog import CATALOG, TOPICS
+from .plan import Plan, plan_progress
 
 INTERVALS = (14, 30, 60, 120, 240, 365)
 
@@ -57,71 +58,63 @@ def due_ids(profiles, day):
     )
 
 
-def recommend(sessions, day):
+def recommend(sessions, day, plan=None):
+    """Rank actual pending work before new problems. A custom list sets its own order."""
+    plan = plan or Plan()
+    sessions = [s for s in sessions if s["problem"] in plan.ids]
     profiles = summarize(sessions)
-    today = day.isoformat()
     latest = {s["problem"]: s for s in sessions}
-    todays = [
-        s for s in latest.values()
-        if s["day"] == today or any(v.get("submitted_on") == today for v in s["versions"])
-    ]
+    picks = []
 
-    def priority(session):
-        versions = session["versions"]
-        return bool(versions and versions[-1]["review"])
+    def add(pid, reason):
+        if pid and pid not in {p for p, _ in picks} and len(picks) < 2:
+            picks.append((pid, reason))
 
-    picks = [
-        (s["problem"], "今日已评审" if priority(s) else "今日进行中")
-        for s in sorted(todays, key=priority)[:2]
-    ]
-
-    def in_display_order():
-        return sorted(picks, key=lambda pick: pick[1] == "今日已评审")[:2]
-
-    used = {s["problem"] for s in todays}
-    for pid, s in latest.items():
-        if len(picks) >= 2:
-            return in_display_order()
-        if pid not in used and (not s["versions"] or not s["versions"][-1]["review"]):
-            picks.append((pid, "继续上次练习"))
-            used.add(pid)
-    first_round_solved = {
-        session["problem"]
-        for session in sessions
-        if session["folder"].name == "r01"
-        and any(v["review"] and v["review"]["solved"] for v in session["versions"])
-    }
-    first_round_complete = len(first_round_solved) >= len(CATALOG)
-    due = [pid for pid in due_ids(profiles, day) if pid not in used] if first_round_complete else []
-    if due and len(picks) < 2:
-        picks.append((due[0], "到期复习 · 从空白重做"))
-        used.add(due[0])
+    add(plan.focus, "指定主练")
+    for pid, session in latest.items():
+        pending = next((v for v in session["versions"] if not v["review"]), None)
+        if pending:
+            add(pid, f'继续 {pending["name"]} · ' + {
+                "successful": "待评审", "failed": "待修正与评审", "pending": "待测试",
+            }[pending["status"]])
+    for pid, session in reversed(latest.items()):
+        if session.get("follow_up"):
+            add(pid, "提示后继续优化")
+        elif reviewed(session) and not reviewed(session)[-1]["review"]["solved"]:
+            add(pid, "按评审修正")
+    for pid, session in reversed(latest.items()):
+        if not session["versions"]:
+            add(pid, "今日进行中" if session["day"] == day.isoformat() else "继续上次练习")
+    if plan_progress(plan, profiles) == len(plan.ids):
+        for pid in due_ids(profiles, day):
+            add(pid, "到期复习 · 从空白重做")
+        return picks
+    if plan.problems:
+        for pid in plan.ids:
+            if pid not in latest:
+                add(pid, "按自选题单顺序")
+        return picks
 
     stats = topic_stats(profiles)
-    unseen = [p for i, p in CATALOG.items() if i not in latest and i not in used]
-    weak = [t for t in TOPICS if stats[t]["count"] and stats[t]["score"] < 70]
-    # Visit foundations in order, then revisit each topic for deeper coverage.
-    for threshold in (2, 4, 99):
-        if len(picks) >= 2:
-            break
-        # After the foundation pass, emphasize streaming, selection and search for quant dev.
-        target_topics = ["滑动窗口", "二分查找", "堆与优先队列"] if threshold > 2 else []
-        for topic in dict.fromkeys(weak + target_topics + list(TOPICS)):
+    weak = [t for t in TOPICS if stats[t]["count"] >= 2 and stats[t]["score"] < 70]
+    for threshold in (2, 4, len(CATALOG)):
+        targets = ["滑动窗口", "二分查找", "堆与优先队列"] if threshold > 2 else []
+        for topic in dict.fromkeys(weak + targets + list(TOPICS)):
+            if len(picks) >= 2:
+                return picks
             st = stats[topic]
             if st["count"] >= threshold:
                 continue
-            options = [p for p in unseen if p["topic"] == topic]
-            if not options:
-                continue
+            options = [p for i, p in CATALOG.items() if i not in latest and p["topic"] == topic]
             level = "Easy" if st["score"] is None or st["score"] < 70 else "Medium"
-            if st["count"] >= 3 and st["score"] is not None and st["score"] >= 85:
+            if st["count"] >= 3 and st["score"] >= 85:
                 level = "Hard"
             options.sort(key=lambda p: (p["difficulty"] != level, p["difficulty"] == "Hard"))
-            picks.append((options[0]["id"], "薄弱方向专项" if topic in weak else "按学习路线探索"))
-            return in_display_order()
-    if due[1:] and len(picks) < 2:
-        picks.append((due[1], "到期复习 · 从空白重做"))
-    return in_display_order()
+            for problem in options:
+                if problem["id"] not in {pid for pid, _ in picks}:
+                    add(problem["id"], "薄弱方向专项" if topic in weak else "按学习路线探索")
+                    break
+    return picks
 
 
 def readiness(profiles):
