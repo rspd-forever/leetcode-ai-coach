@@ -1,1 +1,3 @@
-# Write your approach and Python implementation here.
+class Solution:
+    def findMaxAverage(self, nums: list[int], k: int) -> float:
+        pass
