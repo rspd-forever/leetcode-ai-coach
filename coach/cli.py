@@ -7,8 +7,10 @@ from tempfile import mkdtemp
 from . import journal
 from .benchmark import run as run_benchmark
 from .catalog import CATALOG, url
+from .insights import brief
+from .plan import configure, load_plan, plan_progress, week_days
 from .reports import render
-from .scheduler import recommend
+from .scheduler import recommend, summarize
 from .scoring import score_label
 from .testing import run as run_tests
 
@@ -24,10 +26,17 @@ def parser():
         cmd = actions.add_parser(name)
         if name in ("today", "report"):
             cmd.add_argument("--all-branches", action="store_true", help="汇总本地做题分支")
-    for name in ("start", "hint", "consult", "submit", "test", "benchmark", "refs", "review", "series"):
+    plan = actions.add_parser("plan", help="配置训练目标，默认覆盖全题库")
+    plan.add_argument("--name", help="计划名")
+    plan.add_argument("--weekly", type=int, help="每周提交天数 1–7")
+    plan.add_argument("--minutes", type=int, help="建议每次练习分钟数")
+    plan.add_argument("--problems", type=int, nargs="*", help="按顺序指定题号，留空恢复全库")
+    plan.add_argument("--focus", type=int, help="固定主练题号，0 解除")
+    for name in ("start", "brief", "finish", "hint", "consult", "submit", "test", "benchmark", "refs", "review", "series"):
         cmd = actions.add_parser(name)
         cmd.add_argument("problem", type=int)
         if name == "start":
+            cmd.add_argument("--scaffold", action="store_true", help="为空白草稿生成 Python 接口")
             cmd.add_argument("--mock", action="store_true", help="标记为模拟面试")
             cmd.add_argument("--redo", action="store_true", help="从空白开始下一轮独立重做")
         else:
@@ -38,7 +47,9 @@ def parser():
             cmd.add_argument("name", help="新解题思路的简短名称")
             cmd.add_argument("--from", dest="start_at", help="从已有尝试开始分组，如 a03")
         if name == "submit":
-            cmd.add_argument("--minutes", required=True, type=int, help="本轮累计用时")
+            duration = cmd.add_mutually_exclusive_group(required=True)
+            duration.add_argument("--spent", type=int, help="本次新增用时（分钟）")
+            duration.add_argument("--minutes", type=int, help="本轮累计用时（兼容旧记录）")
         if name == "test":
             cmd.add_argument("version", help="尝试编号（如 a01）或已通过的版本编号（如 v01）")
         if name == "benchmark":
@@ -50,8 +61,15 @@ def parser():
     return p
 
 
-def show_today(sessions, day):
-    for pid, reason in recommend(sessions, day):
+def show_today(sessions, day, root):
+    plan = load_plan(root)
+    solved = plan_progress(plan, summarize(sessions))
+    print(f"{plan.name} · {solved}/{len(plan.ids)} 题 · 本周提交 "
+          f"{sum(week_days(sessions, plan, day))}/{plan.weekly} 天 · 每次 {plan.minutes} 分钟")
+    picks = recommend(sessions, day, plan)
+    if not picks:
+        print("本计划已完成，暂无到期复习。")
+    for pid, reason in picks:
         p = CATALOG[pid]
         print(f"#{pid} {p['title']} · {p['difficulty']} · {reason}\n{p['constraints']}\n{url(p)}")
 
@@ -63,7 +81,7 @@ def all_branches(root, day, action):
     try:
         collect(root, destination)
         if action == "today":
-            show_today(journal.history(destination, day), day)
+            show_today(journal.history(destination, day), day, destination)
         else:
             for session in journal.history(destination, day):
                 folder = session["folder"]
@@ -91,9 +109,13 @@ def execute(a):
         if getattr(a, "all_branches", False):
             all_branches(root, day, a.action)
             return 0
+        plan = load_plan(root)
         sessions = journal.history(root, day)
         if a.action == "today":
-            show_today(sessions, day)
+            show_today(sessions, day, root)
+        elif a.action == "plan":
+            configure(root, a)
+            show_today(sessions, day, root)
         elif a.action == "migrate":
             for old, new in journal.migrate(root):
                 print(f"{old.relative_to(root)} → {new.relative_to(root)}")
@@ -123,10 +145,24 @@ def execute(a):
                     and journal.read(folder / "start.json")["mode"] != "mock"
                 ):
                     raise ValueError("该题已有普通练习，请另选一题进行模拟")
-                print(journal.begin(folder, pid, day, "mock" if a.mock else "practice"))
+                print(journal.begin(
+                    folder, pid, day, "mock" if a.mock else "practice", scaffolded=a.scaffold,
+                ))
                 print(CATALOG[pid]["constraints"], url(CATALOG[pid]), sep="\n")
             else:
                 folder = journal.current_session(sessions, pid, a.session)
+                if a.action == "brief":
+                    brief(sessions, plan, pid, journal.load_session(folder, day.isoformat()))
+                    return 0
+                if a.action == "finish":
+                    session = journal.load_session(folder)
+                    if not session["follow_up"]:
+                        raise ValueError("当前轮没有待收尾的提示后优化")
+                    hints = sum(e["kind"] == "hint" for e in journal.assistance(folder))
+                    journal.write(folder / "follow-up.json", {
+                        "attempt": session["versions"][-1]["name"], "hints": hints,
+                    })
+                    print(f"#{pid} 本次优化已收尾，保留提交与提示记录")
                 if a.action in ("hint", "consult"):
                     journal.assist(folder, a.message, reveal=a.action == "consult")
                 if a.action == "series":
@@ -134,7 +170,13 @@ def execute(a):
                     print(f'{item["id"]} · {item["title"]} · 从 {item["starts_at"]} 开始')
                 if a.action == "submit":
                     submitted_at = datetime.now().astimezone()
-                    print(journal.submit(folder, a.minutes, day, submitted_at=submitted_at))
+                    minutes = a.minutes
+                    if a.spent is not None:
+                        if a.spent <= 0:
+                            raise ValueError("本次用时应为正整数分钟")
+                        previous = journal.load_session(folder)["versions"]
+                        minutes = (previous[-1]["minutes"] if previous else 0) + a.spent
+                    print(journal.submit(folder, minutes, day, submitted_at=submitted_at))
                 if a.action == "test":
                     journal.migrate_attempts(folder)
                     visible_versions = journal.load_session(folder, day.isoformat())["versions"]
