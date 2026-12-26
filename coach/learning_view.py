@@ -52,8 +52,7 @@ def plan_view(plan, sessions, day, profiles, picks, problems):
       <div class="week-heading"><span>本周有提交</span><b>{sum(days)} / {plan.weekly} 天</b></div>
       <div class="week-marks">{marks}</div>
       <details><summary>本次训练 · {plan.minutes} 分钟</summary><ol>{stages}</ol>{focus}</details>
-      {list_view}
-    </aside>"""
+{list_view}</aside>"""
 
 
 def coaching_view(sessions, root, plan, profiles):
@@ -117,6 +116,8 @@ def coaching_view(sessions, root, plan, profiles):
 def review_view(sessions, root):
     latest = {}
     for session in sessions:
+        if not session["versions"]:
+            latest.pop(session["problem"], None)
         for v in session["versions"]:
             if v["review"]:
                 latest[session["problem"]] = session, v

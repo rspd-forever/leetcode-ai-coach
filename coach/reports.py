@@ -577,7 +577,7 @@ def roadmap_view(sessions, root, profiles, day, stats, plan=None, picks=None):
         '<details class="panel dashboard-detail" id="roadmap" data-scope-total="'
         f'{total}" data-solved="{solved}">'
         f'<summary><h2>完整题库与路线图</h2><span>{solved}/{total} 已解 · '
-        f'{started} 已开始 · {due} 题{"待复习" if first_round_complete else "首轮后复习"}</span></summary>'
+        f'{started} 已开始 · {str(due) + " 题待复习" if first_round_complete else "首轮后复习"}</span></summary>'
         '<p class="muted">搜索题号或中英文题名，按模块、难度、状态筛选。'
         '“已解”需本地测试全通过并完成评审，不代表 LeetCode 在线 AC。</p>'
         '<div class="roadmap-filters">'
@@ -1023,9 +1023,13 @@ def render(root: Path, day):
         if len(picks) > 1:
             optional_id, optional_reason = picks[1]
             optional_problem = progress["problems"][optional_id]
+            optional_href = (
+                url(CATALOG[optional_id]) if optional_reason.startswith("到期复习")
+                else optional_problem["href"]
+            )
             optional = (
                 '<details class="optional-pick"><summary>可选下一题</summary>'
-                f'<a href="{escape(optional_problem["href"], quote=True)}">'
+                f'<a href="{escape(optional_href, quote=True)}">'
                 f'{escape(problem_label(optional_id))}</a>'
                 f'<span class="muted">{escape(optional_reason)} · '
                 f'{escape(optional_problem["topic"])}</span></details>'
@@ -1043,15 +1047,15 @@ def render(root: Path, day):
         today = '<p class="empty">计划已完成，暂无到期复习。可以展开复盘与迁移，选一道题口述。</p>'
     accepted = accepted_attempts_view(sessions, root, progress["problems"])
     due_items = "".join(
-        f'<li><a href="{escape(progress["problems"][pid]["href"], quote=True)}">'
+        f'<li><a href="{escape(url(CATALOG[pid]), quote=True)}">'
         f'{escape(problem_label(pid))}</a><span class="muted">'
-        f'到期日 {escape(progress["problems"][pid]["due_label"])}</span></li>'
+        f'到期日 {profiles[pid]["due"].isoformat()}</span></li>'
         for pid in due[:3]
     )
     more_due = "".join(
-        f'<li><a href="{escape(progress["problems"][pid]["href"], quote=True)}">'
+        f'<li><a href="{escape(url(CATALOG[pid]), quote=True)}">'
         f'{escape(problem_label(pid))}</a><span class="muted">'
-        f'到期日 {escape(progress["problems"][pid]["due_label"])}</span></li>'
+        f'到期日 {profiles[pid]["due"].isoformat()}</span></li>'
         for pid in due[3:]
     )
     due_section = (
