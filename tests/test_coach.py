@@ -954,6 +954,10 @@ def test_problem_history_includes_drafts_and_redos(tmp_path):
     assert "2 轮 · 1 种解法 · 3 次提交 · 28 分钟" in history
     assert "1 轮 · 0 种解法 · 0 次提交 · 0 分钟" in history
     assert "尚未提交" in history
+    assert 'id="accepted"' in history
+    calendar = page.split('id="calendar"', 1)[1].split("</section>", 1)[0]
+    assert 'id="activity"' in calendar and 'id="log"' in calendar
+    assert page.index('id="history"') < page.index('id="coach"')
     assert history.index('id="history-217"') < history.index('id="history-49"')
     assert 'data-number="217" data-start="2026-01-05"' in history
     assert "Contains Duplicate 存在重复元素" in history
