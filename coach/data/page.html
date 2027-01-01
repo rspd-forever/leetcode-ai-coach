@@ -249,6 +249,14 @@
       .history-attempt > summary { padding-inline: .65rem; font-variant-numeric: tabular-nums; }
       .history-attempt > summary span { display: inline-block; margin-left: 1rem; color: var(--ink-muted); }
       .history-attempt > summary:hover, .history-attempt[open] > summary { background: #f3f7f5; }
+      .history-attempt > summary:has(.attempt-best) {
+        background: #fff9e9; box-shadow: inset 3px 0 #ca880d;
+      }
+      .history-attempt > summary:has(.attempt-best):hover { background: #fff2ce; }
+      .attempt-best {
+        display: inline-block; margin-left: 1rem; border-radius: .4rem; padding: .15rem .5rem;
+        background: #ffebac; color: #754400; font-size: .8rem; font-weight: 700;
+      }
       .attempt-body { padding: .8rem 1rem; border-left: 3px solid var(--accent); line-height: 1.7; }
       .attempt-body summary { padding: .6rem 0; font-weight: 650; }
       .attempt-body ol { margin: 0; padding-left: 1.5rem; }

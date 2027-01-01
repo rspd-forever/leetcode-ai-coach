@@ -207,9 +207,27 @@ def history_cases(run):
     )
 
 
-def history_attempt(attempt, folder, root, anchor, spent):
+def best_attempt_labels(attempts):
+    rated = {
+        a["name"]: a["review"]["report_scores"]
+        for a in attempts
+        if a["status"] == "successful" and (a["review"] or {}).get("report_scores")
+    }
+    if not rated:
+        return {}
+    labels = {name: [] for name in rated}
+    for key, label in (("solution", "答案最高"), ("interview", "面试最高")):
+        best = max(scores[key] for scores in rated.values())
+        winners = [name for name, scores in rated.items() if scores[key] == best]
+        for name in winners:
+            labels[name].append(("并列" if len(winners) > 1 else "") + label)
+    return {name: " · ".join(items) for name, items in labels.items() if items}
+
+
+def history_attempt(attempt, folder, root, anchor, spent, highlight):
     review = attempt["review"]
     run = attempt["latest_run"]
+    badge = f'<mark class="attempt-best">★ {highlight}</mark>' if highlight else ""
     directory = folder / attempt["directory"]
     links = [f'<a href="{practice_url(directory / "solution.py")}">代码快照</a>']
     if (root / directory / "approach.md").is_file():
@@ -225,7 +243,7 @@ def history_attempt(attempt, folder, root, anchor, spent):
         f'<summary><strong>{escape(attempt_label(attempt))}</strong> · '
         f'{escape(attempt.get("submitted_on") or "日期未记录")} · 本次 {spent} 分钟'
         f'<span>{escape(status)}</span>'
-        f'<span>{escape(score_label(review)) if review else "待评审"}</span></summary>'
+        f'<span>{escape(score_label(review)) if review else "待评审"}</span>{badge}</summary>'
         f'<div class="attempt-body"><div>本轮累计 {attempt["minutes"]} 分钟 · '
         f'提示 {attempt["hints"]} 次 · {"已查阅参考" if attempt["consulted"] else "未查阅参考"}</div>'
         f'<div>{" · ".join(links)}</div>{history_cases(run)}{history_feedback(review)}</div>'
@@ -265,7 +283,11 @@ def history_round(session, root):
             f'{escape(method["id"] or "旧记录")} · {escape(method["title"])}'
             f' · {len(attempts)} 次尝试 · {duration} 分钟</summary>'
         )
-        parts.extend(history_attempt(a, folder, root, anchor, spent[a["name"]]) for a in attempts)
+        highlights = best_attempt_labels(attempts)
+        parts.extend(
+            history_attempt(a, folder, root, anchor, spent[a["name"]], highlights.get(a["name"]))
+            for a in attempts
+        )
         parts.append("</details>")
     parts.append("</details>")
     return "".join(parts), elapsed
@@ -321,7 +343,7 @@ def problem_history_view(sessions, root):
         '<button type="button" id="history-clear">清空搜索</button></div>'
         '<details class="history-help"><summary>统计说明</summary>'
         '练习顺序按首次开题日期，同日按题号排列。同名解法跨轮合并计数。'
-        '状态取最近一次提交，分数取最近一次评审，满分 100。</details>'
+        '状态取最近一次提交，分数取最近一次评审，满分 100。星标分别标出同轮同解法中已通过测试的最高答案分和面试分，仅比较有双项评分的提交。</details>'
         '<div id="history-list">' + "".join(rows) + "</div>"
     )
 

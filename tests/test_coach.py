@@ -11,7 +11,7 @@ import pytest
 from coach import journal
 from coach.catalog import CATALOG, TOPICS
 from coach.cli import main
-from coach.reports import performance_view
+from coach.reports import best_attempt_labels, performance_view
 from coach.scheduler import due_ids, readiness, recommend, summarize
 from examples.session import exercise
 
@@ -972,3 +972,21 @@ def test_problem_history_includes_drafts_and_redos(tmp_path):
     assert 'id="history-order"' in history and 'id="history-search"' in history
     problem = history.split('id="history-217"', 1)[1]
     assert problem.index("r02") < problem.index("r01")
+
+
+def test_best_attempt_labels():
+    def attempt(name, solution, interview, status="successful"):
+        scores = {"solution": solution, "interview": interview}
+        return {"name": name, "status": status, "review": {"report_scores": scores}}
+
+    attempts = [
+        attempt("a01", 98, 85), attempt("a02", 98, 80), attempt("a03", 95, 92),
+        attempt("a04", 100, 100, "failed"), attempt("a05", 100, 100, "pending"),
+        {"name": "a06", "status": "successful", "review": None},
+        {"name": "a07", "status": "successful", "review": {"score": 100}},
+    ]
+    assert best_attempt_labels(attempts) == {
+        "a01": "并列答案最高", "a02": "并列答案最高", "a03": "面试最高",
+    }
+    assert best_attempt_labels(attempts[:1]) == {"a01": "答案最高 · 面试最高"}
+    assert best_attempt_labels(attempts[3:]) == {}
