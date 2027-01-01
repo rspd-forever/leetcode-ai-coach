@@ -209,6 +209,52 @@
       tbody tr:last-child td { border-bottom: 0; }
       .roadmap-table { min-width: 66rem; }
       .tracker-table { min-width: 78rem; }
+      .dashboard-header time { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+      .dashboard-header h1 { font-size: 1.65rem; }
+      .nav-brand small { font-size: .75rem; color: var(--ink-muted); }
+      .metric-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+      .metric { border: 0; background: #f3f7f5; padding: .7rem 1rem; }
+      .metric strong { margin: .1rem 0; color: #113d32; }
+      .metric:first-child { background: #e3f5ec; }
+      .queue summary, .history-help summary { color: var(--accent); font-size: .85rem; cursor: pointer; padding: .7rem 0; }
+      .queue, .history-help { margin-top: .3rem; }
+      .history-help { font-size: .87rem; color: var(--ink-muted); }
+      .history-help[open] { padding-bottom: .75rem; }
+      .nested-panel { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: .8rem; }
+      .nested-panel h2 { font-size: 1rem; }
+      .history-controls { grid-template-columns: 2fr minmax(13rem, 1fr) auto; }
+      .history-item small { display: block; color: var(--ink-muted); font-weight: 500; margin-top: .2rem; }
+      #history-count { color: var(--accent); font-weight: 650; }
+      .history-item { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+      .history-item summary { cursor: pointer; color: var(--accent); padding: .75rem 0; }
+      .history-item > summary { display: grid; grid-template-columns: minmax(0,1fr) minmax(16rem,.94fr) 5rem 11rem auto; gap: .6rem; align-items: center; }
+      .history-item > summary::-webkit-details-marker { display: none; }
+      .history-item > summary::after { content: "＋"; }
+      .history-item[open] > summary::after { content: "−"; }
+      .history-item > summary span { font-size: .86rem; font-variant-numeric: tabular-nums; }
+      .history-item > summary > span:first-of-type { color: var(--ink-muted); }
+      .history-item > summary:hover, .history-item[open] > summary { background: #f4f9f6; }
+      .history-item > summary > strong { color: #17352d; }
+      .history-item > summary .history-status { justify-self: start; font-size: .8rem; padding: .25rem .5rem; border-radius: .45rem; background: var(--warning-soft); color: var(--warning); }
+      .history-item > summary .history-status.successful { background: var(--accent-soft); color: var(--accent); }
+      .history-item > summary .history-status.failed { background: #fff1ee; color: var(--danger); }
+      .history-scores { display: flex; flex-wrap: wrap; gap: .8rem; color: var(--ink-muted); }
+      .history-scores b { font-size: 1.05rem; color: #2152a0; }
+      .history-scores span + span b { color: #7142a3; }
+      .history-item h3 { margin: 1rem 0 .2rem; }
+      .history-item h4 { margin: .8rem 0 0; background: var(--accent-soft); padding: .6rem; }
+      .history-attempt { display: grid; gap: .3rem; padding: .7rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
+      .history-attempt strong { color: var(--accent); }
+      @media (max-width: 72rem) {
+        .history-item > summary { grid-template-columns: 1fr auto; gap: .2rem; }
+        .history-item > summary > span { grid-column: 1; }
+        .history-item > summary .history-status { grid-area: 3 / 2; justify-self: end; }
+        .history-item > summary > span:first-of-type { grid-column: 1 / -1; }
+        .history-item > summary::after { justify-self: end; }
+        .history-controls.roadmap-filters { grid-template-columns: minmax(0,1fr) auto; }
+        .history-controls > div:first-child { grid-column: 1 / -1; }
+        .history-item > summary::after { grid-area: 1 / 2; }
+      }
       .accepted-table { width: 100%; min-width: 118rem; table-layout: fixed; }
       .accepted-table th:nth-child(1) { width: 12rem; }
       .accepted-table th:nth-child(2) { width: 11rem; }
@@ -256,7 +302,7 @@
       .calendar-year-controls { display: flex; align-items: center; gap: .6rem; }
       .calendar-year-controls button { width: 2.5rem; min-height: 2.5rem; padding: 0; border-color: var(--line); font-size: 1.35rem; }
       .calendar-year-controls h3 { min-width: 4rem; text-align: center; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-      #calendar-all-time { min-height: 2.5rem; white-space: nowrap; }
+      #calendar-all-time { width: auto; padding: .35rem .65rem; font-size: .9rem; min-height: 2.75rem; white-space: nowrap; }
       #calendar-all-time[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
       .calendar-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.1rem 0 1.35rem; }
       .calendar-stat { display: flex; align-items: baseline; gap: .5rem; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f7faf7; }
@@ -396,7 +442,9 @@
         .section-nav .nav-group-label { display: none; }
         .nav-brand { display: none; }
         .section-nav a { flex: 0 0 auto; min-height: 2.75rem; padding-inline: .5rem; }
-        .calendar-heading { align-items: start; }
+        .calendar-heading { align-items: start; flex-direction: column; }
+        .calendar-year-controls { flex-wrap: wrap; }
+        #history .section-heading { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .25rem; }
         .mastery-grid { grid-template-columns: minmax(0, 1fr); }
         .mastery-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .calendar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
@@ -433,6 +481,46 @@
       $body
     </main>
     <script>
+      const historyList = document.querySelector("#history-list");
+      if (historyList) {
+        const rows = [...historyList.children];
+        const search = document.querySelector("#history-search");
+        const order = document.querySelector("#history-order");
+        const count = document.querySelector("#history-count");
+        function sortHistory() {
+          const mode = order.value;
+          rows.sort((a, b) => {
+            const number = Number(a.dataset.number) - Number(b.dataset.number);
+            if (mode === "number") return number;
+            if (mode === "reverse") return -number;
+            const date = a.dataset.start.localeCompare(b.dataset.start);
+            return (mode === "last" ? -date : date) || number;
+          });
+          historyList.append(...rows);
+        }
+        function searchHistory() {
+          const query = search.value.trim().toLowerCase().replace(/^#\s*/, "");
+          let visible = 0;
+          for (const row of rows) {
+            const match = !query || Number(query) === Number(row.dataset.number)
+              || row.dataset.keywords.toLowerCase().includes(query);
+            row.hidden = !match;
+            if (match) visible++;
+          }
+          count.textContent = visible ? "显示 " + visible + " / " + rows.length + " 题"
+            : "没有匹配的题目，请更换关键词或清空搜索。";
+        }
+        order.addEventListener("change", sortHistory);
+        search.addEventListener("input", searchHistory);
+        document.querySelector("#history-clear").addEventListener("click", () => {
+          search.value = "";
+          searchHistory();
+          search.focus();
+        });
+        sortHistory();
+        searchHistory();
+      }
+
       const scopeSearch = document.querySelector("#scope-search");
       const topicFilter = document.querySelector("#topic-filter");
       const difficultyFilter = document.querySelector("#difficulty-filter");
@@ -565,6 +653,12 @@
           if (target instanceof HTMLDetailsElement) target.open = true;
         });
       });
+      function openLinkedDetails() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+      }
+      window.addEventListener("hashchange", openLinkedDetails);
+      openLinkedDetails();
       const navLinks = [...document.querySelectorAll(".section-nav a")];
       const navTargets = navLinks
         .map(link => document.querySelector(link.getAttribute("href")))

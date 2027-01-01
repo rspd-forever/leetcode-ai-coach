@@ -11,6 +11,7 @@ from .journal import (
     SUBMISSION_LABELS,
     assistance,
     attempt_label,
+    group_attempts,
     series_label,
     test_summary,
     write,
@@ -142,6 +143,125 @@ def journal_view(sessions, root, profiles):
     if not sessions:
         growth.extend(["暂无练习记录。", ""])
     return "".join(entries), "\n".join(growth).rstrip() + "\n"
+
+
+def history_attempt(attempt, folder, has_report):
+    review = attempt["review"]
+    run = attempt["latest_run"]
+    tests = f'{test_summary(attempt)} · {run["day"]}' if run else "—"
+    code = practice_url(folder / attempt["directory"] / "solution.py")
+    links = f'<a href="{code}">代码</a>'
+    if has_report and (run or review):
+        report = practice_url(folder / "report.md", "#" + attempt["name"])
+        links += f' · <a href="{escape(report)}">测试与评审</a>'
+    complexity = ""
+    if review:
+        complexity = (
+            f'<div><b>时间复杂度</b> {escape(review["time_complexity"])}</div>'
+            f'<div><b>额外空间</b> {escape(review["space_complexity"])}</div>'
+        )
+    return (
+        '<div class="history-attempt">'
+        f'<div><strong>{escape(attempt_label(attempt))}</strong> · '
+        f'{escape(attempt.get("submitted_on") or "日期未记录")} · '
+        f'本轮累计 {attempt["minutes"]} 分钟 · {links}</div>'
+        f'<div>{SUBMISSION_LABELS[attempt["status"]]} · {escape(tests)}</div>'
+        f'<strong>{escape(score_label(review)) if review else "待评审"}</strong>'
+        f'{complexity}</div>'
+    )
+
+
+def history_round(session, root):
+    folder = session["folder"].relative_to(root)
+    methods = group_attempts(session["versions"])
+    durations = {}
+    elapsed = 0
+    for attempt in session["versions"]:
+        sid = attempt.get("series_id")
+        cumulative = max(elapsed, attempt["minutes"] or 0)
+        durations[sid] = durations.get(sid, 0) + cumulative - elapsed
+        elapsed = cumulative
+
+    links = [
+        f'<a href="{practice_url(folder / name)}">{label}</a>'
+        for name, label in (("work.py", "作答"), ("approach.md", "思路"), ("notes.md", "笔记"))
+        if (session["folder"] / name).is_file()
+    ]
+    has_report = (session["folder"] / "report.md").is_file()
+    parts = [
+        f'<h3>{escape(folder.name)} · {session["day"]} · {elapsed} 分钟</h3>',
+        " · ".join(links),
+    ]
+    if not methods:
+        parts.append('<p class="muted">已开题，尚未提交。</p>')
+    for method in methods:
+        sid = method["id"]
+        attempts = method["attempts"]
+        parts.append(
+            f'<h4>{escape(sid or "旧记录")} · {escape(method["title"])}'
+            f' · {len(attempts)} 次尝试 · {durations[sid]} 分钟</h4>'
+        )
+        parts.append(history_attempt(attempts[0], folder, has_report))
+        if len(attempts) > 1:
+            parts.append(f'<details><summary>此前 {len(attempts) - 1} 次尝试</summary>')
+            parts.extend(history_attempt(a, folder, has_report) for a in attempts[1:])
+            parts.append("</details>")
+    return "".join(parts), elapsed
+
+
+def problem_history_view(sessions, root):
+    groups = {}
+    for session in sessions:
+        groups.setdefault(session["problem"], []).append(session)
+    if not groups:
+        return '<p class="muted">开题后，这里会显示每道题的练习记录。</p>'
+
+    rows = []
+    for pid, rounds in sorted(groups.items(), key=lambda item: (item[1][0]["day"], item[0])):
+        problem = CATALOG[pid]
+        started = rounds[0]["day"]
+        topic = escape(problem["topic"])
+        keywords = escape(" ".join((problem["title"], problem["title_zh"], problem["topic"])))
+        attempts = [a for session in rounds for a in session["versions"]]
+        titles = {a["series_title"].strip().casefold() for a in attempts}
+        latest = rounds[-1]["versions"]
+        status = SUBMISSION_LABELS[latest[-1]["status"]] if latest else "未提交"
+        review = next((a["review"] for a in reversed(attempts) if a["review"]), None)
+        rating = escape(score_label(review)) if review else "暂无评分"
+        if review and (scores := review.get("report_scores")):
+            rating = (
+                f'<span>答案 <b>{scores["solution"]}</b></span>'
+                f'<span>面试 <b>{scores["interview"]}</b></span>'
+            )
+        state = latest[-1]["status"] if latest else "draft"
+        rendered = [history_round(session, root) for session in reversed(rounds)]
+        minutes = sum(duration for _, duration in rendered)
+        rows.append(
+            f'<details class="history-item" id="history-{pid}" data-number="{pid}" '
+            f'data-start="{started}" data-keywords="{keywords}"><summary>'
+            f'<strong>{escape(problem_label(pid))}'
+            f'<small>{topic} · 首练 {started}</small></strong>'
+            f'<span>{len(rounds)} 轮 · {len(titles)} 种解法 · {len(attempts)} 次提交 · {minutes} 分钟</span>'
+            f'<span class="history-status {state}">{status}</span>'
+            f'<span class="history-scores">{rating}</span></summary>'
+            f'<a href="{escape(url(CATALOG[pid]))}">LeetCode 原题 ↗</a>'
+            + "".join(body for body, _ in rendered) + "</details>"
+        )
+    return (
+        '<div class="roadmap-filters history-controls">'
+        '<div class="filter-field"><label for="history-search">搜索题目</label>'
+        '<input id="history-search" type="search" placeholder="题号、中英文题名或算法类型"></div>'
+        '<div class="filter-field"><label for="history-order">排序</label>'
+        '<select id="history-order"><option value="first">练习顺序 · 最早优先</option>'
+        '<option value="last">练习顺序 · 最新优先</option>'
+        '<option value="number">题号 · 从小到大</option>'
+        '<option value="reverse">题号 · 从大到小</option></select></div>'
+        '<button type="button" id="history-clear">清空搜索</button></div>'
+        '<details class="history-help"><summary>统计说明</summary>'
+        '练习顺序按首次开题日期，同日按题号排列。同名解法跨轮合并计数。'
+        '状态取最近一次提交，分数取最近一次评审，满分 100。</details>'
+        '<div id="history-list">' + "".join(rows) + "</div>"
+    )
 
 
 def accepted_attempts_view(sessions, root, problem_data=None):
@@ -561,16 +681,13 @@ def roadmap_view(sessions, root, profiles, day, stats, plan=None, picks=None):
     summary = (
         '<div class="metric-grid">'
         f'<article class="metric"><h3>全库已解</h3><strong>{first_round_solved}/{total}</strong>'
-        f'<progress value="{first_round_solved}" max="{total}" aria-label="第一轮完成 {first_round_solved}/{total}"></progress>'
-        '<span>本地测试全通过并完成评审</span></article>'
+        f'<span>未开始 {total - started} 题</span></article>'
         f'<article class="metric"><h3>当前在做</h3><strong>{in_progress}</strong>'
-        f'<span>共有 {started} 题已开始</span></article>'
-        f'<article class="metric"><h3>{"待复习" if first_round_complete else "首轮后复习"}</h3><strong>{due}</strong>'
-        f'<span>{"按复习间隔到期" if first_round_complete else "计划完成后再安排"}</span></article>'
-        f'<article class="metric"><h3>评审记录</h3><strong>{len(reviewed_attempts)}</strong>'
-        '<span>用于查看答题质量与掌握证据</span></article>'
-        f'<article class="metric"><h3>累计记录用时</h3><strong>{total_minutes} 分钟</strong>'
-        '<span>每个练习回合只计最后累计用时</span></article>'
+        f'<span>已开始 {started} 题</span></article>'
+        f'<article class="metric"><h3>累计提交</h3><strong>{len(all_attempts)}</strong>'
+        f'<span>已评审 {len(reviewed_attempts)} 次</span></article>'
+        f'<article class="metric"><h3>累计用时</h3><strong>{total_minutes} 分钟</strong>'
+        f'<span>共 {len(sessions)} 轮练习</span></article>'
         "</div>"
     )
     roadmap = (
@@ -606,17 +723,15 @@ def roadmap_view(sessions, root, profiles, day, stats, plan=None, picks=None):
         + "</div></details>"
     )
     mastery = (
-        '<section class="panel" id="mastery"><div class="section-heading">'
-        '<div><h2>Topic 题目树</h2><p class="muted">'
-        'Topic 按第一轮顺序排列；题目显示模块内顺序、首次练习日期、状态和下一步。</p></div>'
-        '<span class="evidence-key">绿色完成 · 琥珀当前 · 蓝色已开始 · 灰色待开始</span></div>'
+        '<details class="panel dashboard-detail" id="mastery">'
+        '<summary><h2>模块掌握</h2><span>按模块查看题目与下一步</span></summary>'
         '<div class="mastery-legend"><span class="legend-solved">已解</span>'
         '<span class="legend-active">进行中</span><span class="legend-next">下一步</span>'
         '<span class="legend-todo">待做</span></div>'
         '<div class="mastery-route" role="tablist" aria-label="首轮 Topic 顺序">'
         + "".join(topic_route)
         + '</div>'
-        '<div class="mastery-grid">' + "".join(mastery_cards) + "</div></section>"
+        '<div class="mastery-grid">' + "".join(mastery_cards) + "</div></details>"
     )
     state_counts = {
         state: sum(
@@ -897,7 +1012,7 @@ def activity_view(dates, totals, failed_totals):
     )
 
 
-def calendar_view(sessions, day):
+def calendar_view(sessions, day, extra=""):
     dates = {}
 
     def daily(day, pid):
@@ -935,7 +1050,7 @@ def calendar_view(sessions, day):
     first_date = min(dates, default=day.isoformat())
     return f"""<section class="panel" id="calendar" data-current-date="{day.isoformat()}" data-first-date="{first_date}">
   <div class="calendar-heading">
-    <div><h2>Calendar · 每日打卡</h2><p class="muted">按天汇总练习题数、记录用时和 submissions</p></div>
+    <div><h2>练习日历</h2><p class="muted">选择日期查看题目、用时和提交记录</p></div>
     <div class="calendar-year-controls" aria-label="选择年份">
       <button type="button" id="calendar-year-prev" aria-label="上一年">‹</button>
       <h3 id="calendar-year" aria-live="polite"></h3>
@@ -960,6 +1075,7 @@ def calendar_view(sessions, day):
     <div id="calendar-months" class="calendar-months" aria-label="全年月历"></div>
   </div>
   <div id="calendar-day-detail" class="calendar-day-detail" aria-live="polite"></div>
+  {extra}
   <script id="calendar-data" type="application/json">{payload}</script>
 </section>"""
 
@@ -1071,53 +1187,70 @@ def render(root: Path, day):
         else '<p class="empty">目前没有到期复习。</p>'
     )
     performance = performance_view(sessions, root, progress["problems"])
-    calendar = calendar_view(sessions, day)
     accepted_count = sum(
         attempt["status"] == "successful"
         for session in sessions
         for attempt in session["versions"]
     )
+    accepted_panel = f"""<details class="dashboard-detail nested-panel" id="accepted">
+  <summary><h2>对比已通过解法</h2><span>{accepted_count} 个通过版本</span></summary>
+  <p class="muted">仅展示最近一次本地回归测试全部通过的快照，不代表 LeetCode 在线判题结果。</p>
+  {accepted}
+</details>"""
+    activity_panel = f"""<details class="dashboard-detail nested-panel" id="activity">
+  <summary><h2>近七天练习节奏</h2><span>成功和失败提交按天统计</span></summary>
+  {activity_view(dates, totals, failed_totals)}
+</details>"""
+    log_panel = f"""<details class="dashboard-detail nested-panel" id="log">
+  <summary><h2>每日练习记录</h2><span>{len(sessions)} 个练习回合</span></summary>
+  <div class="calendar-controls" hidden>
+    <label for="practice-date">日期</label>
+    <input id="practice-date" type="date">
+    <button type="button" id="practice-today">今天</button>
+  </div>
+  <p id="practice-empty" class="empty" role="status" hidden>当天没有开题或提交。</p>
+  <ul id="practice-entries" class="entries">{entries}</ul>
+</details>"""
     body = f"""<div class="dashboard-layout">
 <nav class="section-nav" aria-label="Dashboard 快速导航">
   <div class="nav-brand"><span class="nav-mark">LC</span><span>学习面板<small>PROGRESS</small></span></div>
-  <span class="nav-group-label">今日</span><a href="#today">今日安排</a><a href="#coach">教练诊断</a>
-  <a href="#overview">整体进度</a><a href="#recall">复盘与迁移</a>
-  <span class="nav-group-label">练习</span><a href="#calendar">练习日历</a><a href="#roadmap">题库路线图</a>
-  <span class="nav-group-label">复盘</span><a href="#mastery">模块掌握</a><a href="#accepted">已通过解法</a>
-  <a href="#activity">近期节奏</a><a href="#log">每日记录</a>
-  <span class="nav-group-label">参考</span><a href="#performance">表现分析</a><a href="#official-tools">LeetCode 入口</a>
+  <span class="nav-group-label">训练</span>
+  <a href="#today">今日安排</a><a href="#overview">整体进度</a><a href="#history">答题详情</a>
+  <a href="#calendar">练习日历</a><a href="#roadmap">题库路线图</a>
+  <span class="nav-group-label">复盘</span>
+  <a href="#coach">教练诊断</a><a href="#recall">复盘与迁移</a>
+  <a href="#mastery">模块掌握</a><a href="#performance">表现分析</a>
+  <a href="#official-tools">LeetCode 入口</a>
 </nav>
 <div class="dashboard-content">
 <header class="dashboard-header">
-  <div><h1>算法训练手记</h1><p class="muted">{day.isoformat()} · LeetCode AI Coach</p></div>
-  <span class="round-chip">全题库 · {progress["counts"]["first_round_solved"]}/{progress["counts"]["total"]}</span>
+  <h1>算法训练手记</h1>
+  <time datetime="{day.isoformat()}">{day.isoformat()}</time>
 </header>
 <section class="panel" id="today">
   <div class="today-grid">{today}{plan_view(plan, sessions, day, profiles, picks, progress["problems"])}</div>
 </section>
-{coaching_view(sessions, root, plan, profiles)}
-{review_view(sessions, root)}
 <section class="panel" id="overview">
-  <div class="section-heading"><div><h2>整体进度</h2><p class="muted">按题号去重，包含计划外的练习。</p></div></div>
+  <h2>整体进度</h2>
   {progress["summary"]}
-  <h3 class="subheading">本轮练习队列</h3>
+  <details class="queue"><summary>本轮练习队列</summary>
   {progress["workflow"]}
-  <p class="muted">{"已开放计划内的间隔复习。" if complete else f"当前计划还有 {len(plan.ids) - plan_progress(plan, profiles)} 题未解。全部通过后再安排复习。"}</p>
+  <p class="muted">{f"到期复习 {len(due)} 题。" if complete else f"当前计划还有 {len(plan.ids) - plan_progress(plan, profiles)} 题未解。全部通过后再安排复习。"}</p>
+  </details>
 {f'  <h3 class="subheading">到期复习</h3>{due_section}' if due_items else ''}
 </section>
-{progress["mastery"]}
-{calendar}
+<section class="panel" id="history">
+  <div class="section-heading"><h2>答题详情</h2>
+    <span id="history-count" role="status">共 {len({s["problem"] for s in sessions})} 题</span></div>
+  {problem_history_view(sessions, root)}
+  {accepted_panel}
+</section>
+{calendar_view(sessions, day, activity_panel + log_panel)}
 {progress["roadmap"]}
+{coaching_view(sessions, root, plan, profiles)}
+{review_view(sessions, root)}
+{progress["mastery"]}
 {performance}
-<details class="panel dashboard-detail" id="accepted">
-  <summary><h2>已通过解法</h2><span>{accepted_count} 个本地通过快照</span></summary>
-  <p class="muted">仅展示最近一次本地回归测试全部通过的快照，不代表 LeetCode 在线判题结果。</p>
-  {accepted}
-</details>
-<details class="panel dashboard-detail" id="activity">
-  <summary><h2>近七天练习节奏</h2><span>成功和失败提交按天统计</span></summary>
-  {activity_view(dates, totals, failed_totals)}
-</details>
 <details class="panel dashboard-detail" id="official-tools">
   <summary><h2>LeetCode 官方入口</h2><span>在线 AC、提交、题单与竞赛</span></summary>
   <div class="official-links">
@@ -1129,17 +1262,7 @@ def render(root: Path, day):
   </div>
   <p class="muted">在线 AC、排名和竞赛 Rating 由 LeetCode 管理；本面板记录本地练习与教练评审。</p>
 </details>
-<details class="panel dashboard-detail" id="log">
-  <summary><h2>每日练习记录</h2><span>{len(sessions)} 个练习回合</span></summary>
-  <div class="calendar-controls" hidden>
-    <label for="practice-date">日期</label>
-    <input id="practice-date" type="date">
-    <button type="button" id="practice-today">今天</button>
-  </div>
-  <p id="practice-empty" class="empty" role="status" hidden>当天没有开题或提交。</p>
-  <ul id="practice-entries" class="entries">{entries}</ul>
-</details>
-<p class="detail-link">逐题代码、测试和评审入口保留在对应题目目录，并从本页链接进入。</p>
+
 </div></div>"""
     out = root / "progress"
     template = Template((DATA / "page.html").read_text("utf-8"))
