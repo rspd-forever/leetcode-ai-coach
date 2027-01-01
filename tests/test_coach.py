@@ -175,7 +175,13 @@ def test_dashboard_compares_only_latest_successful_attempts_by_approach(tmp_path
 
     assert call(tmp_path, "report") == 0
     page = (tmp_path / "progress/index.html").read_text()
-    section = page.split('<section class="panel" id="accepted">', 1)[1].split("</section>", 1)[0]
+    history = page.split('id="history"', 1)[1].split("</section>", 1)[0]
+    assert "1 轮 · 2 种解法 · 3 次提交 · 9 分钟" in history
+    assert "2 次尝试 · 7 分钟" in history and "1 次尝试 · 2 分钟" in history
+    assert "失败记录" in history and "report.md#a01" in history
+    assert "O(1)" in history and "O(n)" in history
+    assert "此前 1 次尝试" in history and "原评分" in history
+    section = page.split('id="accepted"', 1)[1].split("</details>", 1)[0]
     assert "a01" not in section
     assert "a02 → v01" in section and "a03 → v02" in section
     assert "初始思路" in section and "双指针 / Two Pointers" in section
@@ -936,3 +942,26 @@ def test_bilingual_heading_migration_preserves_personal_notes(tmp_path):
     path.write_text("# My custom heading\n")
     journal._update_problem_index(tmp_path, 217)
     assert path.read_text().startswith("# My custom heading\n")
+
+
+def test_problem_history_includes_drafts_and_redos(tmp_path):
+    page_path = exercise(tmp_path)
+    day = DAY + timedelta(days=1)
+    assert call(tmp_path, "start", 49, day=day) == 0
+    page = page_path.read_text()
+    history = page.split('id="history"', 1)[1].split("</section>", 1)[0]
+    assert 'href="#history"' in page
+    assert "2 轮 · 1 种解法 · 3 次提交 · 28 分钟" in history
+    assert "1 轮 · 0 种解法 · 0 次提交 · 0 分钟" in history
+    assert "尚未提交" in history
+    assert 'id="accepted"' in history
+    calendar = page.split('id="calendar"', 1)[1].split("</section>", 1)[0]
+    assert 'id="activity"' in calendar and 'id="log"' in calendar
+    assert page.index('id="history"') < page.index('id="coach"')
+    assert history.index('id="history-217"') < history.index('id="history-49"')
+    assert 'data-number="217" data-start="2026-01-05"' in history
+    assert "Contains Duplicate 存在重复元素" in history
+    assert f'{CATALOG[217]["topic"]} · 首练 2026-01-05' in history
+    assert 'id="history-order"' in history and 'id="history-search"' in history
+    problem = history.split('id="history-217"', 1)[1]
+    assert problem.index("r02") < problem.index("r01")
