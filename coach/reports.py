@@ -11,6 +11,7 @@ from .journal import (
     SUBMISSION_LABELS,
     assistance,
     attempt_label,
+    group_attempts,
     series_label,
     test_summary,
     write,
@@ -142,6 +143,102 @@ def journal_view(sessions, root, profiles):
     if not sessions:
         growth.extend(["暂无练习记录。", ""])
     return "".join(entries), "\n".join(growth).rstrip() + "\n"
+
+
+def history_attempt(attempt, folder, has_report):
+    review = attempt["review"]
+    run = attempt["latest_run"]
+    tests = f'{test_summary(attempt)} · {run["day"]}' if run else "—"
+    code = practice_url(folder / attempt["directory"] / "solution.py")
+    links = f'<a href="{code}">代码</a>'
+    if has_report and (run or review):
+        report = practice_url(folder / "report.md", "#" + attempt["name"])
+        links += f' · <a href="{escape(report)}">测试与评审</a>'
+    complexity = ""
+    if review:
+        complexity = (
+            f'<div><b>时间复杂度</b> {escape(review["time_complexity"])}</div>'
+            f'<div><b>额外空间</b> {escape(review["space_complexity"])}</div>'
+        )
+    return (
+        '<div class="history-attempt">'
+        f'<div><strong>{escape(attempt_label(attempt))}</strong> · '
+        f'{escape(attempt.get("submitted_on") or "日期未记录")} · '
+        f'本轮累计 {attempt["minutes"]} 分钟 · {links}</div>'
+        f'<div>{SUBMISSION_LABELS[attempt["status"]]} · {escape(tests)}</div>'
+        f'<strong>{escape(score_label(review)) if review else "待评审"}</strong>'
+        f'{complexity}</div>'
+    )
+
+
+def history_round(session, root):
+    folder = session["folder"].relative_to(root)
+    methods = group_attempts(session["versions"])
+    durations = {}
+    elapsed = 0
+    for attempt in session["versions"]:
+        sid = attempt.get("series_id")
+        cumulative = max(elapsed, attempt["minutes"] or 0)
+        durations[sid] = durations.get(sid, 0) + cumulative - elapsed
+        elapsed = cumulative
+
+    links = [
+        f'<a href="{practice_url(folder / name)}">{label}</a>'
+        for name, label in (("work.py", "作答"), ("approach.md", "思路"), ("notes.md", "笔记"))
+        if (session["folder"] / name).is_file()
+    ]
+    has_report = (session["folder"] / "report.md").is_file()
+    parts = [
+        f'<h3>{escape(folder.name)} · {session["day"]} · {elapsed} 分钟</h3>',
+        " · ".join(links),
+    ]
+    if not methods:
+        parts.append('<p class="muted">已开题，尚未提交。</p>')
+    for method in methods:
+        sid = method["id"]
+        attempts = method["attempts"]
+        parts.append(
+            f'<h4>{escape(sid or "旧记录")} · {escape(method["title"])}'
+            f' · {len(attempts)} 次尝试 · {durations[sid]} 分钟</h4>'
+        )
+        parts.append(history_attempt(attempts[0], folder, has_report))
+        if len(attempts) > 1:
+            parts.append(f'<details><summary>此前 {len(attempts) - 1} 次尝试</summary>')
+            parts.extend(history_attempt(a, folder, has_report) for a in attempts[1:])
+            parts.append("</details>")
+    return "".join(parts), elapsed
+
+
+def problem_history_view(sessions, root):
+    groups = {}
+    for session in sessions:
+        groups.setdefault(session["problem"], []).append(session)
+    if not groups:
+        return '<p class="muted">开题后，这里会显示每道题的练习记录。</p>'
+
+    rows = []
+    for pid, rounds in sorted(groups.items()):
+        attempts = [a for session in rounds for a in session["versions"]]
+        titles = {a["series_title"].strip().casefold() for a in attempts}
+        latest = rounds[-1]["versions"]
+        status = SUBMISSION_LABELS[latest[-1]["status"]] if latest else "未提交"
+        review = next((a["review"] for a in reversed(attempts) if a["review"]), None)
+        rating = score_label(review) if review else "暂无评分"
+        rendered = [history_round(session, root) for session in reversed(rounds)]
+        minutes = sum(duration for _, duration in rendered)
+        rows.append(
+            f'<details class="history-item" id="history-{pid}"><summary>'
+            f'<strong>{escape(problem_label(pid))}</strong>'
+            f'<span>{len(rounds)} 轮 · {len(titles)} 种解法 · {len(attempts)} 次提交 · {minutes} 分钟</span>'
+            f'<span>{status} · {escape(rating)}</span></summary>'
+            f'<a href="{escape(url(CATALOG[pid]))}">LeetCode 原题 ↗</a>'
+            + "".join(body for body, _ in rendered) + "</details>"
+        )
+    return (
+        '<p class="muted">按题号排列，同名解法跨轮合并计数。显示最新提交状态和最近一次评审分数。'
+        '展开查看每轮各解法的最后一次提交、复杂度和此前尝试。</p>'
+        + "".join(rows)
+    )
 
 
 def accepted_attempts_view(sessions, root, problem_data=None):
@@ -1081,7 +1178,7 @@ def render(root: Path, day):
 <nav class="section-nav" aria-label="Dashboard 快速导航">
   <div class="nav-brand"><span class="nav-mark">LC</span><span>学习面板<small>PROGRESS</small></span></div>
   <span class="nav-group-label">今日</span><a href="#today">今日安排</a><a href="#coach">教练诊断</a>
-  <a href="#overview">整体进度</a><a href="#recall">复盘与迁移</a>
+  <a href="#overview">整体进度</a><a href="#history">答题详情</a><a href="#recall">复盘与迁移</a>
   <span class="nav-group-label">练习</span><a href="#calendar">练习日历</a><a href="#roadmap">题库路线图</a>
   <span class="nav-group-label">复盘</span><a href="#mastery">模块掌握</a><a href="#accepted">已通过解法</a>
   <a href="#activity">近期节奏</a><a href="#log">每日记录</a>
@@ -1104,6 +1201,10 @@ def render(root: Path, day):
   {progress["workflow"]}
   <p class="muted">{"已开放计划内的间隔复习。" if complete else f"当前计划还有 {len(plan.ids) - plan_progress(plan, profiles)} 题未解。全部通过后再安排复习。"}</p>
 {f'  <h3 class="subheading">到期复习</h3>{due_section}' if due_items else ''}
+</section>
+<section class="panel" id="history">
+  <h2>答题详情</h2>
+  {problem_history_view(sessions, root)}
 </section>
 {progress["mastery"]}
 {calendar}
