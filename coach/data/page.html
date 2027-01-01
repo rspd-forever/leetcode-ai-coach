@@ -209,6 +209,9 @@
       tbody tr:last-child td { border-bottom: 0; }
       .roadmap-table { min-width: 66rem; }
       .tracker-table { min-width: 78rem; }
+      .history-controls { grid-template-columns: 2fr minmax(13rem, 1fr) auto; }
+      .history-item small { display: block; color: var(--ink-muted); font-weight: 500; margin-top: .2rem; }
+      #history-count { color: var(--accent); font-weight: 650; }
       .history-item { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
       .history-item summary { cursor: pointer; color: var(--accent); padding: .75rem 0; }
       .history-item > summary { display: grid; grid-template-columns: 1fr 1fr 1.15fr auto; gap: .6rem; align-items: center; }
@@ -450,6 +453,46 @@
       $body
     </main>
     <script>
+      const historyList = document.querySelector("#history-list");
+      if (historyList) {
+        const rows = [...historyList.children];
+        const search = document.querySelector("#history-search");
+        const order = document.querySelector("#history-order");
+        const count = document.querySelector("#history-count");
+        function sortHistory() {
+          const mode = order.value;
+          rows.sort((a, b) => {
+            const number = Number(a.dataset.number) - Number(b.dataset.number);
+            if (mode === "number") return number;
+            if (mode === "reverse") return -number;
+            const date = a.dataset.start.localeCompare(b.dataset.start);
+            return (mode === "last" ? -date : date) || number;
+          });
+          historyList.append(...rows);
+        }
+        function searchHistory() {
+          const query = search.value.trim().toLowerCase().replace(/^#\s*/, "");
+          let visible = 0;
+          for (const row of rows) {
+            const match = !query || Number(query) === Number(row.dataset.number)
+              || row.dataset.keywords.toLowerCase().includes(query);
+            row.hidden = !match;
+            if (match) visible++;
+          }
+          count.textContent = visible ? "显示 " + visible + " / " + rows.length + " 题"
+            : "没有匹配的题目，请更换关键词或清空搜索。";
+        }
+        order.addEventListener("change", sortHistory);
+        search.addEventListener("input", searchHistory);
+        document.querySelector("#history-clear").addEventListener("click", () => {
+          search.value = "";
+          searchHistory();
+          search.focus();
+        });
+        sortHistory();
+        searchHistory();
+      }
+
       const scopeSearch = document.querySelector("#scope-search");
       const topicFilter = document.querySelector("#topic-filter");
       const difficultyFilter = document.querySelector("#difficulty-filter");

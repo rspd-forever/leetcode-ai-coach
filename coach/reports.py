@@ -217,7 +217,11 @@ def problem_history_view(sessions, root):
         return '<p class="muted">开题后，这里会显示每道题的练习记录。</p>'
 
     rows = []
-    for pid, rounds in sorted(groups.items()):
+    for pid, rounds in sorted(groups.items(), key=lambda item: (item[1][0]["day"], item[0])):
+        problem = CATALOG[pid]
+        started = rounds[0]["day"]
+        topic = escape(problem["topic"])
+        keywords = escape(" ".join((problem["title"], problem["title_zh"], problem["topic"])))
         attempts = [a for session in rounds for a in session["versions"]]
         titles = {a["series_title"].strip().casefold() for a in attempts}
         latest = rounds[-1]["versions"]
@@ -227,17 +231,29 @@ def problem_history_view(sessions, root):
         rendered = [history_round(session, root) for session in reversed(rounds)]
         minutes = sum(duration for _, duration in rendered)
         rows.append(
-            f'<details class="history-item" id="history-{pid}"><summary>'
-            f'<strong>{escape(problem_label(pid))}</strong>'
+            f'<details class="history-item" id="history-{pid}" data-number="{pid}" '
+            f'data-start="{started}" data-keywords="{keywords}"><summary>'
+            f'<strong>{escape(problem_label(pid))}'
+            f'<small>{topic} · 首练 {started}</small></strong>'
             f'<span>{len(rounds)} 轮 · {len(titles)} 种解法 · {len(attempts)} 次提交 · {minutes} 分钟</span>'
             f'<span>{status} · {escape(rating)}</span></summary>'
             f'<a href="{escape(url(CATALOG[pid]))}">LeetCode 原题 ↗</a>'
             + "".join(body for body, _ in rendered) + "</details>"
         )
     return (
-        '<p class="muted">按题号排列，同名解法跨轮合并计数。显示最新提交状态和最近一次评审分数。'
-        '展开查看每轮各解法的最后一次提交、复杂度和此前尝试。</p>'
-        + "".join(rows)
+        '<div class="roadmap-filters history-controls">'
+        '<div class="filter-field"><label for="history-search">搜索题目</label>'
+        '<input id="history-search" type="search" placeholder="题号、中英文题名或算法类型"></div>'
+        '<div class="filter-field"><label for="history-order">排序</label>'
+        '<select id="history-order"><option value="first">练习顺序 · 最早优先</option>'
+        '<option value="last">练习顺序 · 最新优先</option>'
+        '<option value="number">题号 · 从小到大</option>'
+        '<option value="reverse">题号 · 从大到小</option></select></div>'
+        '<button type="button" id="history-clear">清空搜索</button></div>'
+        '<p class="muted">练习顺序按首次开题日期，同日按题号排列。同名解法跨轮合并计数。'
+        '显示最新提交状态和最近一次评审分数。</p>'
+        f'<p id="history-count" role="status">共 {len(rows)} 题</p>'
+        '<div id="history-list">' + "".join(rows) + "</div>"
     )
 
 
