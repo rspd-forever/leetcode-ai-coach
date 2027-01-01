@@ -1,12 +1,18 @@
 {
   "schema": 2,
-  "active": "s01",
+  "active": "s02",
   "series": [
     {
       "id": "s01",
       "title": "逐窗切片求和 / Brute Force Slice Sum",
       "starts_at": "a01",
       "directory": "s01-brute-force-slice-sum"
+    },
+    {
+      "id": "s02",
+      "title": "窗口差量更新 / Window Delta Update",
+      "starts_at": "a02",
+      "directory": "s02-window-delta-update"
     }
   ]
 }

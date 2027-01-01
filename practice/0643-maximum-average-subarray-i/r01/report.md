@@ -2,13 +2,136 @@
 
 **🟢 Easy** · 滑动窗口
 
-[返回本轮总览](../README.md#round-1) · [a01 → v01](#a01)
+[返回本轮总览](../README.md#round-1) · [a02](#a02) · [a01 → v01](#a01)
+
+---
+
+## 思路系列 s02 · 窗口差量更新 / Window Delta Update
+
+### a02
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **75 / 100** | **61 / 100** | ❌ **10/14 通过 · 4 失败** |
+
+**算法 55/80**　正确性 20/40 · 时间 25/25 · 空间 10/15
+
+**实现 20/20**　代码质量 10/10 · Python 风格 10/10
+
+#### 🟠 答案扣分明细 · 共 25 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L3](attempts/s02-window-delta-update/a02/solution.py#L3)|空间效率|首次 nums[:k] 仍会构造长度为 k 的临时列表，额外空间可以降到常数。|**−5**|
+|整体|正确性|正确性 2/4，详见问题与反例|**−20**|
+
+<details><summary>🟣 面试分怎么算 · 60.5 分（四舍五入为 61 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|37.5/50|答案分 × 50%|
+|独立性|10/20|0 次提示 · 同轮改稿，独立性最高 10 分，辅助只在本项计入|
+|表达|8/15|说明了减少重复求和的目的，也识别出更新不连续。每步实际只移出一个元素，尚未准确说明差值的比较基准。|
+|自主测试|0/10|主动给出了能触发错误的输入，但快照只有 print，未记录预期和实测值的核对。|
+|时间管理|5/5|新增 5 分钟完成线性时间改写，并主动指出假设有误。|
+
+</details>
+
+<details><summary>❌ 10/14 通过 · 4 失败 · 答案 75/100 · 面试 61/100 · 测试与评审</summary>
+
+2027-01-01 16:32:29-05:00 · 累计 10 分钟 · 0 次提示
+
+[代码快照](attempts/s02-window-delta-update/a02/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a02/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a02/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a02/test-results.json)
+
+### ❌ 第 1 次测试 · 2027-01-01 · 10/14 通过 · 4 失败
+
+<details><summary>查看全部 14 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|minimal rebound|nums=[1, 0, 1], k=1|1|2.0|0.001 s|❌ 失败|
+|learner example|nums=[0, 4, 0, 3, 2], k=1|4|7.0|0.000 s|❌ 失败|
+|overlap rebound|nums=[2, 1, 0, 2], k=2|1.5|2.0|0.000 s|❌ 失败|
+|example|nums=[1, 12, -5, -6, 50, 3], k=4|12.75|12.75|0.000 s|✅ 通过|
+|last window|nums=[1, 2, 3, 4], k=2|3.5|3.5|0.000 s|✅ 通过|
+|first window|nums=[9, 8, -9], k=2|8.5|8.5|0.000 s|✅ 通过|
+|singleton|nums=[-10000], k=1|-10000|-10000.0|0.000 s|✅ 通过|
+|negative|nums=[-8, -2, -3, -7], k=2|-2.5|-2.5|0.000 s|✅ 通过|
+|unit|nums=[-10000, 10000, 1], k=1|10000|10000.0|0.001 s|✅ 通过|
+|fraction|nums=[1, 1, -3], k=3|-0.3333333333333333|-0.3333333333333333|0.000 s|✅ 通过|
+|ties|nums=[4, 4, 4, 4, 4, 4, 4, 4], k=5|4|4.0|0.000 s|✅ 通过|
+|max size|nums=[10000] * 100000, k=100000|10000|10000.0|0.001 s|✅ 通过|
+|many wide windows|nums=[-1] * 50000 + [1] * 50000, k=50000|1|1.0|0.004 s|✅ 通过|
+|small arrays|n=1..6, values in {-2,0,3}, all valid k|0 mismatches|1494 mismatches|0.010 s|❌ 失败|
+
+运行命令　<code>python -m coach test 643 a02</code>
+
+</details>
+
+> [!WARNING]
+> **未通过的用例**
+>
+> - **❌ 失败**　minimal rebound — assert 2.0 == 1 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: 2.0<br>  Expected: 1 ± 1.0e-05
+> - **❌ 失败**　learner example — assert 7.0 == 4 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: 7.0<br>  Expected: 4 ± 1.0e-05
+> - **❌ 失败**　overlap rebound — assert 2.0 == 1.5 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: 2.0<br>  Expected: 1.5 ± 1.0e-05
+> - **❌ 失败**　small arrays — assert not [((0, -2, 0), 1, 0.0, 2.0), ((0, -2, 3), 1, 3.0, 5.0), ((3, -2, 0), 1, 3.0, 5.0), ((3, -2, 3), 1, 3.0, 8.0), ((3, 0, 3), 1, 3.0, 6.0), ((-2, 0, -2, 0), 1, 0.0, 2.0), ...]
+
+<details><summary>复习基准 · 用于安排间隔</summary>
+
+### 📊 复习基准 · 59/100 · 2027-01-01
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟠 **2/4**|🟢 **4/4**|🔵 **3/4**|🟠 **2/4**|🔴 **0/4**|
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　循环内不再重复切片求和，处理十万规模的测试也能完成。能主动识别错误假设。
+
+**🟠 问题与反例**　相邻窗口的正差量只说明相对上一步有所增加。此前的下降已被忽略，再把这次增加算到历史最大值上就会高估。
+
+> **💡 下一步**　先手算自己的例子，标出首次出现不可能结果的下标。自行修改后，核对该例和 k=2 的失败用例。
+
+**为什么成立**　sum_max 应等于已经出现过的最大合法窗口和。在 [1,0,1]、k=1 的最后一步，代码算出 2，但三个窗口的和只有 1、0、1。
+
+**什么条件下会失效**　长度不超过 2 时最多移动一次，不会出现先降后升。[1,0,1]、k=1 是按长度最小的反例。
+
+**换一道题怎么判断**　若所有相邻窗口和都不下降，本次写法不会丢弃负差量，累计值恰好等于末窗和，也是最大值。
+
+**面试追问**　在你自己的例子中，返回的 7 是由哪几次变化累加出来的？
+
+#### 复杂度与取舍
+
+**时间复杂度**　Θ(n)。首次切片及求和 Θ(k)，随后 n−k 步只做常数次索引、比较及算术操作。
+
+**空间复杂度**　Θ(k)。初始化的 nums[:k] 产生 k 个引用的临时列表，循环本身只占常数空间。
+
+**参考与取舍**　同轮 a01 在小数组穷举中全部正确，最坏时间为二次。a02 扫描为线性时间，但有错误。已核对 Doocs #643（e09a3288），可达到 O(n) 时间及 O(1) 额外空间。灵茶精选索引未收录。
+
+> [!NOTE]
+> **Python 笔记**　Python 的 nums[:k] 会复制 k 个引用，即使只执行一次，也要计入峰值额外空间。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+python -m coach test 643 a02：14 项中 10 通过、4 失败。原样例、全负、重复、k=n、十万规模等通过。学习者例子 [0,4,0,3,2]、k=1 预期 4 实际 7。教练补测 [1,0,1]、k=1 预期 1 实际 2；[2,1,0,2]、k=2 预期 1.5 实际 2。长度 1 至 6、元素选自 {-2,0,3} 的全部合法 k 共 6015 种，1494 种不符。
+
+</details>
+
+</details>
 
 ---
 
 ## 思路系列 s01 · 逐窗切片求和 / Brute Force Slice Sum
 
 ### a01
+
+<details><summary>✅ 11/11 通过 · 答案 70/100 · 面试 68/100 · 测试与评审</summary>
+
+2027-01-01 11:48:28-05:00 · 累计 5 分钟 · 0 次提示
+
+[代码快照](attempts/s01-brute-force-slice-sum/a01/solution.py) · [提交时的思路](attempts/s01-brute-force-slice-sum/a01/approach.md) · [test_solution.py](attempts/s01-brute-force-slice-sum/a01/test_solution.py) · [测试原始记录](attempts/s01-brute-force-slice-sum/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -36,12 +159,6 @@
 |时间管理|5/5|Easy 独立首稿 5 分钟，完成主体并写出调用示例。|
 
 </details>
-
-<details><summary>✅ 11/11 通过 · 答案 70/100 · 面试 68/100 · 测试与评审</summary>
-
-2027-01-01 11:48:28-05:00 · 累计 5 分钟 · 0 次提示
-
-[代码快照](attempts/s01-brute-force-slice-sum/a01/solution.py) · [提交时的思路](attempts/s01-brute-force-slice-sum/a01/approach.md) · [test_solution.py](attempts/s01-brute-force-slice-sum/a01/test_solution.py) · [测试原始记录](attempts/s01-brute-force-slice-sum/a01/test-results.json)
 
 ### ✅ 第 1 次测试 · 2027-01-01 · 11/11 通过
 
