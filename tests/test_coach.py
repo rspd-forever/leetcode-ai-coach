@@ -11,7 +11,7 @@ import pytest
 from coach import journal
 from coach.catalog import CATALOG, TOPICS
 from coach.cli import main
-from coach.reports import performance_view
+from coach.reports import best_attempt_labels, performance_view
 from coach.scheduler import due_ids, readiness, recommend, summarize
 from examples.session import exercise
 
@@ -180,8 +180,15 @@ def test_dashboard_compares_only_latest_successful_attempts_by_approach(tmp_path
     assert "2 次尝试 · 7 分钟" in history and "1 次尝试 · 2 分钟" in history
     assert "失败记录" in history and "report.md#a01" in history
     assert "O(1)" in history and "O(n)" in history
-    assert "此前 1 次尝试" in history and "原评分" in history
+    assert history.count('<details class="history-attempt"') == 3
+    assert history.count('<details class="history-method"') == 2
+    assert history.count('<details class="history-round"') == 1
+    for name in ("a01", "a02", "a03"):
+        assert f'id="history-1-r01-{name}"' in history
+    assert history.count("本次 2 分钟") == 2
+    assert "最近测试" in history and "原评分" in history
     section = page.split('id="accepted"', 1)[1].split("</details>", 1)[0]
+    assert 'href="#history-1-r01-a02"' in section
     assert "a01" not in section
     assert "a02 → v01" in section and "a03 → v02" in section
     assert "初始思路" in section and "双指针 / Two Pointers" in section
@@ -965,3 +972,21 @@ def test_problem_history_includes_drafts_and_redos(tmp_path):
     assert 'id="history-order"' in history and 'id="history-search"' in history
     problem = history.split('id="history-217"', 1)[1]
     assert problem.index("r02") < problem.index("r01")
+
+
+def test_best_attempt_labels():
+    def attempt(name, solution, interview, status="successful"):
+        scores = {"solution": solution, "interview": interview}
+        return {"name": name, "status": status, "review": {"report_scores": scores}}
+
+    attempts = [
+        attempt("a01", 98, 85), attempt("a02", 98, 80), attempt("a03", 95, 92),
+        attempt("a04", 100, 100, "failed"), attempt("a05", 100, 100, "pending"),
+        {"name": "a06", "status": "successful", "review": None},
+        {"name": "a07", "status": "successful", "review": {"score": 100}},
+    ]
+    assert best_attempt_labels(attempts) == {
+        "a01": "并列答案最高", "a02": "并列答案最高", "a03": "面试最高",
+    }
+    assert best_attempt_labels(attempts[:1]) == {"a01": "答案最高 · 面试最高"}
+    assert best_attempt_labels(attempts[3:]) == {}
