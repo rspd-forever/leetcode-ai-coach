@@ -6,6 +6,7 @@ from statistics import mean
 from string import Template
 from urllib.parse import quote
 
+from .attempt_report import OUTCOMES
 from .catalog import CATALOG, DATA, TOPICS, url
 from .journal import (
     SUBMISSION_LABELS,
@@ -19,7 +20,7 @@ from .journal import (
 from .learning_view import coaching_view, plan_view, review_view
 from .plan import load_plan, plan_progress
 from .scheduler import due_ids, readiness, recommend, reviewed, summarize, topic_stats
-from .scoring import score_label
+from .scoring import COACHING, INTERVIEW, SOLUTION, score_label
 
 LABELS = {
     "evidence": "测试与证据",
@@ -145,67 +146,128 @@ def journal_view(sessions, root, profiles):
     return "".join(entries), "\n".join(growth).rstrip() + "\n"
 
 
-def history_attempt(attempt, folder, has_report):
+def history_link(session, attempt):
+    anchor = f'history-{session["problem"]}-{session["folder"].name}-{attempt["name"]}'
+    return f'<a href="#{escape(anchor)}">{escape(attempt_label(attempt))}</a>'
+
+
+def history_feedback(review):
+    if not review:
+        return '<p class="muted">本次尚未评审。</p>'
+    parts = [
+        f'<p><b>{label}</b>　{escape(review[key])}</p>'
+        for key, label in LABELS.items()
+        if key != "evidence" and review.get(key)
+    ]
+    if coaching := review.get("coaching"):
+        parts.append(
+            '<details><summary>关键条件与面试追问</summary>'
+            + "".join(
+                f'<p><b>{label}</b>　{escape(coaching[key])}</p>'
+                for key, label in COACHING.items() if coaching.get(key)
+            )
+            + "</details>"
+        )
+    if scores := review.get("report_scores"):
+        points = " · ".join(
+            f'{label} {scores["points"][key]}/{limit}'
+            for key, (label, limit) in SOLUTION.items()
+        )
+        breakdown = [f"<p>{points}</p>"]
+        for loss in scores["deductions"]:
+            label = SOLUTION[loss["category"]][0]
+            line = f'第 {loss["line"]} 行 · ' if loss.get("line") else ""
+            breakdown.append(
+                f'<p>{line}{label} −{loss["points"]} 分 · {escape(loss["reason"])}</p>'
+            )
+        breakdown.append(f'<p>独立性 {scores["independence"]}/20</p>')
+        for key, (label, limit) in INTERVIEW.items():
+            item = review["rubric"][key]
+            breakdown.append(f'<p>{label} {item["points"]}/{limit} · {escape(item["reason"])}</p>')
+        parts.insert(0, '<details><summary>分项评分与扣分依据</summary>'
+                     + "".join(breakdown) + "</details>")
+    return "".join(parts)
+
+
+def history_cases(run):
+    if not run:
+        return '<p class="muted">尚未运行测试。</p>'
+    cases = []
+    for case in run["cases"]:
+        outcome = OUTCOMES.get(case["outcome"], "未知")
+        fields = "".join(
+            f'<div>{label} <code>{escape(str(case[key]))}</code></div>'
+            for key, label in (("input", "输入"), ("expected", "预期"), ("actual", "实际"))
+            if key in case
+        )
+        cases.append(f'<li>{outcome} · {escape(case["name"])}{fields}</li>')
+    return (
+        f'<details><summary>最近测试 · {run["day"]} · {len(cases)} 个用例</summary>'
+        f'<ol>{"".join(cases)}</ol></details>'
+    )
+
+
+def history_attempt(attempt, folder, root, anchor, spent):
     review = attempt["review"]
     run = attempt["latest_run"]
-    tests = f'{test_summary(attempt)} · {run["day"]}' if run else "—"
-    code = practice_url(folder / attempt["directory"] / "solution.py")
-    links = f'<a href="{code}">代码</a>'
-    if has_report and (run or review):
+    directory = folder / attempt["directory"]
+    links = [f'<a href="{practice_url(directory / "solution.py")}">代码快照</a>']
+    if (root / directory / "approach.md").is_file():
+        links.append(f'<a href="{practice_url(directory / "approach.md")}">当次思路</a>')
+    if (root / folder / "report.md").is_file() and (run or review):
         report = practice_url(folder / "report.md", "#" + attempt["name"])
-        links += f' · <a href="{escape(report)}">测试与评审</a>'
-    complexity = ""
-    if review:
-        complexity = (
-            f'<div><b>时间复杂度</b> {escape(review["time_complexity"])}</div>'
-            f'<div><b>额外空间</b> {escape(review["space_complexity"])}</div>'
-        )
+        links.append(f'<a href="{escape(report)}">完整成绩单与测试证据</a>')
+    status = SUBMISSION_LABELS[attempt["status"]]
+    if run:
+        status += " · " + test_summary(attempt)
     return (
-        '<div class="history-attempt">'
-        f'<div><strong>{escape(attempt_label(attempt))}</strong> · '
-        f'{escape(attempt.get("submitted_on") or "日期未记录")} · '
-        f'本轮累计 {attempt["minutes"]} 分钟 · {links}</div>'
-        f'<div>{SUBMISSION_LABELS[attempt["status"]]} · {escape(tests)}</div>'
-        f'<strong>{escape(score_label(review)) if review else "待评审"}</strong>'
-        f'{complexity}</div>'
+        f'<details class="history-attempt" id="{anchor}-{escape(attempt["name"])}">'
+        f'<summary><strong>{escape(attempt_label(attempt))}</strong> · '
+        f'{escape(attempt.get("submitted_on") or "日期未记录")} · 本次 {spent} 分钟'
+        f'<span>{escape(status)}</span>'
+        f'<span>{escape(score_label(review)) if review else "待评审"}</span></summary>'
+        f'<div class="attempt-body"><div>本轮累计 {attempt["minutes"]} 分钟 · '
+        f'提示 {attempt["hints"]} 次 · {"已查阅参考" if attempt["consulted"] else "未查阅参考"}</div>'
+        f'<div>{" · ".join(links)}</div>{history_cases(run)}{history_feedback(review)}</div>'
+        '</details>'
     )
 
 
 def history_round(session, root):
     folder = session["folder"].relative_to(root)
+    anchor = f'history-{session["problem"]}-{escape(folder.name)}'
     methods = group_attempts(session["versions"])
-    durations = {}
+    spent = {}
     elapsed = 0
     for attempt in session["versions"]:
-        sid = attempt.get("series_id")
         cumulative = max(elapsed, attempt["minutes"] or 0)
-        durations[sid] = durations.get(sid, 0) + cumulative - elapsed
+        spent[attempt["name"]] = cumulative - elapsed
         elapsed = cumulative
 
     links = [
         f'<a href="{practice_url(folder / name)}">{label}</a>'
-        for name, label in (("work.py", "作答"), ("approach.md", "思路"), ("notes.md", "笔记"))
+        for name, label in (("work.py", "当前草稿"), ("approach.md", "思路"), ("notes.md", "笔记"))
         if (session["folder"] / name).is_file()
     ]
-    has_report = (session["folder"] / "report.md").is_file()
     parts = [
-        f'<h3>{escape(folder.name)} · {session["day"]} · {elapsed} 分钟</h3>',
+        f'<details class="history-round" id="{anchor}" open><summary>'
+        f'{escape(folder.name)} · {session["day"]} · {len(session["versions"])} 次提交'
+        f' · {elapsed} 分钟</summary>',
         " · ".join(links),
     ]
     if not methods:
         parts.append('<p class="muted">已开题，尚未提交。</p>')
     for method in methods:
-        sid = method["id"]
         attempts = method["attempts"]
+        duration = sum(spent[a["name"]] for a in attempts)
         parts.append(
-            f'<h4>{escape(sid or "旧记录")} · {escape(method["title"])}'
-            f' · {len(attempts)} 次尝试 · {durations[sid]} 分钟</h4>'
+            '<details class="history-method" open><summary>'
+            f'{escape(method["id"] or "旧记录")} · {escape(method["title"])}'
+            f' · {len(attempts)} 次尝试 · {duration} 分钟</summary>'
         )
-        parts.append(history_attempt(attempts[0], folder, has_report))
-        if len(attempts) > 1:
-            parts.append(f'<details><summary>此前 {len(attempts) - 1} 次尝试</summary>')
-            parts.extend(history_attempt(a, folder, has_report) for a in attempts[1:])
-            parts.append("</details>")
+        parts.extend(history_attempt(a, folder, root, anchor, spent[a["name"]]) for a in attempts)
+        parts.append("</details>")
+    parts.append("</details>")
     return "".join(parts), elapsed
 
 
@@ -316,7 +378,7 @@ def accepted_attempts_view(sessions, root, problem_data=None):
             f"{escape(problem_label(pid))}</a></td>"
             f'<td><strong>{escape(series_id)}</strong>'
             f'<span class="muted">{escape(attempt["series_title"])}</span></td>'
-            f'<td>{escape(attempt_label(attempt))}'
+            f'<td>{history_link(session, attempt)}'
             f'<span class="muted">{escape(session["folder"].name)} · '
             f'{escape(attempt.get("submitted_on", "日期未记录"))}</span></td>'
             f'<td>{escape(test_summary(attempt))}</td>'
@@ -906,7 +968,7 @@ def performance_view(sessions, root, problem_data):
                 f'{escape(problem["title"])}</a><span class="muted">{escape(problem["topic"])} · '
                 f'{difficulty_badge(problem["difficulty"])}</span></td>'
                 f'<td>{escape(series_label(attempt.get("series_id"), attempt["series_title"]))}'
-                f'<span class="muted">{escape(attempt_label(attempt))}</span></td>'
+                f'<span class="muted">{history_link(session, attempt)}</span></td>'
                 f'<td>{attempt["minutes"]} 分</td>'
                 f'<td>{escape(test_text)}<span class="muted">{escape(state_label)}</span>'
                 f'{benchmark_html}</td>'

@@ -241,10 +241,23 @@
       .history-scores { display: flex; flex-wrap: wrap; gap: .8rem; color: var(--ink-muted); }
       .history-scores b { font-size: 1.05rem; color: #2152a0; }
       .history-scores span + span b { color: #7142a3; }
-      .history-item h3 { margin: 1rem 0 .2rem; }
-      .history-item h4 { margin: .8rem 0 0; background: var(--accent-soft); padding: .6rem; }
-      .history-attempt { display: grid; gap: .3rem; padding: .7rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
-      .history-attempt strong { color: var(--accent); }
+      .history-round { margin: .65rem 0; font-size: .9rem; }
+      .history-round > summary, .history-method > summary { font-weight: 650; }
+      .history-method { margin-top: .65rem; }
+      .history-method > summary { padding: .65rem; background: var(--accent-soft); border-radius: .4rem; }
+      .history-attempt { border-bottom: 1px solid var(--line); scroll-margin-top: 6rem; }
+      .history-attempt > summary { padding-inline: .65rem; font-variant-numeric: tabular-nums; }
+      .history-attempt > summary span { display: inline-block; margin-left: 1rem; color: var(--ink-muted); }
+      .history-attempt > summary:hover, .history-attempt[open] > summary { background: #f3f7f5; }
+      .attempt-body { padding: .8rem 1rem; border-left: 3px solid var(--accent); line-height: 1.7; }
+      .attempt-body summary { padding: .6rem 0; font-weight: 650; }
+      .attempt-body ol { margin: 0; padding-left: 1.5rem; }
+      .attempt-body li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+      .attempt-body code { white-space: pre-wrap; }
+      @media (max-width: 54rem) {
+        .history-attempt > summary span { display: block; margin-left: 1rem; }
+        .attempt-body { padding: .65rem; }
+      }
       @media (max-width: 72rem) {
         .history-item > summary { grid-template-columns: 1fr auto; gap: .2rem; }
         .history-item > summary > span { grid-column: 1; }
@@ -653,12 +666,22 @@
           if (target instanceof HTMLDetailsElement) target.open = true;
         });
       });
-      function openLinkedDetails() {
-        const target = document.getElementById(location.hash.slice(1));
-        if (target instanceof HTMLDetailsElement) target.open = true;
+      function openLinkedDetails(hash) {
+        const target = document.getElementById(hash.slice(1));
+        if (!(target instanceof HTMLDetailsElement)) return;
+        if (target.closest(".history-item[hidden]")) {
+          document.querySelector("#history-clear").click();
+        }
+        for (let node = target; node; node = node.parentElement) {
+          if (node instanceof HTMLDetailsElement) node.open = true;
+        }
+        target.scrollIntoView();
       }
-      window.addEventListener("hashchange", openLinkedDetails);
-      openLinkedDetails();
+      window.addEventListener("hashchange", () => openLinkedDetails(location.hash));
+      document.querySelectorAll('a[href^="#history-"]').forEach(link => {
+        link.addEventListener("click", () => openLinkedDetails(link.hash));
+      });
+      openLinkedDetails(location.hash);
       const navLinks = [...document.querySelectorAll(".section-nav a")];
       const navTargets = navLinks
         .map(link => document.querySelector(link.getAttribute("href")))
