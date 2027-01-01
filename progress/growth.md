@@ -2,9 +2,30 @@
 
 ## 2026-12-25 · #643 Maximum Average Subarray I · Easy · r01
 
-日常练习 · 0 次提交 · [作答](../practice/0643-maximum-average-subarray-i/r01/work.py)
+日常练习 · 1 次提交 · [作答](../practice/0643-maximum-average-subarray-i/r01/work.py)
 
-尚未提交。
+复习基准 · 首稿 64 → 当前 64 分
+
+### a01 → v01 · 2027-01-01
+
+思路系列 s01 · 逐窗切片求和 / Brute Force Slice Sum · 5 分钟 · 提交成功 · 11/11 通过 · 独立首稿 · 0 次提示
+
+[代码快照](../practice/0643-maximum-average-subarray-i/r01/attempts/s01-brute-force-slice-sum/a01/solution.py) · [原始思路](../practice/0643-maximum-average-subarray-i/r01/attempts/s01-brute-force-slice-sum/a01/approach.md) · [测试与评审](../practice/0643-maximum-average-subarray-i/r01/report.md#a01)
+
+答案 70/100 · 面试 68/100 · 复习基准 64/100
+
+五项评分（满分 4） · 正确 4 · 效率 1 · Python 3 · 表达 2 · 测试 0
+
+- **测试与证据**　python -m coach test 643 a01：11/11 通过。覆盖首尾最优、全负、单元素、k=1、k=n、相同值、分数和最大规模。小数组穷举比对无差异。n=100000、k=50000 的用例得到 1.0，本地耗时 9.542 秒。测试均由教练补充。
+- **时间复杂度**　Θ((n−k+1)k)。共 n−k+1 个窗口，每次切片及 sum 各需 Θ(k)。k 接近 n/2 时为 Θ(n²)。
+- **空间复杂度**　Θ(k)。每次切片临时复制 k 个元素引用，窗口间未保留旧切片，其余变量只需常数空间。
+- **做得好的地方**　首窗初始化覆盖全负数，range 覆盖最后一个起点，只在最后做一次除法。
+- **失误与边界**　当前测试未发现返回值错误。“O(n)”只数了窗口移动次数，忽略了每次重新计算的成本。
+- **下一次修改**　请独立尝试让总时间达到 O(n)、额外空间达到 O(1)，并在运行前记下一个自拟边界例子的预期和理由。
+- **Python 笔记**　Python 的 list 切片会新建列表，复制元素引用。即使直接传给 sum，仍有临时空间开销。
+- **参考比较**　已核对 Doocs #643（e09a3288），给出的界为 O(n) 时间、O(1) 额外空间。当前实现容易逐窗核对，但宽窗口下重复工作多。灵茶精选索引未收录此题。
+
+[Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0600-0699/0643.Maximum%20Average%20Subarray%20I)
 
 ## 2026-12-24 · #49 Group Anagrams · Medium · r01
 

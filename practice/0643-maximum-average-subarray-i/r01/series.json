@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "active": "s01",
+  "series": [
+    {
+      "id": "s01",
+      "title": "逐窗切片求和 / Brute Force Slice Sum",
+      "starts_at": "a01",
+      "directory": "s01-brute-force-slice-sum"
+    }
+  ]
+}

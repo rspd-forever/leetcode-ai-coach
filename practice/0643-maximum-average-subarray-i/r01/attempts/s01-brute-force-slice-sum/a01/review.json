@@ -1,0 +1,55 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 1,
+    "python": 3,
+    "communication": 2,
+    "testing": 0
+  },
+  "evidence": "python -m coach test 643 a01：11/11 通过。覆盖首尾最优、全负、单元素、k=1、k=n、相同值、分数和最大规模。小数组穷举比对无差异。n=100000、k=50000 的用例得到 1.0，本地耗时 9.542 秒。测试均由教练补充。",
+  "time_complexity": "Θ((n−k+1)k)。共 n−k+1 个窗口，每次切片及 sum 各需 Θ(k)。k 接近 n/2 时为 Θ(n²)。",
+  "space_complexity": "Θ(k)。每次切片临时复制 k 个元素引用，窗口间未保留旧切片，其余变量只需常数空间。",
+  "strength": "首窗初始化覆盖全负数，range 覆盖最后一个起点，只在最后做一次除法。",
+  "mistake": "当前测试未发现返回值错误。“O(n)”只数了窗口移动次数，忽略了每次重新计算的成本。",
+  "next_change": "请独立尝试让总时间达到 O(n)、额外空间达到 O(1)，并在运行前记下一个自拟边界例子的预期和理由。",
+  "python_lesson": "Python 的 list 切片会新建列表，复制元素引用。即使直接传给 sum，仍有临时空间开销。",
+  "comparison": "已核对 Doocs #643（e09a3288），给出的界为 O(n) 时间、O(1) 额外空间。当前实现容易逐窗核对，但宽窗口下重复工作多。灵茶精选索引未收录此题。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "time",
+        "points": 20,
+        "line": 5,
+        "reason": "每个窗口重新求和，最坏为二次时间，题目允许线性时间。 "
+      },
+      {
+        "category": "space",
+        "points": 10,
+        "line": 5,
+        "reason": "切片分配长度 k 的临时列表，可达到常数额外空间。"
+      }
+    ],
+    "communication": {
+      "points": 8,
+      "reason": "能说出“loop所有的可能性”和最后除以 k，但未解释固定分母的作用，O(n) 忽略切片和求和成本。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "只打印了自拟例子，未记录预期或核对结果。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "Easy 独立首稿 5 分钟，完成主体并写出调用示例。"
+    }
+  },
+  "coaching": {
+    "invariant": "初值是第一个合法窗口的和。处理起点 i 后，sum_max 是起点 0 到 i 的所有窗口和中的最大值。最后一个起点为 n−k，且 k 固定为正，除以 k 保持大小顺序。",
+    "boundary": "全负数组不能假定最大和至少为零。首窗初始化在 [-10000], k=1 时也成立。",
+    "transfer": "若允许不同长度，比较总和不能直接确定平均值的大小，需要重新验证比较依据。",
+    "question": "当 k 接近 n/2 时，第 5 行一共会复制多少个元素引用？"
+  },
+  "day": "2027-01-01",
+  "quality": 64,
+  "score": 64,
+  "solved": true
+}
