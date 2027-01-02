@@ -2,13 +2,136 @@
 
 **🟢 Easy** · 滑动窗口
 
-[返回本轮总览](../README.md#round-1) · [a02](#a02) · [a01 → v01](#a01)
+[返回本轮总览](../README.md#round-1) · [a03](#a03) · [a02](#a02) · [a01 → v01](#a01)
 
 ---
 
 ## 思路系列 s02 · 窗口差量更新 / Window Delta Update
 
+### a03
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **90 / 100** | **68 / 100** | ❌ **13/18 通过 · 5 失败** |
+
+**算法 70/80**　正确性 30/40 · 时间 25/25 · 空间 15/15
+
+**实现 20/20**　代码质量 10/10 · Python 风格 10/10
+
+#### 🟠 答案扣分明细 · 共 10 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|整体|正确性|正确性 3/4，详见问题与反例|**−10**|
+
+<details><summary>🟣 面试分怎么算 · 68 分（四舍五入为 68 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|45/50|答案分 × 50%|
+|独立性|10/20|0 次提示 · 同轮改稿，独立性最高 10 分，辅助只在本项计入|
+|表达|8/15|说明了“set sum_max to None in stead of 0”的动机，复杂度结论正确，尚未解释候选窗口何时有效或证明最大值始终成立。|
+|自主测试|0/10|主动挑选了单负数边界，但快照仅打印 [-1]、k=1 的返回值，未记录预期与核对结果。|
+|时间管理|5/5|新增 10 分钟完成差量修正、移除切片并尝试单负数边界，本轮累计 20 分钟。|
+
+</details>
+
+<details><summary>❌ 13/18 通过 · 5 失败 · 答案 90/100 · 面试 68/100 · 测试与评审</summary>
+
+2027-01-01 20:51:10-05:00 · 累计 20 分钟 · 0 次提示
+
+[代码快照](attempts/s02-window-delta-update/a03/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a03/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a03/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a03/test-results.json)
+
+### ❌ 第 1 次测试 · 2027-01-01 · 13/18 通过 · 5 失败
+
+<details><summary>查看全部 18 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|learner single nega…|nums=[-1], k=1|-1|-1.0|0.001 s|✅ 通过|
+|zero best|nums=[0, -1], k=1|0|-1.0|0.000 s|❌ 失败|
+|partial window|nums=[1, -1], k=2|0|0.5|0.000 s|❌ 失败|
+|negative pair|nums=[-1, -1], k=2|-1|-0.5|0.000 s|❌ 失败|
+|minimal rebound|nums=[1, 0, 1], k=1|1|1.0|0.000 s|✅ 通过|
+|learner example|nums=[0, 4, 0, 3, 2], k=1|4|4.0|0.000 s|✅ 通过|
+|overlap rebound|nums=[2, 1, 0, 2], k=2|1.5|1.5|0.000 s|✅ 通过|
+|example|nums=[1, 12, -5, -6, 50, 3], k=4|12.75|12.75|0.000 s|✅ 通过|
+|last window|nums=[1, 2, 3, 4], k=2|3.5|3.5|0.000 s|✅ 通过|
+|first window|nums=[9, 8, -9], k=2|8.5|8.5|0.000 s|✅ 通过|
+|singleton|nums=[-10000], k=1|-10000|-10000.0|0.000 s|✅ 通过|
+|negative|nums=[-8, -2, -3, -7], k=2|-2.5|-2.5|0.000 s|✅ 通过|
+|unit|nums=[-10000, 10000, 1], k=1|10000|10000.0|0.000 s|✅ 通过|
+|fraction|nums=[1, 1, -3], k=3|-0.3333333333333333|0.6666666666666666|0.000 s|❌ 失败|
+|ties|nums=[4, 4, 4, 4, 4, 4, 4, 4], k=5|4|4.0|0.000 s|✅ 通过|
+|max size|nums=[10000] * 100000, k=100000|10000|10000.0|0.004 s|✅ 通过|
+|many wide windows|nums=[-1] * 50000 + [1] * 50000, k=50000|1|1.0|0.005 s|✅ 通过|
+|small arrays|n=1..6, values in {-2,0,3}, all valid k|0 mismatches|1542 mismatches|0.006 s|❌ 失败|
+
+运行命令　<code>python -m coach test 643 a03</code>
+
+</details>
+
+> [!WARNING]
+> **未通过的用例**
+>
+> - **❌ 失败**　zero best — assert -1.0 == 0 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: -1.0<br>  Expected: 0 ± 1.0e-05
+> - **❌ 失败**　partial window — assert 0.5 == 0 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: 0.5<br>  Expected: 0 ± 1.0e-05
+> - **❌ 失败**　negative pair — assert -0.5 == -1 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: -0.5<br>  Expected: -1 ± 1.0e-05
+> - **❌ 失败**　fraction — assert 0.6666666666666666 == -0.3333333333333333 ± 1.0e-05<br>  <br>  comparison failed<br>  Obtained: 0.6666666666666666<br>  Expected: -0.3333333333333333 ± 1.0e-05
+> - **❌ 失败**　small arrays — assert not [((-2, -2), 2, -2.0, -1.0), ((0, -2), 1, 0.0, -2.0), ((3, -2), 2, 0.5, 1.5), ((-2, -2, -2), 2, -2.0, -1.0), ((-2, -2, -2), 3, -2.0, -0.6666666666666666), ((-2, -2, 0), 3, -1.3333333333333333, -0.6666666666666666), ...]
+
+<details><summary>复习基准 · 用于安排间隔</summary>
+
+### 📊 复习基准 · 69/100 · 2027-01-01
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🔵 **3/4**|🟢 **4/4**|🔵 **3/4**|🟠 **2/4**|🔴 **0/4**|
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　cum_sum 逐步反映窗口的增减，修复了此前忽略下降的问题，也消除了初始切片。
+
+**🟠 问题与反例**　第 11 行将不足 k 项的前缀参与最大值比较。not sum_max 也会在已记录最大和为 0 时成立。这两处影响正确性，未重复扣 Python 风格分。
+
+> **💡 下一步**　分别手推两个长度为 2 的失败输入，标出最大值首次失效的位置。修改后复测并明确记录预期与实际值。
+
+**为什么成立**　每步结束时 cum_sum 是截至 i 的最后 min(i+1,k) 项之和。sum_max 应只代表长度恰为 k 的已出现窗口的最大和。第 11 行在前 k−1 步也参与比较，并把合法的零当成未初始化。
+
+**什么条件下会失效**　[1,-1]、k=2 的唯一合法窗口和为 0，代码却保留了首项 1。[0,-1]、k=1 的最大和 0 被 -1 覆盖。
+
+**换一道题怎么判断**　若所有元素严格为正，不完整前缀都小于首个完整窗口和，而且最大和不会为零，因此这两个错误都会被掩盖。
+
+**面试追问**　对 [1,-1]、k=2，第一次循环结束后，sum_max 的值对应哪个合法窗口？
+
+#### 复杂度与取舍
+
+**时间复杂度**　Θ(n)。遍历 n 个元素，每步只做常数次索引、加减与比较。
+
+**空间复杂度**　Θ(1)。不再创建切片，只保存固定数量的标量。
+
+**参考与取舍**　已核对 Doocs #643（e09a3288），本次时间和额外空间已达到 O(n)、O(1) 的目标，正确性仍需修正。灵茶精选索引未收录。
+
+> [!NOTE]
+> **Python 笔记**　Python 中 bool(None) 和 bool(0) 都为 False。真值判断不能区分这两种状态。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+python -m coach test 643 a03：13/18 通过，5 项失败。[-1]、k=1 返回 -1，前版三个具体反例、官方样例、重复值和十万规模均通过。失败为 [0,-1] k=1 预期 0 实际 -1；[1,-1] k=2 预期 0 实际 0.5；[-1,-1] k=2 预期 -1 实际 -0.5；[1,1,-3] k=3 预期 -1/3 实际 2/3；小数组 6015 组中 1542 组不符。
+
+</details>
+
+</details>
+
 ### a02
+
+<details><summary>❌ 10/14 通过 · 4 失败 · 答案 75/100 · 面试 61/100 · 测试与评审</summary>
+
+2027-01-01 16:32:29-05:00 · 累计 10 分钟 · 0 次提示
+
+[代码快照](attempts/s02-window-delta-update/a02/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a02/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a02/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a02/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -36,12 +159,6 @@
 |时间管理|5/5|新增 5 分钟完成线性时间改写，并主动指出假设有误。|
 
 </details>
-
-<details><summary>❌ 10/14 通过 · 4 失败 · 答案 75/100 · 面试 61/100 · 测试与评审</summary>
-
-2027-01-01 16:32:29-05:00 · 累计 10 分钟 · 0 次提示
-
-[代码快照](attempts/s02-window-delta-update/a02/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a02/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a02/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a02/test-results.json)
 
 ### ❌ 第 1 次测试 · 2027-01-01 · 10/14 通过 · 4 失败
 

@@ -2,9 +2,9 @@
 
 ## 2026-12-25 · #643 Maximum Average Subarray I · Easy · r01
 
-日常练习 · 2 次提交 · [作答](../practice/0643-maximum-average-subarray-i/r01/work.py)
+日常练习 · 3 次提交 · [作答](../practice/0643-maximum-average-subarray-i/r01/work.py)
 
-复习基准 · 首稿 64 → 当前 59 分
+复习基准 · 首稿 64 → 当前 69 分
 
 ### a01 → v01 · 2027-01-01
 
@@ -43,6 +43,25 @@
 - **下一次修改**　先手算自己的例子，标出首次出现不可能结果的下标。自行修改后，核对该例和 k=2 的失败用例。
 - **Python 笔记**　Python 的 nums[:k] 会复制 k 个引用，即使只执行一次，也要计入峰值额外空间。
 - **参考比较**　同轮 a01 在小数组穷举中全部正确，最坏时间为二次。a02 扫描为线性时间，但有错误。已核对 Doocs #643（e09a3288），可达到 O(n) 时间及 O(1) 额外空间。灵茶精选索引未收录。
+
+### a03 · 2027-01-01
+
+思路系列 s02 · 窗口差量更新 / Window Delta Update · 20 分钟 · 失败记录 · 13/18 通过 · 5 失败 · 有辅助或反馈 · 0 次提示
+
+[代码快照](../practice/0643-maximum-average-subarray-i/r01/attempts/s02-window-delta-update/a03/solution.py) · [原始思路](../practice/0643-maximum-average-subarray-i/r01/attempts/s02-window-delta-update/a03/approach.md) · [测试与评审](../practice/0643-maximum-average-subarray-i/r01/report.md#a03)
+
+答案 90/100 · 面试 68/100 · 复习基准 69/100
+
+五项评分（满分 4） · 正确 3 · 效率 4 · Python 3 · 表达 2 · 测试 0
+
+- **测试与证据**　python -m coach test 643 a03：13/18 通过，5 项失败。[-1]、k=1 返回 -1，前版三个具体反例、官方样例、重复值和十万规模均通过。失败为 [0,-1] k=1 预期 0 实际 -1；[1,-1] k=2 预期 0 实际 0.5；[-1,-1] k=2 预期 -1 实际 -0.5；[1,1,-3] k=3 预期 -1/3 实际 2/3；小数组 6015 组中 1542 组不符。
+- **时间复杂度**　Θ(n)。遍历 n 个元素，每步只做常数次索引、加减与比较。
+- **空间复杂度**　Θ(1)。不再创建切片，只保存固定数量的标量。
+- **做得好的地方**　cum_sum 逐步反映窗口的增减，修复了此前忽略下降的问题，也消除了初始切片。
+- **失误与边界**　第 11 行将不足 k 项的前缀参与最大值比较。not sum_max 也会在已记录最大和为 0 时成立。这两处影响正确性，未重复扣 Python 风格分。
+- **下一次修改**　分别手推两个长度为 2 的失败输入，标出最大值首次失效的位置。修改后复测并明确记录预期与实际值。
+- **Python 笔记**　Python 中 bool(None) 和 bool(0) 都为 False。真值判断不能区分这两种状态。
+- **参考比较**　已核对 Doocs #643（e09a3288），本次时间和额外空间已达到 O(n)、O(1) 的目标，正确性仍需修正。灵茶精选索引未收录。
 
 [Doocs 题解](https://github.com/doocs/leetcode/tree/e09a3288d01f3a7b8bbb2f5e89246844d760ce6a/solution/0600-0699/0643.Maximum%20Average%20Subarray%20I)
 
