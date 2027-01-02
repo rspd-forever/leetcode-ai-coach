@@ -2,13 +2,132 @@
 
 **🟢 Easy** · 滑动窗口
 
-[返回本轮总览](../README.md#round-1) · [a04 → v02](#a04) · [a03](#a03) · [a02](#a02) · [a01 → v01](#a01)
+[返回本轮总览](../README.md#round-1) · [a05 → v03](#a05) · [a04 → v02](#a04) · [a03](#a03) · [a02](#a02) · [a01 → v01](#a01)
 
 ---
 
 ## 思路系列 s02 · 窗口差量更新 / Window Delta Update
 
+### a05
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **95 / 100** | **74 / 100** | ✅ **21/21 通过** |
+
+**算法 75/80**　正确性 40/40 · 时间 25/25 · 空间 10/15
+
+**实现 20/20**　代码质量 10/10 · Python 风格 10/10
+
+#### 🟠 答案扣分明细 · 共 5 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L3](attempts/s02-window-delta-update/a05/solution.py#L3)|空间效率|首窗切片使用 Θ(k) 额外空间。a04 已验证常数额外空间可行。|**−5**|
+
+<details><summary>🟣 面试分怎么算 · 73.5 分（四舍五入为 74 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|47.5/50|答案分 × 50%|
+|独立性|10/20|1 次提示 · 同轮改稿，独立性最高 10 分，辅助只在本项计入|
+|表达|8/15|根据代码和对话能说明分开首窗初始化和后续滑动的思路，尚未给出完整不变量证明。|
+|自主测试|3/10|草稿包含此前失败的自拟例 [1,0]、k=1，已看到线上 128/128 通过，未记录自主边界验证过程。|
+|时间管理|5/5|本次性能改写主动用时 2 分钟，累计 24 分钟。|
+
+</details>
+
+<details><summary>✅ 21/21 通过 · 答案 95/100 · 面试 74/100 · 测试与评审</summary>
+
+2027-01-01 22:14:52-05:00 · 累计 24 分钟 · 1 次提示
+
+[代码快照](attempts/s02-window-delta-update/a05/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a05/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a05/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a05/test-results.json)
+
+### ✅ 第 1 次测试 · 2027-01-01 · 21/21 通过
+
+<details><summary>查看全部 21 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+|partial prefix larg…|nums=[9, -10, -2], k=2|-0.5|-0.5|0.000 s|✅ 通过|
+|zero best followed …|nums=[3, -3, -1, -2], k=2|0|0.0|0.000 s|✅ 通过|
+|full negative window|nums=[-10000, -10000, -10000], k=3|-10000|-10000.0|0.000 s|✅ 通过|
+|learner single nega…|nums=[-1], k=1|-1|-1.0|0.000 s|✅ 通过|
+|zero best|nums=[0, -1], k=1|0|0.0|0.000 s|✅ 通过|
+|partial window|nums=[1, -1], k=2|0|0.0|0.000 s|✅ 通过|
+|negative pair|nums=[-1, -1], k=2|-1|-1.0|0.000 s|✅ 通过|
+|minimal rebound|nums=[1, 0, 1], k=1|1|1.0|0.000 s|✅ 通过|
+|learner example|nums=[0, 4, 0, 3, 2], k=1|4|4.0|0.000 s|✅ 通过|
+|overlap rebound|nums=[2, 1, 0, 2], k=2|1.5|1.5|0.000 s|✅ 通过|
+|example|nums=[1, 12, -5, -6, 50, 3], k=4|12.75|12.75|0.000 s|✅ 通过|
+|last window|nums=[1, 2, 3, 4], k=2|3.5|3.5|0.000 s|✅ 通过|
+|first window|nums=[9, 8, -9], k=2|8.5|8.5|0.000 s|✅ 通过|
+|singleton|nums=[-10000], k=1|-10000|-10000.0|0.000 s|✅ 通过|
+|negative|nums=[-8, -2, -3, -7], k=2|-2.5|-2.5|0.000 s|✅ 通过|
+|unit|nums=[-10000, 10000, 1], k=1|10000|10000.0|0.000 s|✅ 通过|
+|fraction|nums=[1, 1, -3], k=3|-0.3333333333333333|-0.3333333333333333|0.000 s|✅ 通过|
+|ties|nums=[4, 4, 4, 4, 4, 4, 4, 4], k=5|4|4.0|0.000 s|✅ 通过|
+|max size|nums=[10000] * 100000, k=100000|10000|10000.0|0.001 s|✅ 通过|
+|many wide windows|nums=[-1] * 50000 + [1] * 50000, k=50000|1|1.0|0.003 s|✅ 通过|
+|small arrays|n=1..6, values in {-2,0,3}, all valid k|0 mismatches|0 mismatches|0.005 s|✅ 通过|
+
+运行命令　<code>python -m coach test 643 a05</code>
+
+</details>
+
+<details><summary>复习基准 · 用于安排间隔</summary>
+
+### 📊 复习基准 · 74/100 · 2027-01-01
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟢 **4/4**|🔵 **3/4**|🟢 **4/4**|🟠 **2/4**|🔴 **1/4**|
+
+辅助扣分前的质量分为 80/100。
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　分开初始化和滑动，消除了逐轮判断。在已测相同输入上较 a04 更快。
+
+**🟠 问题与反例**　当前测试未发现正确性问题。切片提高了峰值额外空间。
+
+> **💡 下一步**　复盘时说明首窗完成后的状态及滑动范围。
+
+**为什么成立**　首窗求和后，cum_sum 是前 k 项之和。从 i=k 开始每次移出一项并移入一项，sum_max 记录所有已见完整窗口的最大和。
+
+**什么条件下会失效**　k=n 时没有滑动，首窗即答案。k=1 时 [1,0] 的结果应为 1。
+
+**换一道题怎么判断**　若窗口长度可变，应重新判断最大窗口和能否代表最大平均值。
+
+**面试追问**　为什么从 i=k 开始时，移出的元素下标正好是 0？
+
+#### 复杂度与取舍
+
+**时间复杂度**　Θ(n)。首窗切片求和 Θ(k)，其余 n−k 步为常数工作。
+
+**空间复杂度**　Θ(k)。首窗切片创建 k 个元素引用的临时列表。
+
+**参考与取舍**　同轮 a04 使用 Θ(1) 额外空间。线上截图显示 71 ms 到 56 ms。本轮已核对 Doocs #643，灵茶精选索引未收录。
+
+> [!NOTE]
+> **Python 笔记**　内置 sum 的执行开销与手写 Python 循环不同，切片仍会临时分配列表。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+python -m coach test 643 a05：21/21 通过，含历史反例、十万规模以及 6015 组小输入交叉验证。学习者提供线上 128/128、56 ms、Beats 75.03% 的截图。
+
+</details>
+
+</details>
+
 ### a04
+
+<details><summary>✅ 21/21 通过 · 答案 100/100 · 面试 69/100 · 测试与评审</summary>
+
+2027-01-01 21:04:57-05:00 · 累计 22 分钟 · 0 次提示
+
+[代码快照](attempts/s02-window-delta-update/a04/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a04/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a04/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a04/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -29,12 +148,6 @@
 |时间管理|5/5|本次 2 分钟修复前版两个边界问题，累计 22 分钟完成优化。|
 
 </details>
-
-<details><summary>✅ 21/21 通过 · 答案 100/100 · 面试 69/100 · 测试与评审</summary>
-
-2027-01-01 21:04:57-05:00 · 累计 22 分钟 · 0 次提示
-
-[代码快照](attempts/s02-window-delta-update/a04/solution.py) · [提交时的思路](attempts/s02-window-delta-update/a04/approach.md) · [test_solution.py](attempts/s02-window-delta-update/a04/test_solution.py) · [测试原始记录](attempts/s02-window-delta-update/a04/test-results.json)
 
 ### ✅ 第 1 次测试 · 2027-01-01 · 21/21 通过
 

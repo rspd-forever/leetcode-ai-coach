@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 3,
+    "python": 4,
+    "communication": 2,
+    "testing": 1
+  },
+  "evidence": "python -m coach test 643 a05：21/21 通过，含历史反例、十万规模以及 6015 组小输入交叉验证。学习者提供线上 128/128、56 ms、Beats 75.03% 的截图。",
+  "time_complexity": "Θ(n)。首窗切片求和 Θ(k)，其余 n−k 步为常数工作。",
+  "space_complexity": "Θ(k)。首窗切片创建 k 个元素引用的临时列表。",
+  "strength": "分开初始化和滑动，消除了逐轮判断。在已测相同输入上较 a04 更快。",
+  "mistake": "当前测试未发现正确性问题。切片提高了峰值额外空间。",
+  "next_change": "复盘时说明首窗完成后的状态及滑动范围。",
+  "python_lesson": "内置 sum 的执行开销与手写 Python 循环不同，切片仍会临时分配列表。",
+  "comparison": "同轮 a04 使用 Θ(1) 额外空间。线上截图显示 71 ms 到 56 ms。本轮已核对 Doocs #643，灵茶精选索引未收录。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "space",
+        "points": 5,
+        "line": 3,
+        "reason": "首窗切片使用 Θ(k) 额外空间。a04 已验证常数额外空间可行。"
+      }
+    ],
+    "communication": {
+      "points": 8,
+      "reason": "根据代码和对话能说明分开首窗初始化和后续滑动的思路，尚未给出完整不变量证明。"
+    },
+    "testing": {
+      "points": 3,
+      "reason": "草稿包含此前失败的自拟例 [1,0]、k=1，已看到线上 128/128 通过，未记录自主边界验证过程。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "本次性能改写主动用时 2 分钟，累计 24 分钟。"
+    }
+  },
+  "coaching": {
+    "invariant": "首窗求和后，cum_sum 是前 k 项之和。从 i=k 开始每次移出一项并移入一项，sum_max 记录所有已见完整窗口的最大和。",
+    "boundary": "k=n 时没有滑动，首窗即答案。k=1 时 [1,0] 的结果应为 1。",
+    "transfer": "若窗口长度可变，应重新判断最大窗口和能否代表最大平均值。",
+    "question": "为什么从 i=k 开始时，移出的元素下标正好是 0？"
+  },
+  "day": "2027-01-01",
+  "quality": 80,
+  "score": 74,
+  "solved": true
+}

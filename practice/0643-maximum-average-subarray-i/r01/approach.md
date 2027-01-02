@@ -5,3 +5,5 @@
 提交这版，主要就是fix前面的问题，另外handle只有一个且是负数的情况（set sum_max to None in stead of 0). 用时10min。时间复杂度降为on，空间复杂度o1
 
 提交。2min，fix sum max not set correcly when there window size = num lengh
+
+沿用窗口差量更新，先用 sum 初始化首窗，并从 k 开始滑动以移除循环中的分支。本次新增用时 2 分钟。LeetCode 128/128 通过，56 ms。
