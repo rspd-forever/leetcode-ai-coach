@@ -968,7 +968,8 @@ def test_problem_history_includes_drafts_and_redos(tmp_path):
     assert history.index('id="history-217"') < history.index('id="history-49"')
     assert 'data-number="217" data-start="2026-01-05"' in history
     assert "Contains Duplicate 存在重复元素" in history
-    assert f'{CATALOG[217]["topic"]} · 首练 2026-01-05' in history
+    assert f'{CATALOG[217]["topic"]} · 第 1 题 · 首练 <time datetime="2026-01-05">2026-01-05</time>' in history
+    assert '第 2 题 · 首练 <time datetime="2026-01-06">2026-01-06</time>' in history
     assert 'id="history-order"' in history and 'id="history-search"' in history
     problem = history.split('id="history-217"', 1)[1]
     assert problem.index("r02") < problem.index("r01")
