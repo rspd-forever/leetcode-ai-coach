@@ -301,7 +301,8 @@ def problem_history_view(sessions, root):
         return '<p class="muted">开题后，这里会显示每道题的练习记录。</p>'
 
     rows = []
-    for pid, rounds in sorted(groups.items(), key=lambda item: (item[1][0]["day"], item[0])):
+    ordered = sorted(groups.items(), key=lambda item: (item[1][0]["day"], item[0]))
+    for position, (pid, rounds) in enumerate(ordered, start=1):
         problem = CATALOG[pid]
         started = rounds[0]["day"]
         topic = escape(problem["topic"])
@@ -324,7 +325,7 @@ def problem_history_view(sessions, root):
             f'<details class="history-item" id="history-{pid}" data-number="{pid}" '
             f'data-start="{started}" data-keywords="{keywords}"><summary>'
             f'<strong>{escape(problem_label(pid))}'
-            f'<small>{topic} · 首练 {started}</small></strong>'
+            f'<small>{topic} · 第 {position} 题 · 首练 <time datetime="{started}">{started}</time></small></strong>'
             f'<span>{len(rounds)} 轮 · {len(titles)} 种解法 · {len(attempts)} 次提交 · {minutes} 分钟</span>'
             f'<span class="history-status {state}">{status}</span>'
             f'<span class="history-scores">{rating}</span></summary>'
