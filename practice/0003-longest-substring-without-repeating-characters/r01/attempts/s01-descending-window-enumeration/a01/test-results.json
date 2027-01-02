@@ -1,0 +1,108 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 3 a01",
+      "exit_code": 1,
+      "passed": 9,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.005,
+      "cases": [
+        {
+          "input": "''",
+          "expected": "0",
+          "actual": "None",
+          "name": "test_longest[-0]",
+          "outcome": "failed",
+          "duration_seconds": 0.001,
+          "detail": "assert None == 0"
+        },
+        {
+          "input": "'a'",
+          "expected": "1",
+          "actual": "1",
+          "name": "test_longest[a-1]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abcabcbb'",
+          "expected": "3",
+          "actual": "3",
+          "name": "test_longest[abcabcbb-3]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'bbbbb'",
+          "expected": "1",
+          "actual": "1",
+          "name": "test_longest[bbbbb-1]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'pwwkew'",
+          "expected": "3",
+          "actual": "3",
+          "name": "test_longest[pwwkew-3]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abba'",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[abba-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abcdef'",
+          "expected": "6",
+          "actual": "6",
+          "name": "test_longest[abcdef-6]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'a A!a'",
+          "expected": "4",
+          "actual": "4",
+          "name": "test_longest[a A!a-4]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'aabbcc'",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[aabbcc-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'a' * 25000 + 'b' * 25000",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[s9-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.004,
+          "detail": ""
+        }
+      ],
+      "output": "F.........                                                               [100%]\n=================================== FAILURES ===================================\n_______________________________ test_longest[-0] _______________________________\n\ns = '', expected = 0, request = <FixtureRequest for <Function test_longest[-0]>>\n\n    @pytest.mark.parametrize(\"s,expected\", [\n        (\"\", 0), (\"a\", 1), (\"abcabcbb\", 3), (\"bbbbb\", 1),\n        (\"pwwkew\", 3), (\"abba\", 2), (\"abcdef\", 6), (\"a A!a\", 4),\n        (\"aabbcc\", 2), (\"a\" * 25000 + \"b\" * 25000, 2),\n    ])\n    def test_longest(s, expected, request):\n        actual = Solution().lengthOfLongestSubstring(s)\n        request.node.user_properties.extend([\n            (\"input\", repr(s) if len(s) < 100 else \"'a' * 25000 + 'b' * 25000\"),\n            (\"expected\", repr(expected)), (\"actual\", repr(actual)),\n        ])\n>       assert actual == expected\nE       assert None == 0\n\ntest_solution.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED test_solution.py::test_longest[-0] - assert None == 0\n1 failed, 9 passed in 0.03s\n",
+      "day": "2027-01-01",
+      "status": "failed"
+    }
+  ]
+}

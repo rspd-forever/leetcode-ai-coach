@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "active": "s01",
+  "series": [
+    {
+      "id": "s01",
+      "title": "按长度降序枚举 / Descending Window Enumeration",
+      "starts_at": "a01",
+      "directory": "s01-descending-window-enumeration"
+    }
+  ]
+}

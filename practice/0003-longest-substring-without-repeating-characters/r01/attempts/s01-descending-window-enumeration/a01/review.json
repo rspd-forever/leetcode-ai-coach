@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 3,
+    "efficiency": 1,
+    "python": 3,
+    "communication": 2,
+    "testing": 0
+  },
+  "evidence": "python -m coach test 3 a01：9/10 通过。空串预期 0 实际 None。单字符、重复字符、空格符号、全部不同和长度 50000 的重复输入通过。规模用例的不同字符数只有 2。",
+  "time_complexity": "设 n 为字符串长度，u 为不同字符数。每个长度 k 最多检查 n−k+1 个窗口，每窗切片和建集合为 O(k)，总上界 O(nu²)。固定字符集时 u 有上界，实际成本仍受候选长度和重复分布影响。",
+  "space_complexity": "O(u)。全局集合和候选窗口的切片、集合最多包含 u 个字符。",
+  "strength": "能证明不同字符数是窗口长度上界，降序遍历允许找到第一个合法候选就返回。",
+  "mistake": "空串没有进入循环，返回 None。第 7 行重复构造相同切片。",
+  "next_change": "先修复空串并记录预期与实际值，然后独立分析重叠窗口重复计算的成本。",
+  "python_lesson": "Python 函数执行到末尾会隐式返回 None。类型注解不会自动提供默认返回值。",
+  "comparison": "Doocs 对应题解入口由 refs 列出，本次复杂度分析来自提交代码。灵茶精选索引未收录。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "time",
+        "points": 18,
+        "line": 7,
+        "reason": "逐个候选重新切片并建集合。最坏随不同字符数平方增长，存在单趟线性方法。"
+      }
+    ],
+    "communication": {
+      "points": 8,
+      "reason": "解释了用不同字符数限定上界、按长度降序枚举和提前返回，未论证空串或复杂度。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "只打印样例，未记录预期与实际值的核对。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "10 分钟内独立完成可运行的 Medium 首稿。"
+    }
+  },
+  "coaching": {
+    "invariant": "进入长度 k 的枚举时，所有更长的合法候选已排除，因此首个通过的窗口长度必为最优。",
+    "boundary": "空串的不同字符数为 0，循环不执行，Python 隐式返回 None，题目要求 0。",
+    "transfer": "若要求输出具体子串，需保留一个合格窗口的起点，并澄清并列时的规则。",
+    "question": "对于 aabbcc，为什么不同字符数虽为 3，答案仍只有 2？"
+  },
+  "day": "2027-01-01",
+  "quality": 54,
+  "score": 54,
+  "solved": false
+}
