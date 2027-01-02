@@ -2,13 +2,119 @@
 
 **🟠 Medium** · 滑动窗口
 
-[返回本轮总览](../README.md#round-1) · [a01](#a01)
+[返回本轮总览](../README.md#round-1) · [a02 → v01](#a02) · [a01](#a01)
 
 ---
 
 ## 思路系列 s01 · 按长度降序枚举 / Descending Window Enumeration
 
+### a02
+
+| 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
+|:---:|:---:|:---:|
+| **82 / 100** | **60 / 100** | ✅ **10/10 通过** |
+
+**算法 62/80**　正确性 40/40 · 时间 7/25 · 空间 15/15
+
+**实现 20/20**　代码质量 10/10 · Python 风格 10/10
+
+#### 🟠 答案扣分明细 · 共 18 分
+
+|位置|维度|原因与建议|扣分|
+|---|---|---|---:|
+|[L7](attempts/s01-descending-window-enumeration/a02/solution.py#L7)|时间效率|逐窗切片并建集合，随候选长度与窗口数量增加，存在 O(n) 的方法。|**−18**|
+
+<details><summary>🟣 面试分怎么算 · 60 分（四舍五入为 60 分）</summary>
+
+|维度|得分|依据|
+|---|---:|---|
+|答案质量|41/50|答案分 × 50%|
+|独立性|10/20|0 次提示 · 同轮改稿，独立性最高 10 分，辅助只在本项计入|
+|表达|4/15|指出修复空串，代码将长度枚举拓展至 0，未展开正确性证明。|
+|自主测试|0/10|草稿打印空串的结果，未记录预期与实际的核对。回归测试由教练执行。|
+|时间管理|5/5|用 1 分钟修复空串，同轮累计 11 分钟。|
+
+</details>
+
+<details><summary>✅ 10/10 通过 · 答案 82/100 · 面试 60/100 · 测试与评审</summary>
+
+2027-01-01 22:48:15-05:00 · 累计 11 分钟 · 0 次提示
+
+[代码快照](attempts/s01-descending-window-enumeration/a02/solution.py) · [提交时的思路](attempts/s01-descending-window-enumeration/a02/approach.md) · [test_solution.py](attempts/s01-descending-window-enumeration/a02/test_solution.py) · [测试原始记录](attempts/s01-descending-window-enumeration/a02/test-results.json)
+
+### ✅ 第 1 次测试 · 2027-01-01 · 10/10 通过
+
+<details><summary>查看全部 10 个测试用例</summary>
+
+|用例|输入|预期返回值|你的返回值|耗时|结果|
+|---|---|---|---|---|---|
+| 0|''|0|0|0.000 s|✅ 通过|
+|a 1|'a'|1|1|0.000 s|✅ 通过|
+|abcabcbb 3|'abcabcbb'|3|3|0.000 s|✅ 通过|
+|bbbbb 1|'bbbbb'|1|1|0.000 s|✅ 通过|
+|pwwkew 3|'pwwkew'|3|3|0.000 s|✅ 通过|
+|abba 2|'abba'|2|2|0.000 s|✅ 通过|
+|abcdef 6|'abcdef'|6|6|0.000 s|✅ 通过|
+|a A!a 4|'a A!a'|4|4|0.000 s|✅ 通过|
+|aabbcc 2|'aabbcc'|2|2|0.000 s|✅ 通过|
+|s9 2|'a' * 25000 + 'b' * 25000|2|2|0.004 s|✅ 通过|
+
+运行命令　<code>python -m coach test 3 a02</code>
+
+</details>
+
+<details><summary>复习基准 · 用于安排间隔</summary>
+
+### 📊 复习基准 · 60/100 · 2027-01-01
+
+|正确性|效率|Python|沟通|测试|
+|:---:|:---:|:---:|:---:|:---:|
+|🟢 **4/4**|🔴 **1/4**|🔵 **3/4**|🔴 **1/4**|🔴 **0/4**|
+
+</details>
+
+#### 代码点评
+
+**🟢 做得好的地方**　保留了候选长度降序与提前返回，空输入也能得到正确结果。
+
+**🟠 问题与反例**　当前测试未发现正确性问题。每个候选仍重复切片和建集合。
+
+> **💡 下一步**　写下两个自拟输入的预期与实际输出，并复述候选长度检查次数的上界。
+
+**为什么成立**　长度降序枚举，第一次找到无重复窗口时，更长的候选已排除。k=0 时空窗口满足无重复。
+
+**什么条件下会失效**　空串现在检查一次空窗口并返回 0，首稿则隐式返回 None。
+
+**换一道题怎么判断**　如果需要返回具体子串，找到候选后还要保留起点，并明确并列规则。
+
+**面试追问**　当 s 为空时，外层长度和内层起点分别取哪些值？
+
+#### 复杂度与取舍
+
+**时间复杂度**　设 n 为输入长度、u 为不同字符数。非空时每个长度 k 最多检查 n−k+1 个窗口，每窗切片和建集合 O(k)，总上界 O(nu²)。空串 Θ(1)。
+
+**空间复杂度**　非空时 O(u)，来自全局集合与临时窗口切片和集合。
+
+**参考与取舍**　与 a01 同属按长度降序枚举，复杂度相同。Doocs 题解入口见 refs，灵茶精选索引未收录。
+
+> [!NOTE]
+> **Python 笔记**　range 的停止值不包含在结果中，所以停止值为 -1 时，递减序列能够包含 0。
+
+<details><summary>评审时的测试与评分依据</summary>
+
+python -m coach test 3 a02：10/10 通过。空串预期和实际均为 0；单字符、全部重复、全部不同、空格符号、混合重复与长度 50000 的用例均通过。
+
+</details>
+
+</details>
+
 ### a01
+
+<details><summary>❌ 9/10 通过 · 1 失败 · 答案 72/100 · 面试 69/100 · 测试与评审</summary>
+
+2027-01-01 22:45:29-05:00 · 累计 10 分钟 · 0 次提示
+
+[代码快照](attempts/s01-descending-window-enumeration/a01/solution.py) · [提交时的思路](attempts/s01-descending-window-enumeration/a01/approach.md) · [test_solution.py](attempts/s01-descending-window-enumeration/a01/test_solution.py) · [测试原始记录](attempts/s01-descending-window-enumeration/a01/test-results.json)
 
 | 🔵 答案质量 | 🟣 面试表现 | 测试结果 |
 |:---:|:---:|:---:|
@@ -36,12 +142,6 @@
 |时间管理|5/5|10 分钟内独立完成可运行的 Medium 首稿。|
 
 </details>
-
-<details><summary>❌ 9/10 通过 · 1 失败 · 答案 72/100 · 面试 69/100 · 测试与评审</summary>
-
-2027-01-01 22:45:29-05:00 · 累计 10 分钟 · 0 次提示
-
-[代码快照](attempts/s01-descending-window-enumeration/a01/solution.py) · [提交时的思路](attempts/s01-descending-window-enumeration/a01/approach.md) · [test_solution.py](attempts/s01-descending-window-enumeration/a01/test_solution.py) · [测试原始记录](attempts/s01-descending-window-enumeration/a01/test-results.json)
 
 ### ❌ 第 1 次测试 · 2027-01-01 · 9/10 通过 · 1 失败
 

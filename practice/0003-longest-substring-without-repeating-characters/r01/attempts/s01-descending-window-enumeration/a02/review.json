@@ -1,0 +1,49 @@
+{
+  "scores": {
+    "correctness": 4,
+    "efficiency": 1,
+    "python": 3,
+    "communication": 1,
+    "testing": 0
+  },
+  "evidence": "python -m coach test 3 a02：10/10 通过。空串预期和实际均为 0；单字符、全部重复、全部不同、空格符号、混合重复与长度 50000 的用例均通过。",
+  "time_complexity": "设 n 为输入长度、u 为不同字符数。非空时每个长度 k 最多检查 n−k+1 个窗口，每窗切片和建集合 O(k)，总上界 O(nu²)。空串 Θ(1)。",
+  "space_complexity": "非空时 O(u)，来自全局集合与临时窗口切片和集合。",
+  "strength": "保留了候选长度降序与提前返回，空输入也能得到正确结果。",
+  "mistake": "当前测试未发现正确性问题。每个候选仍重复切片和建集合。",
+  "next_change": "写下两个自拟输入的预期与实际输出，并复述候选长度检查次数的上界。",
+  "python_lesson": "range 的停止值不包含在结果中，所以停止值为 -1 时，递减序列能够包含 0。",
+  "comparison": "与 a01 同属按长度降序枚举，复杂度相同。Doocs 题解入口见 refs，灵茶精选索引未收录。",
+  "rubric": {
+    "deductions": [
+      {
+        "category": "time",
+        "points": 18,
+        "line": 7,
+        "reason": "逐窗切片并建集合，随候选长度与窗口数量增加，存在 O(n) 的方法。"
+      }
+    ],
+    "communication": {
+      "points": 4,
+      "reason": "指出修复空串，代码将长度枚举拓展至 0，未展开正确性证明。"
+    },
+    "testing": {
+      "points": 0,
+      "reason": "草稿打印空串的结果，未记录预期与实际的核对。回归测试由教练执行。"
+    },
+    "timing": {
+      "points": 5,
+      "reason": "用 1 分钟修复空串，同轮累计 11 分钟。"
+    }
+  },
+  "coaching": {
+    "invariant": "长度降序枚举，第一次找到无重复窗口时，更长的候选已排除。k=0 时空窗口满足无重复。",
+    "boundary": "空串现在检查一次空窗口并返回 0，首稿则隐式返回 None。",
+    "transfer": "如果需要返回具体子串，找到候选后还要保留起点，并明确并列规则。",
+    "question": "当 s 为空时，外层长度和内层起点分别取哪些值？"
+  },
+  "day": "2027-01-01",
+  "quality": 60,
+  "score": 60,
+  "solved": true
+}

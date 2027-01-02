@@ -1,0 +1,109 @@
+{
+  "runs": [
+    {
+      "command": "python -m coach test 3 a02",
+      "exit_code": 0,
+      "passed": 10,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 0.004,
+      "cases": [
+        {
+          "input": "''",
+          "expected": "0",
+          "actual": "0",
+          "name": "test_longest[-0]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'a'",
+          "expected": "1",
+          "actual": "1",
+          "name": "test_longest[a-1]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abcabcbb'",
+          "expected": "3",
+          "actual": "3",
+          "name": "test_longest[abcabcbb-3]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'bbbbb'",
+          "expected": "1",
+          "actual": "1",
+          "name": "test_longest[bbbbb-1]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'pwwkew'",
+          "expected": "3",
+          "actual": "3",
+          "name": "test_longest[pwwkew-3]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abba'",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[abba-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'abcdef'",
+          "expected": "6",
+          "actual": "6",
+          "name": "test_longest[abcdef-6]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'a A!a'",
+          "expected": "4",
+          "actual": "4",
+          "name": "test_longest[a A!a-4]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'aabbcc'",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[aabbcc-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.0,
+          "detail": ""
+        },
+        {
+          "input": "'a' * 25000 + 'b' * 25000",
+          "expected": "2",
+          "actual": "2",
+          "name": "test_longest[s9-2]",
+          "outcome": "passed",
+          "duration_seconds": 0.004,
+          "detail": ""
+        }
+      ],
+      "output": "..........                                                               [100%]\n10 passed in 0.02s\n",
+      "day": "2027-01-01",
+      "status": "successful",
+      "version": "v01"
+    }
+  ]
+}
